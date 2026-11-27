@@ -1,6 +1,26 @@
 # Live-query delivery checkpoint
 
-Updated 2026-09-14. Source implementation; browser and TypeScript acceptance deferred.
+Current source checkpoint: 2026-10-28. Browser, TypeScript and executable acceptance deferred
+under `Atlas/docs/ATLAS-CORE-ACCEPTANCE-GATE.md`. The September notes below are historical.
+
+Discover keeps the native EventSource instance through transport interruptions so the browser
+can return the latest delivered SSE ID. Named application failures and refused checkpoints
+stop explicitly. The existing play/pause control now pauses live delivery without changing
+the historical auto-refresh interval: it flushes the received display batch, closes transport
+and retains the exact Atlas checkpoint, visible rows and bounded deduplication set. The table
+does not expire rows while paused. Resume uses `resume_cursor` only to seed the new connection;
+later native `Last-Event-ID` headers take precedence. Catch-up phase and per-source positions
+use the same decoder and current authority checks as ordinary reconnect. A rejected receipt
+does not start a fresh query automatically.
+
+Turning Real Time off deliberately discards this activation. Changing the query, source,
+relative window, semantics or user authority invalidates a paused activation. Resumed display
+returns to the selected rolling window and 500-row cap; this cap is not a durable ingestion
+or complete-window count. Exact backend replay coverage across retention and replica handoff
+remains open; the UI change does not establish that guarantee. New regression sources are
+authored but unrun, and generated API artifacts must be refreshed in the deferred build phase.
+
+## Historical checkpoint: 2026-09-14
 
 Discover and dashboard live streams now share parsing for the Atlas `record_id`, stream, timestamp and field contract. Identical-looking records with different IDs remain distinct. Recent IDs are evicted incrementally rather than clearing the whole deduplication set. Buffers retain event-time order when retained pages arrive newest-first.
 

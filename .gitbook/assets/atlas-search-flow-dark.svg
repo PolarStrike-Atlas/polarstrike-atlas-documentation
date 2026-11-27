@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="title desc" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title id="title">How a Discover search runs</title>
+<desc id="desc">You submit a StrikeQL query with a Data View and a time range. The Control Plane validates the query and resolves the Data View to Indexes. Every Indexer that holds a Backing Index of those Indexes searches it. The Control Plane merges the returned pages, the match count and the coverage statement. Discover shows the Documents tab, the histogram and Field statistics.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#78a9ff"/></marker></defs>
+<rect width="960" height="300" fill="#161616"/>
+<rect x="20" y="70" width="160" height="110" fill="#161616" stroke="#f4f4f4" stroke-width="1.5"/>
+<text x="100" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#f4f4f4">StrikeQL query</text>
+<text x="100" y="132" text-anchor="middle" font-size="14" fill="#f4f4f4">Data View, time range,</text>
+<text x="100" y="152" text-anchor="middle" font-size="14" fill="#f4f4f4">filter or pipeline</text>
+<rect x="210" y="70" width="160" height="110" fill="#161616" stroke="#f4f4f4" stroke-width="1.5"/>
+<text x="290" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#f4f4f4">Control Plane</text>
+<text x="290" y="132" text-anchor="middle" font-size="14" fill="#f4f4f4">validates the query,</text>
+<text x="290" y="152" text-anchor="middle" font-size="14" fill="#f4f4f4">resolves the Data View</text>
+<rect x="400" y="70" width="160" height="110" fill="#161616" stroke="#f4f4f4" stroke-width="1.5"/>
+<text x="480" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#f4f4f4">Indexers</text>
+<text x="480" y="132" text-anchor="middle" font-size="14" fill="#f4f4f4">search the Backing</text>
+<text x="480" y="152" text-anchor="middle" font-size="14" fill="#f4f4f4">Indexes they hold</text>
+<rect x="590" y="70" width="160" height="110" fill="#161616" stroke="#f4f4f4" stroke-width="1.5"/>
+<text x="670" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#f4f4f4">Control Plane</text>
+<text x="670" y="132" text-anchor="middle" font-size="14" fill="#f4f4f4">merges pages, counts</text>
+<text x="670" y="152" text-anchor="middle" font-size="14" fill="#f4f4f4">and coverage</text>
+<rect x="780" y="70" width="160" height="110" fill="#161616" stroke="#78a9ff" stroke-width="1.5"/>
+<text x="860" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#f4f4f4">Discover</text>
+<text x="860" y="132" text-anchor="middle" font-size="14" fill="#f4f4f4">Documents, histogram,</text>
+<text x="860" y="152" text-anchor="middle" font-size="14" fill="#f4f4f4">Field statistics</text>
+<line x1="182" y1="125" x2="208" y2="125" stroke="#78a9ff" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="372" y1="125" x2="398" y2="125" stroke="#78a9ff" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="562" y1="125" x2="588" y2="125" stroke="#78a9ff" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="752" y1="125" x2="778" y2="125" stroke="#78a9ff" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="480" y="40" text-anchor="middle" font-size="16" font-weight="600" fill="#f4f4f4">One Discover search</text>
+<text x="480" y="230" text-anchor="middle" font-size="14" fill="#f4f4f4">An Indexer that does not answer is reported as a coverage warning, not as zero matches.</text>
+<text x="480" y="256" text-anchor="middle" font-size="14" fill="#f4f4f4">Every step uses your own permissions and the read policy of each Index.</text>
+</svg>
