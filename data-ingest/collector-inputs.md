@@ -1,17 +1,17 @@
 ---
-description: "Add a telemetry input to a collector Node policy or the platform, and configure the collector role's reading and delivery settings."
+description: "Add telemetry inputs with a pack, the pack builder or a Node Policy, then review, edit, test, switch off or remove them on the Inputs tab of Collection."
 tags: [Sources, Collector, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-29"
 ---
 
-# Add a telemetry input
+# Add and manage telemetry inputs
 
-A telemetry input is one thing a collector reads: a log file, an Event Log channel, a syslog listener, the systemd journal, the macOS unified log, an API, a bucket or a Kafka topic. Inputs live in a Node Policy's Atlas collector role, or on the platform for pull inputs. Use the **Inputs** tab of **Sources** (`/atlas/collector-sources?tab=inputs`) to add them directly. For a governed source with test and activation evidence, see [Configure sources](sources.md).
+A telemetry input is one thing a collector reads: a log file, an Event Log channel, a syslog listener, the systemd journal, the macOS unified log, an API, a bucket or a Kafka topic. Inputs live in a Node Policy's Atlas collector role, or on the platform for pull inputs. Every input you have appears on the **Inputs** tab of **Collection** (`/atlas/collector-sources?tab=inputs`), where you review and change it. For a governed source with test and activation evidence, see [Configure sources](sources.md).
 
 ## Before you begin
 
-- `collector_sources:read` to view inputs; `collector_sources:manage` to add, edit, disable or remove them. Platform pull inputs (HTTP API poll, object store, Kafka topic) also need `pullers:manage`. See [Permissions](../reference/permissions.md).
+- `collector_sources:read` (or `pullers:read`) to view inputs; `collector_sources:manage` to edit, switch off, switch on or remove a Node-hosted input. Platform pull inputs (HTTP API poll, object store, Kafka topic) need `pullers:manage`. See [Permissions](../reference/permissions.md).
 - For Node-hosted inputs: an enrolled Node assigned to a Node Policy that runs the `collector` role. See the [platform Node documentation](/docs/platform/README.md).
 - A destination Index. See [Manage Indexes](../data-management/indexes.md).
 - For credentials (API tokens, bucket keys, Kafka TLS/SASL): a stored secret and `secrets:manage` to create it.
@@ -25,41 +25,103 @@ A telemetry input is one thing a collector reads: a log file, an Event Log chann
 | `syslog_udp`, `syslog_tcp` | Syslog (UDP listener), Syslog (TCP listener) | Collector Node or Indexer |
 | `journald` | journald | Collector Node (Linux) |
 | `macos_unified_log` | macOS unified log | Collector Node (macOS) |
-| `http_pull` | HTTP API poll | Platform (the Control Plane fetches it) |
-| `object_store` | Object store (S3/GCS/Azure) | Platform |
-| `kafka` | Kafka topic | Platform |
-| `http_push` | HTTP push | Control Plane receiver, created at activation |
+| `puller` | HTTP API poll | Platform (the Control Plane fetches it) or a collector Node |
+| `object_store` | Object store (S3/GCS/Azure) | Platform or a collector Node |
+| `kafka` | Kafka topic | Platform or a collector Node |
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-sources-inputs-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-sources-inputs.png" alt="The Inputs tab listing telemetry sources with policy, placement and status"></picture><figcaption><p>The Inputs tab with the inputs the Windows pack installed on a collector Node policy.</p></figcaption></figure>
+An HTTP collector is not a collection input: an outside system sends to it. It is listed on the **HTTP collectors** tab. See [Configure sources](sources.md#http-collectors).
 
 ## Add an input
 
-Use the **Inputs** tab to add an input directly to a collector Node policy or to the platform.
+Choose the path that fits the input:
 
-1. Open **Sources**, select the **Inputs** tab, then select **Add source**. To start from a pack instead, select **Install source pack**.
-2. Under **Identity and placement**, enter a **Name** such as `nginx-access`.
-3. Choose where it runs: **A collector Node** or **Platform (the control plane fetches it)**. For a collector Node, choose the **Collector policy**. If none exists, select **Create one in Node Policies**.
-4. Choose the **Type** and fill in **Connection**. For example, a file tail needs **Path or glob** (`/var/log/nginx/*.log`); a Windows Event Log input needs the **Event Log channel** (`Security`, `Microsoft-Windows-Sysmon/Operational`).
-5. Under **Collection policy**, choose the **Destination index**.
-6. Optional: open **Advanced (sourcetype, event-time, multiline, filters, enrichment)** to set the source type, event time extraction, multiline grouping, excluded files, dropped events, read throttle and static fields.
-7. Save the input. It appears in **Telemetry sources** with its **Policy**, **Runs on** and **Status**.
+| Path | Use it for |
+| --- | --- |
+| **Install source pack** on the **Inputs** tab | A source a catalog pack covers. The picker lists the catalog packs that declare inputs, with their input count and **Installed** for packs you already have. Choosing one opens its install sheet. See [Install a pack](packs.md). |
+| **Build a pack** on the **Inputs** tab | A source no catalog pack covers. The pack builder authors the inputs together with their parsing pipeline, field model, Index and content. See [Build a custom pack](build-a-custom-pack.md). |
+| The Node Policy editor | An input added straight to a Node Policy, without a pack. See [Add an input in a Node Policy](#add-an-input-in-a-node-policy). |
 
-Select **Test parsing** on an input to run sample lines through the Index's pipeline without storing them. Use **Disable**, **Enable** or **Remove** to change an input.
+When the tab is empty it reads **No collection inputs** and offers **Build a pack**.
 
-### Configure the collector role in a Node Policy
+### Add an input in a Node Policy
 
-Collector inputs belong to a Node Policy. The Atlas section of the Node Policy editor (Infrastructure, **Nodes**, **Policies** tab) shows **Reading and delivery** and **Inputs**:
+The Atlas section of the Node Policy editor (**Infrastructure**, **Nodes**, **Policies** tab) holds the collector role's settings.
+
+1. Open the Node Policy that runs the `collector` role and open its Atlas section.
+2. Under **Inputs**, select **Add input**.
+3. Enter the **Input name**, choose the **Kind** and fill in its connection setting, for example **Path or glob** (`/var/log/nginx/*.log`), **Listen address** (`0.0.0.0:5514`) or **Event Log channel** (`Security`, `Microsoft-Windows-Sysmon/Operational`).
+4. Enter the **Target Index** and, optionally, the **Source type**.
+5. Publish the policy. The assigned Nodes pick up the input when they apply the new revision.
+
+The same section sets how the role reads and delivers:
 
 | Setting | Meaning |
 | --- | --- |
-| **Read interval (seconds)** | How often collectors read their inputs. |
-| **When the spool is full** | **Drop oldest (keep newest telemetry)** or **Pause inputs (lose nothing buffered)**. |
+| **Read interval (seconds)** | How often collectors read their inputs, from 1 to 3,600. |
+| **When the spool is full** | **Drop oldest (keep newest telemetry)** evicts the oldest buffered segments; **Pause inputs (lose nothing buffered)** stops reading until the spool drains. |
 | **Node read cap (KiB/s)** | Aggregate read rate across every input on the Node. `0` means unlimited. |
-| **Inputs** | Each input with **Input name**, **Kind**, connection settings, **Target Index** and **Enabled**. Select **Add input** to add one. |
+| **Pack input templates** | Inputs a pack contributes as templates, with their parameter overrides. |
 
 A Node Policy can hold several product roles at once. The same Node can run the Atlas `collector` role next to the Frontier `gateway`, Keystone `scanner`, Breaker `breaker` or Polaris `executor` role. See [Working with other products](../working-with-other-products.md).
 
-### Set the encoding of a file input
+## Review the inputs
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-collection-inputs-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-collection-inputs.png" alt="The Collection inputs section of the Sources tab listing the Windows pack inputs with their type, placement, Node Policy, Index and status"></picture><figcaption><p>Collection inputs with the inputs the Windows pack installed on a collector Node Policy.</p></figcaption></figure>
+
+| Column | Meaning |
+| --- | --- |
+| **Source** | The input name. |
+| **Type** | The input kind. |
+| **Runs on** | **Collector** or **Platform**. |
+| **Policy** | The Node Policy that runs a collector input. |
+| **Origin** | Where it reads from: a path, a listen socket, a channel or a URL. |
+| **Index** | The destination Index. |
+| **Status** | **Enabled** or **Disabled**. |
+| **Last run**, **Health** | For platform inputs, the last run and **ok**, **error** or **not run yet**. Collector inputs show **Not tracked** here; each Node reports their activity on its own page. |
+
+Search with **Search collection inputs**, and filter by **Type**, **Policy** (when more than one collector policy exists), **Runs on** and **Status**.
+
+If a Node Policy has unpublished edits, the section shows **Unpublished edits in** followed by the policy names. Publish or discard them in Node Policies before you change those inputs.
+
+## Change an input
+
+Select a row to open the input sheet. It shows the **Source coordinate** (placement, status, input kind, origin, destination Index), **Operational evidence** and, for an adapter, its **Adapter policy**.
+
+- Select **Edit input** to change it. The sheet is titled **Edit** followed by the name. The name, type and placement are fixed; change the **Connection**, the **Collection policy** and the **Destination index**, then select **Save changes**.
+- Under **More actions**, select **Test parsing**, **Disable** or **Enable**, or **Remove**. Removing an input leaves its indexed events in place; Nodes stop the input when they apply the new policy.
+- For a platform pull input, **More actions** also offers **Migrate to a collector**, which moves collection from the Control Plane to a collector Node. Once migrated, the row reads **View migration** and the source owns collection.
+
+The same actions are on each row: **Edit**, **Disable** or **Enable**, and **Remove**. A disabled action names the reason, for example **Requires collector_sources:manage.** or **Publish or discard the pending draft of** a policy **before changing its inputs.**
+
+### Collection policy settings
+
+Open **Advanced (sourcetype, event-time, multiline, filters, enrichment)** in the **Collection policy** section of a Node-hosted input:
+
+| Setting | Use |
+| --- | --- |
+| **Source type** | Blank means `atlas.collector.<name>`. |
+| **Preserve raw event**, **Start at end of file** | Keep the raw record; for a file, begin at its current end. |
+| **Extract event time** | Read the event time with a **Timestamp format**, **Timestamp regex** and **Timestamp timezone** instead of the ingest time. |
+| **Multiline events** | Group lines with a **Multiline pattern**, **Multiline negate**, **Multiline max lines** and **Multiline timeout ms**. |
+| **File encoding** | The character encoding of a file input. See [Set the encoding of a file input](#set-the-encoding-of-a-file-input). |
+| **Excluded file pattern**, **Excluded event pattern** | Skip matching files or drop matching events. |
+| **Ignore older than**, **Rotation drain** | Skip old files; keep reading a rotated file for a while. |
+| **Read throttle** | A per-input read rate. |
+| **Journald max priority** | The highest journald priority collected. |
+
+For a platform pull input, an edit that changes the source coordinate, extraction, initial position or destination needs **Begin a new collection generation and reset its checkpoint**. Existing indexed records remain. Leave it off for credential rotation, renaming or schedule changes. **Test fetch**, under **More actions**, checks an HTTP API poll before you save.
+
+## Test parsing
+
+Select **Test parsing** in the toolbar, or on an input, to run sample lines through an Index's active ingest pipeline without storing anything.
+
+1. Choose the **Index**.
+2. Paste **Sample events (one per line)**.
+3. Select **Run test**. The result shows the parsed fields and routing.
+
+**Test parsing** appears when you can read Indexes. Running it needs `pipelines:simulate`; without it the button reads **Parser simulation is unavailable in this scope.** The install result of a pack links here with **Test parsing on the Sources page**.
+
+## Set the encoding of a file input
 
 Select **File encoding** in the file input settings. Pack authors use the same values in the optional `inputs[].charset` field. To offer a choice at install time, use a whole enum parameter such as `${encoding}` with supported values and a default or required selection. Each file matched by a glob must use the configured encoding.
 
@@ -84,15 +146,17 @@ An invalid complete record or conflicting UTF-16 byte-order mark raises a read i
 
 | Action | Permission |
 | --- | --- |
-| View inputs | `collector_sources:read` |
-| Add, edit, enable, disable, remove an input | `collector_sources:manage` |
-| Add or change a platform pull input | `pullers:manage` |
-| Test a platform pull input | `pullers:test` |
-| Choose a destination Index from the list | `indexes:read` |
+| View inputs | `collector_sources:read` or `pullers:read` |
+| Edit, enable, disable or remove a Node-hosted input | `collector_sources:manage` |
+| Edit, enable, disable or remove a platform pull input | `pullers:manage` |
+| Migrate a platform pull input to a collector | `collector_sources:manage` and `pullers:manage` |
+| Run **Test parsing** | `indexes:read` and `pipelines:simulate` |
+| Install a source pack, or a pack from the pack builder | `packs:manage` |
+| Add an input in a Node Policy | Node Policy management |
 
 ## Next steps
 
 - [Configure sources](sources.md)
-- [Build ingest pipelines](pipelines.md)
+- [Build a custom pack](build-a-custom-pack.md)
 - [Install a pack](packs.md)
-- [Search in Discover](../analytics/discover.md)
+- [Search events in Discover](../analytics/discover.md)

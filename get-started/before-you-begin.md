@@ -2,7 +2,7 @@
 description: "Check the license, roles, Indexer, collector Node and packs that Atlas needs before you search, detect or respond."
 tags: [Atlas, Prerequisites, Access]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Before you begin
@@ -29,9 +29,9 @@ Three built-in roles cover most Atlas work:
 
 | Built-in role | What it grants in Atlas |
 | --- | --- |
-| `security_admin` | Full control of alerts, Detection Rules, dashboards, Discover, Data Views, packs, Sigma, SOAR, baselines, risk, hunts, incidents and cases (except `cases:delete`); Index management without deletion or crypto-erase; read access to Indexers, Indexer Policies, pullers and usage |
-| `security_analyst` | Read access across Atlas, plus triage: `alerts:ack`, `alerts:close`, case create, update, assign and comment, incident triage, assign and update, hunt management, saved-search management, `risk:triage` |
-| `node_operator` | Sources, HTTP Collectors, pullers, pipelines, Indexers, Indexer groups and Indexer Policies, Index placement, `usage:read` |
+| `security_admin` | Full control of alerts, Detection Rules, dashboards, Discover, Data Views, packs, Sigma, SOAR, baselines, risk, hunts, sources and cases (except `cases:delete`); Index management without deletion or crypto-erase; read access to Indexers, Indexer Policies, pullers and usage |
+| `security_analyst` | Read access across Atlas, plus triage: `alerts:ack`, `alerts:close`, case create, update, assign and comment, hunt management, saved-search management, `risk:contribute` and `risk:triage` |
+| `node_operator` | Sources and HTTP push endpoints, pullers, pipelines and failed events, Indexers, Indexer groups and Indexer Policies, Index placement, `usage:read` |
 
 `super_admin` and `realm_owner` hold every Atlas permission. To grant a narrower set, clone a built-in role and edit the copy.
 
@@ -53,19 +53,20 @@ Host and network sources are read by a Node that runs the Atlas `collector` role
 - Enroll the Node into that policy: [Enroll a Node](/docs/platform/infrastructure/enroll-a-node.md).
 - Which roles can share a host: [Node roles](/docs/platform/reference/node-roles.md).
 
-HTTP push and API pull sources do not need a collector Node. See [Create an HTTP collector](../data-ingest/http-collectors.md) and [Configure sources](../data-ingest/sources.md).
+HTTP push and API pull sources do not need a collector Node. See [Configure sources](../data-ingest/sources.md).
 
 ## Packs
 
-A pack installs the inputs, pipeline, Index, Data View, Detection Rules and dashboards for one data source. **Atlas Essentials** (`atlas-essentials`) is installed in every realm automatically and creates the Indexes `main`, `internal`, `metrics`, `audit` and `alerts` with their Data Views. Install one pack per additional source, for example **Windows** (`windows-security-ingest`).
+A pack installs the inputs, pipeline, Index, Data View, Detection Rules and dashboards for one data source. **Atlas Essentials** (`atlas-essentials`) is installed in every realm automatically and ships the Data Views over the built-in Indexes `main`, `internal`, `metrics`, `audit` and `alerts`. It cannot be uninstalled. To collect a source no pack covers, author your own pack in the pack builder. Install one pack per additional source, for example **Windows** (`windows-security-ingest`).
 
 - [Install a pack](../data-ingest/packs.md)
+- [Build a custom pack](../data-ingest/build-a-custom-pack.md)
 
 ## Optional prerequisites
 
 | Feature | Needs | Documented in |
 | --- | --- | --- |
-| **Ask AI** in Discover, AI triage, Vela proposals | An AI model serving the realm | [Smart LLM Pools](/docs/platform/infrastructure/smart-llm-pools.md) |
+| **Ask AI** in Discover, AI triage, Vela proposals decided in **Approvals** | An AI model serving the realm | [Smart LLM Pools](/docs/platform/infrastructure/smart-llm-pools.md) |
 | Detection Rules, baselines and scheduled reports that run unattended | A service account to run as | [Create a service account](/docs/platform/identity/create-a-service-account.md) |
 | Packs and sources that read a cloud API | A stored secret | [Store and rotate secrets](/docs/platform/administration/manage-secrets.md) |
 | Email delivery of reports and notifications | SMTP | [Configure email delivery](/docs/platform/administration/configure-smtp.md) |

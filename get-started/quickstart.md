@@ -2,12 +2,12 @@
 description: "Collect Windows event logs with a collector Node and the Windows pack, search them in Discover, open the pack dashboards and switch on Detection Rules."
 tags: [Atlas, Quickstart, Windows, Packs]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Quickstart
 
-This quickstart takes one Windows host from enrollment to alerts. You install the **Windows** pack (`windows-security-ingest` 1.7.2) on a collector Node, confirm the events arrive in the Index `windows`, search them in Discover, open the pack dashboards and switch on Detection Rules. Plan about 30 minutes.
+This quickstart takes one Windows host from enrollment to alerts. You install the **Windows** pack (`windows-security-ingest`) on a collector Node, confirm the events arrive in the Index `windows`, search them in Discover, open the pack dashboards and switch on Detection Rules. Plan about 30 minutes.
 
 ## Before you begin
 
@@ -20,21 +20,21 @@ This quickstart takes one Windows host from enrollment to alerts. You install th
 
 1. Open **Data Ingest**, then **Packs**, and select the **Catalog** tab.
 2. Select the **Windows** card. The pack sheet opens on **Overview**.
-3. Under **Configure**, keep **Primary channel** on `Security` and **Destination index** on `windows`. Switch on **Collect Sysmon** only if Sysmon runs on the host.
+3. Open the **Configuration** tab. Keep **Primary channel** on `Security` and **Destination index** on `windows`. Switch on **Collect Sysmon** only if Sysmon runs on the host.
 4. For **Collector Node policy (required)**, choose the Node Policy your Windows Node runs. The picker shows each policy that runs the `collector` role with its Node count.
 5. Select **Install**.
 
-The **Install result** sheet lists what the pack created: one `windows_event_log` input per channel, the `windows` pipeline, the **Windows** Data View, nine dashboards, 80 Detection Rules (switched off until they have an execution identity) and seven scheduled reports. See [Install a pack](../data-ingest/packs.md) for every option.
+The **Pack installed** sheet lists what the pack created: one `windows_event_log` input per channel, the `windows` pipeline, the **Windows** Data View, the Windows dashboards, the Detection Rules (switched off until they have an execution identity) and the scheduled reports. See [Install a pack](../data-ingest/packs.md) for every option.
 
 {% hint style="info" %}
-**Atlas Essentials** is already installed in every realm. It created the Indexes `main`, `internal`, `metrics`, `audit` and `alerts` and the dashboards such as **Security Overview**. You do not install it yourself.
+**Atlas Essentials** is already installed in every realm. It ships the Data Views over the built-in Indexes `main`, `internal`, `metrics`, `audit` and `alerts`, and dashboards such as **Security Overview**. You do not install it yourself, and it cannot be uninstalled.
 {% endhint %}
 
 ## Step 2: Confirm that events arrive
 
 The Node applies the new policy revision within a few heartbeats and starts reading each channel from its checkpoint.
 
-1. Open **Data Ingest**, then **Sources**. The Windows inputs appear with the pack as their owner. See [Configure sources](../data-ingest/sources.md) for the readiness states.
+1. Open **Data Ingest**, then **Collection**. The Windows inputs appear on the **Inputs** tab. See [Configure sources](../data-ingest/sources.md) for the readiness states.
 2. Open **Data Management**, then **Indexes**, and select `windows`. The document count and last ingest time grow as events arrive. See [Manage Indexes](../data-management/indexes.md).
 
 ## Step 3: Search the events in Discover
@@ -81,11 +81,11 @@ The rule now runs on its schedule. Its matches become alerts. See [Monitor and m
 
 ## Step 6: Work the alerts
 
-1. Open **Security Operations**, then **Triage Queue**.
+1. Open **Security Operations**, then **Alerts**, and choose the **Triage queue** view.
 2. Select **Assign to me** on the top alert, then open it.
 3. Read **Matched events** and **Evidence**, then close it with a disposition such as **True positive** or **False positive**.
 
-See [Work the triage queue](../security/triage-queue.md) and [Investigate and close an alert](../security/alerts.md).
+See [Work the triage queue](../security/alerts.md#work-the-triage-queue) and [Investigate and close an alert](../security/alerts.md).
 
 ## Troubleshooting
 
@@ -94,7 +94,7 @@ See [Work the triage queue](../security/triage-queue.md) and [Investigate and cl
 | **Collector Node policy (required)** lists no policy | No Node Policy runs the `collector` role, or the policy has an unpublished draft. | Add the role and publish the policy. See [Create and publish a Node Policy](/docs/platform/infrastructure/publish-a-node-policy.md). |
 | Discover returns no rows for **Windows** | The Node has not applied the revision, or no Indexer hosts the `windows` Index. | Check the Node on **Infrastructure**, then the Index placement. See [Manage Indexers](../data-management/indexers.md). |
 | `PACK_RULE_EXECUTION_ACCOUNT_REFUSED` when you enable a rule | You may not delegate the account, or it cannot read the rule's data. | Grant the account a role with `discover:read`, or choose another account. |
-| `PACK_ALREADY_INSTALLED` | The Windows pack is already installed. | Open it from the **Installed** tab and use **Configure**. |
+| `PACK_ALREADY_INSTALLED` | The Windows pack is already installed. | Open it from the **Installed** tab and select **Configure** under **More actions**. |
 
 More codes: [Error codes](../reference/error-codes.md).
 

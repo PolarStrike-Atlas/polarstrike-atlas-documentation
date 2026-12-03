@@ -2,7 +2,7 @@
 description: "Open a Detection Rule, save a draft version, take it through review, deploy or roll it back, retire the rule, and read its execution history."
 tags: [Detection Rules, Versions, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Review and deploy a Detection Rule version
@@ -20,32 +20,24 @@ Select a rule in **Detection Rules** to open its page (`/atlas/security/detectio
 
 ## The rule page
 
-The header shows the rule name, the severity, **Enabled**, **Disabled** or **Retired**, and these badges where they apply:
+The header shows the rule name and description, with a breadcrumb back to **Detection Rules**. Its actions are **Edit draft**, **Enable** or **Disable**, **Run now** and the **More rule actions** menu with **Clone as draft**, **Retire rule** and **Delete rule**. The Control Plane decides which are available; a disabled action shows the reason, such as **Deploy an approved version of this rule first.** or **Configure an execution service account for this rule first.**
 
-| Badge | Meaning |
+Under the header, the rule state shows **Severity**, **Status** (**Enabled**, **Disabled** or **Retired**), **Pending draft** and **Source**: **Installed by a content pack**, **Prebuilt**, **From** and the producer for a rule created from a received detection package (for example from Forecast), or the origin such as `custom` or `sigma`.
+
+The rule workspace groups its views in four areas:
+
+| Area | Views |
 | --- | --- |
-| **Draft pending** | A newer version waits for review or deployment. |
-| **Pack** | A content pack installed the rule. |
-| **Prebuilt** | The rule ships with Atlas. |
-| **From** *producer* | The rule was created from a received detection package, for example from Forecast. |
+| **Overview** | The execution trend and **Rule details** (**Author**, **Risk score**, **Revision**, **Runs as**, **Created** and the rest), with the investigation guide, recommended actions, references and tags. **Runs as** names the execution identity, or says the rule has none. See [Enable the rule](detection-rules.md#enable-the-rule). |
+| **Definition** | **Detection logic** (the Index patterns and the StrikeQL query, checked against the current field catalog, with the rule type, schedule and thresholds), **Test**, **Exceptions** and **Versions** (version history, review, deployment, rollback, comparison and lifecycle history). |
+| **Operations** | **Execution history** (every retained run), **Schedule** (scheduling delays and missed windows), **Gap review**, **Backfills** and **Action delivery**. |
+| **Detection results** | **Data coverage**, **Alerts** (every alert the rule created) and **Quality**. |
 
-The header actions are **Edit draft**, **Enable** or **Disable**, **Run now**, **Retire**, **Clone** and **Delete**. The Control Plane decides which are available; a disabled action shows the reason in its tooltip, such as **Deploy an approved version of this rule first.**
-
-The band shows **Risk score**, **Last scheduled success** (with the revision it ran), **Retained executions** and **Open alerts**.
-
-| Tab | Contents |
-| --- | --- |
-| **About** | **Overview** (**Author**, **Severity**, **Risk score**, **Source**, **Revision**, **Runs as**, **Created**, **Updated**), the package origin, and **Classification** with the rule's tactics, techniques and tags. **Runs as** names the execution identity, or says the rule has none. See [Enable the rule](detection-rules.md#enable-the-rule). |
-| **Definition** | **Query** (Index patterns and the **StrikeQL Query**, checked against the current field catalog) and **Schedule & Thresholds** (**Rule type**, type settings, **Schedule type**, **Interval** or **Cron**, **Lookback**, **Next window**, **Max alerts / run**, **Notify on alert**, **Data view**, **Grace period**). |
-| **Versions** | Version history, review, deployment, rollback, comparison and lifecycle history. |
-| **Exceptions**, **Backfills**, **Gap review**, **Data coverage**, **Quality** | Tuning and recovery. See [Tune a Detection Rule](detection-rule-tuning.md). |
-| **Schedule** | Scheduling delays and missed windows of this rule. |
-| **Execution history** | Every retained run. |
-| **Alerts** | Every alert the rule created. |
+For **Exceptions**, **Backfills**, **Gap review**, **Data coverage** and **Quality**, see [Tune a Detection Rule](detection-rule-tuning.md).
 
 ## The version lifecycle
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-rule-version-lifecycle-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-rule-version-lifecycle.svg" alt="A draft is submitted for review, approved or rejected, and an approved version is deployed. Versions created by the editor, a pack, Sigma import or Forecast are deployed as written."></picture><figcaption><p>Review states of a Detection Rule version.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-rule-version-lifecycle-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-rule-version-lifecycle.svg" alt="A draft is submitted for review, approved or rejected, and an approved version is deployed. Versions created by the editor, a pack or Forecast are deployed as written, and so are Sigma imports when the realm exempts them from review."></picture><figcaption><p>Review states of a Detection Rule version.</p></figcaption></figure>
 
 | Review state | Meaning |
 | --- | --- |
@@ -54,7 +46,7 @@ The band shows **Risk score**, **Last scheduled success** (with the revision it 
 | **Approved** | May be deployed. It stays approved after deployment. |
 | **Rejected** | Terminal. Save a new draft that addresses the reason. |
 | **Superseded** | Terminal. A newer draft replaced it before it was deployed. |
-| **Deployed as written** | Captured from a trusted path (rule creation, a pack, Sigma import or a Forecast handoff) and deployed without review. |
+| **Deployed as written** | Captured from a trusted path (rule creation, a pack, a Forecast handoff, or a Sigma import when the realm exempts Sigma imports from review) and deployed without review. By default a Sigma import is a **Draft**. See [Import Sigma rules](import-sigma-rules.md). |
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-rule-versions-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-rule-versions.png" alt="The Versions tab of a Windows pack Detection Rule with the deployed version and its review state"></picture><figcaption><p>The Versions tab of a pack rule.</p></figcaption></figure>
 
@@ -100,9 +92,11 @@ Under **Compare versions**, choose the **Base** and **Compared with** versions. 
 
 ## Retire a rule
 
-1. Select **Retire**.
+1. Open **More rule actions** and select **Retire rule**.
 2. Enter the **Reason**, up to 2,000 characters, for example what replaces the detection.
 3. Select **Retire rule**.
+
+To retire several rules at once, use **Retire** in the bulk bar of **Detection Rules**. See [Monitor and manage Detection Rules](monitor-detection-rules.md#act-on-rules).
 
 {% hint style="warning" %}
 Retirement is permanent. The rule never runs again and cannot be enabled, edited or deployed. Its pending draft is closed and open backfills are cancelled. Versions, executions and alerts are kept. To remove them, delete the rule instead.

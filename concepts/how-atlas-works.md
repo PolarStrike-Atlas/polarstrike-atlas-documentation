@@ -1,15 +1,15 @@
 ---
-description: "Understand how Telemetry travels from a source to an Index, how a search and a Detection Rule run, and how alerts become incidents and cases."
+description: "Understand how Telemetry travels from a source to an Index, how a search and a Detection Rule run, and how alerts become cases."
 tags: [Atlas, Concepts, Architecture]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # How Atlas works
 
-Atlas has three stages: it collects Telemetry into Indexes, it searches and detects over those Indexes, and it organizes what it finds into alerts, incidents and cases. This page explains each stage and defines the terms the other pages use.
+Atlas has three stages: it collects Telemetry into Indexes, it searches and detects over those Indexes, and it organizes what it finds into alerts and cases. This page explains each stage and defines the terms the other pages use.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-overview-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-overview.svg" alt="Sources send Telemetry to a collector Node, which delivers it to an Indexer that parses it into an Index. A Data View over the Index feeds Discover, dashboards and Detection Rules. Detection Rules raise alerts, which group into incidents and cases; hunts run beside them."></picture><figcaption><p>The three stages of Atlas.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-overview-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-overview.svg" alt="Sources send Telemetry to a collector Node, which delivers it to an Indexer that parses it into an Index. A Data View over the Index feeds Discover, dashboards and Detection Rules. Detection Rules raise alerts, which Atlas proposes to group into cases; hunts run beside them."></picture><figcaption><p>The three stages of Atlas.</p></figcaption></figure>
 
 ## Terms
 
@@ -35,13 +35,13 @@ A source reaches an Index in one of three ways:
 | Path | Where it runs | Example |
 | --- | --- | --- |
 | Collector input | On a Node with the `collector` role. The Node keeps a checkpoint per input and spools records it cannot deliver yet. | `windows_event_log` inputs of the Windows pack, syslog listeners |
-| HTTP push | On the Control Plane. A sender posts records with a collector token. | An application posting JSON to an HTTP Collector |
+| HTTP push | On the Control Plane. A sender posts records with the endpoint's token. | An application posting JSON to an HTTP push endpoint |
 | API pull | On the Control Plane. Atlas polls a provider API with a stored secret. | Okta System Log, AWS CloudTrail |
 
-The Indexer applies the source's pipeline to each record: routing, processors such as `json`, `grok`, `kv` and `winevent`, then mapping to normalized fields such as `actor.user.name` and `src_endpoint.ip`. A record that fails processing follows the pipeline's failure policy: it goes to a dead-letter Index or is dropped.
+The Indexer applies the source's pipeline to each record: routing, processors such as `json`, `grok`, `kv` and `winevent`, then mapping to normalized fields such as `actor.user.name`, `src_endpoint.ip` and `auth.outcome`, the `success` or `failure` result of a sign-in (see [Packs](../data-ingest/packs.md#the-sign-in-outcome-field)). A record that fails processing follows the pipeline's failure policy: it is kept as a failed event, to replay after you fix the pipeline, or it is dropped.
 
-- [Configure sources](../data-ingest/sources.md), [Build ingest pipelines](../data-ingest/pipelines.md), [Create an HTTP collector](../data-ingest/http-collectors.md)
-- [Install a pack](../data-ingest/packs.md)
+- [Configure sources](../data-ingest/sources.md), [Fix failed events](../data-ingest/fix-failed-events.md)
+- [Install a pack](../data-ingest/packs.md), [Build a custom pack](../data-ingest/build-a-custom-pack.md)
 
 ## Stage 2: Search and detect
 
@@ -63,14 +63,13 @@ A Detection Rule runs the same kind of query on a schedule over a lookback windo
 
 ## Stage 3: Respond
 
-A run that matches creates alerts. Alerts appear in the **Triage Queue** and on **Alerts**, add risk to the entities they name, and can be closed with a disposition.
+A run that matches creates alerts. Alerts appear on **Alerts**, where the **Triage queue** view lists those that still need work. They add risk to the entities they name, and can be closed with a disposition.
 
 | Object | What it groups | Where to work it |
 | --- | --- | --- |
-| Alert | One Detection Rule match | [Work the triage queue](../security/triage-queue.md), [Investigate and close an alert](../security/alerts.md) |
-| Incident | Related alerts that share entities and ATT&CK techniques, proposed by Atlas and accepted by an analyst | [Manage incidents](../security/incidents.md), [Review incident proposals](../security/incident-candidates.md) |
-| Case | The investigation record: alerts, evidence, tasks, SOAR responses and the closing disposition | [Manage cases](../security/cases.md) |
-| Hunt | A hypothesis-driven search with findings that can propose incidents or Detection Rules | [Run a hunt](../security/hunts.md) |
+| Alert | One Detection Rule match | [Work the triage queue](../security/alerts.md#work-the-triage-queue), [Investigate and close an alert](../security/alerts.md) |
+| Case | The investigation record: linked alerts, evidence, tasks, response requests, a response target and the closing disposition | [Manage cases](../security/cases.md) |
+| Hunt | A hypothesis-driven investigation whose findings can be handed to a case or a Detection Rule | [Run a hunt](../security/hunts.md) |
 
 SOAR playbooks automate responses on alerts and cases, and baselines and risk scoring add behavioural context. See [Run SOAR playbooks](../response/soar.md), [Create a behavioural baseline](../security/baselines.md) and [Triage entity risk](../security/risk.md).
 
@@ -80,7 +79,7 @@ SOAR playbooks automate responses on alerts and cases, and baselines and risk sc
 | --- | --- | --- |
 | Inputs, Index, Data View, rules and dashboards a pack installed | The pack | Pack **Configure**, upgrade, roll back or remove. A direct edit is refused with `PACK_MANAGED_ASSET`. |
 | Detection Rules, dashboards and Data Views you create | Your realm | Their own pages |
-| Atlas behaviour such as incident grouping and AI assistance | Atlas Settings | [Change Atlas Settings](../data-management/settings.md) |
+| Atlas behaviour such as case grouping, response targets and AI assistance | Atlas Settings | [Change Atlas Settings](../data-management/settings.md) |
 | Indexers, Node Policies, users and roles | The platform | [Platform documentation](/docs/platform/README.md) |
 
 ## Next steps

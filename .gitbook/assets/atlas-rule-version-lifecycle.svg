@@ -31,7 +31,7 @@
 <text x="855" y="246" text-anchor="middle" font-size="15" font-weight="600" fill="#161616">Deployed</text>
 <text x="855" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#161616">as written</text>
 <line x1="855" y1="218" x2="855" y2="128" stroke="#0f62fe" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="845" y="178" text-anchor="end" font-size="14" fill="#161616">create, pack, Sigma, Forecast</text>
+<text x="845" y="178" text-anchor="end" font-size="14" fill="#161616">create, pack, Forecast</text>
 <path d="M 940 84 C 958 84, 958 112, 940 112" fill="none" stroke="#0f62fe" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="940" y="30" text-anchor="end" font-size="14" fill="#161616">Roll back to an earlier version</text>
 <text x="20" y="330" text-anchor="start" font-size="14" fill="#161616">Every version is immutable. Only the review state moves. The deployed version keeps running</text>

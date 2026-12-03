@@ -2,18 +2,18 @@
 description: "Reduce false positives with exceptions, re-run a rule over a past range with a backfill, recover failed windows, watch the rule's data requirements and tune it from analyst outcomes."
 tags: [Detection Rules, Tuning, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Tune a Detection Rule
 
-A Detection Rule page has five tabs for keeping a rule accurate and complete after it is deployed: **Exceptions**, **Backfills**, **Gap review**, **Data coverage** and **Quality**. Open a rule in **Detection Rules** and select the tab.
+A Detection Rule page has five views for keeping a rule accurate and complete after it is deployed: **Exceptions** (under **Definition**), **Backfills** and **Gap review** (under **Operations**), and **Data coverage** and **Quality** (under **Detection results**). Open a rule in **Detection Rules**, select the area, then the view. Detection health on the Detection Rules page links straight to the right view for each degraded rule. See [Monitor and manage Detection Rules](monitor-detection-rules.md#fix-degraded-rules-in-detection-health).
 
 ## Before you begin
 
 - A deployed Detection Rule. See [Create a Detection Rule](detection-rules.md) and [Review and deploy a Detection Rule version](detection-rule-details.md).
-- `detection_rules:read` to read the tabs. `detection_rules:manage` for exceptions and data requirements, `detection_rules:run` for backfills and coverage checks. See [Permissions](../reference/permissions.md).
-- `alerts:read` for the **Quality** tab, which measures analyst dispositions. See [Investigate and close an alert](alerts.md).
+- `detection_rules:read` to read the views. `detection_rules:manage` for exceptions and data requirements, `detection_rules:run` for backfills and coverage checks. See [Permissions](../reference/permissions.md).
+- `alerts:read` for the **Quality** view, which measures analyst dispositions. See [Investigate and close an alert](alerts.md).
 - To choose another person as an owner, `users:read`. See the [Platform documentation](/docs/platform/README.md).
 
 ## Add an exception
@@ -68,7 +68,7 @@ To stop a queued or running backfill, select **Cancel** and confirm with **Cance
 
 ## Review a failed window
 
-In **Detection Rules → Detection health**, select a row under **Failed detection windows** to open **Gap review** for that rule and execution. **Retained execution window** lists the execution, its **Original definition** and **Current definition**, the window start and end, the attempt and the failure. **Recovery review** shows the recovery **State**, **Reason**, **Retry after** and any **Follow-up backfill**. Select **Review backfill** to backfill exactly that window, or **Refresh recovery** to reload its state.
+On **Detection health** (select **Detection health** in the **Detection Rules** header), select a rule under **Failed executions** to open **Gap review** for its latest failed window. **Retained execution window** lists the execution, its **Original definition** and **Current definition**, the window start and end, the attempt and the failure. **Recovery review** shows the recovery **State**, **Reason**, **Retry after** and any **Follow-up backfill**. Select **Review backfill** to backfill exactly that window, or **Check recovery** to read its state again.
 
 ## Watch the rule's data requirements
 
@@ -138,7 +138,7 @@ To remove a declared requirement, select its row, choose **Remove**, enter a **R
 
 | Action | Permission |
 | --- | --- |
-| Read all five tabs | `detection_rules:read` (**Quality** also needs `alerts:read`) |
+| Read all five views | `detection_rules:read` (**Quality** also needs `alerts:read`) |
 | **Add exception**, **Revoke** | `detection_rules:manage` |
 | **Backfill**, **Preview**, **Start backfill**, **Cancel** | `detection_rules:run` |
 | **Check coverage now** | `detection_rules:run` |
@@ -156,7 +156,7 @@ To remove a declared requirement, select its row, choose **Remove**, enter a **R
 | `CONFLICT`: The dependency versions or cadence changed after review; preview the backfill again | The rule or its dependencies changed after the preview. | Select **Preview** again. |
 | **Outcome quality needs alert access** | You lack `alerts:read`. | Ask for `alerts:read`. |
 | **No alerts in this window** | The rule raised no alerts, or none were closed with a disposition. | Choose a longer window, or close alerts with a disposition. |
-| `CONFLICT`: the alert outcomes changed while preparing tuning; refresh the proposals | Alerts were closed while the proposals were computed. | Select **Refresh**. |
+| `CONFLICT`: the alert outcomes changed while preparing tuning; reload the proposals | Alerts were closed while the proposals were computed. | Open the rule's tuning again. |
 
 ## Next steps
 

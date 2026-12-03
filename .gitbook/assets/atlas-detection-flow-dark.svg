@@ -23,7 +23,7 @@
 <line x1="560" y1="85" x2="588" y2="85" stroke="#78a9ff" stroke-width="2" marker-end="url(#arrow)"/>
 <line x1="750" y1="85" x2="778" y2="85" stroke="#78a9ff" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="290" y="36" text-anchor="middle" font-size="14" fill="#f4f4f4">each scheduled window</text>
-<text x="670" y="36" text-anchor="middle" font-size="14" fill="#f4f4f4">Triage Queue, Alerts</text>
+<text x="670" y="36" text-anchor="middle" font-size="14" fill="#f4f4f4">Alerts, Triage queue view</text>
 <rect x="400" y="240" width="160" height="70" fill="#161616" stroke="#f4f4f4" stroke-width="1.5"/>
 <text x="480" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#f4f4f4">Risk</text>
 <text x="480" y="292" text-anchor="middle" font-size="14" fill="#f4f4f4">entity score, notable</text>

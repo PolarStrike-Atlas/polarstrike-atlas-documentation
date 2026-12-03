@@ -2,7 +2,7 @@
 description: "Use Atlas with Forecast, Polaris, Frontier and Keystone: what flows between the products, where it appears in the Console, and the licenses and permissions each feature needs."
 tags: [Atlas, Cross-product, Forecast, Polaris, Frontier]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Working with other products
@@ -22,17 +22,17 @@ Atlas exchanges data with the other PolarStrike products installed on the same C
 | Feature | Direction | Where you see it in Atlas |
 | --- | --- | --- |
 | [Intelligence packages](#intelligence-packages-from-forecast) | Forecast to Atlas | **Received Intelligence** |
-| [Hunt packages](#hunt-packages-from-forecast) | Forecast to Atlas | **Hunts**, **Received hunt packages** |
-| [Detection packages and Watch in SIEM](#detection-rules-authored-by-forecast) | Forecast to Atlas | **Detection Rules**, **Received detection packages** |
+| [Hunt packages](#hunt-packages-from-forecast) | Forecast to Atlas | **Hunts**, **Received packages** tab |
+| [Detection packages and Watch in SIEM](#detection-rules-authored-by-forecast) | Forecast to Atlas | **Detection Rules**, the rule page's **From Forecast** section |
 | [Indicator enrichment](#forecast-indicators-in-searches) | Forecast to Atlas | `intel_*` fields in Discover and Detection Rule results |
 | [Alert matches and promotion](#alert-matches-and-promotion) | Both ways | Alert page, **Threat intelligence** and **Promote to indicators** |
 | [Verdicts and sightings](#verdicts-and-sightings-to-forecast) | Atlas to Forecast | Closing an alert or a case |
-| [Intelligence requests](#ask-forecast-a-question) | Atlas to Forecast | Alerts, incidents, cases, Discover records |
+| [Intelligence requests](#ask-forecast-a-question) | Atlas to Forecast | Alerts, cases, Discover records |
 | [SOAR **Add indicator**](#soar-steps-that-reach-other-products) | Atlas to Forecast | **SOAR** playbooks |
 | [Threat matches from the gateway](#soar-steps-that-reach-other-products) | Frontier to Atlas | **SOAR** trigger **On threat match** |
 | [Atlas alerts in Polaris](#atlas-alerts-in-polaris) | Atlas to Polaris, status back | Alert **History** shows **Service identity** |
 | [Frontier Telemetry and content](#frontier-telemetry-and-detection-content) | Frontier to Atlas | Index `security`, Data View **Security**, pack `ai-llm-security-app` |
-| [One Node for several products](#one-node-for-several-products) | Shared | **Sources**, Node Policy editor |
+| [One Node for several products](#one-node-for-several-products) | Shared | **Collection**, Node Policy editor |
 
 ## Intelligence packages from Forecast
 
@@ -49,7 +49,7 @@ Atlas exchanges data with the other PolarStrike products installed on the same C
 
 **What flows**: a hunt package with its proposed StrikeQL queries. Atlas creates a planned hunt with no owner. When Forecast recalls the package, the hunt is archived and becomes read-only.
 
-**Steps**: open **Security Operations**, then **Hunts**. **Received hunt packages** lists each package with its outcome. Open the hunt, take ownership and start it. See [Run a hunt](security/hunts.md).
+**Steps**: open **Security Operations**, then **Hunts**, and select the **Received packages** tab. It lists each package with its outcome. Select an accepted package to open its hunt, take ownership and start it. See [Run a hunt](security/hunts.md).
 
 **Needs**: `hunts:read` to see the hunt, `hunts:manage` to work it.
 
@@ -59,7 +59,7 @@ Forecast creates Atlas Detection Rules in two ways. Both arrive disabled, so a d
 
 | Origin in Forecast | What Atlas creates | Tag |
 | --- | --- | --- |
-| A package of kind **Detection proposal** | A disabled draft Detection Rule, listed under **Received detection packages** with its **Package SHA-256**, **Draft version** and **Producer test cases** | `forecast-package` |
+| A package of kind **Detection proposal** | A new disabled draft Detection Rule, or a draft version on an existing rule. The rule page shows a **From Forecast** section with the **Package SHA-256**, **Draft version** and **Producer test cases** | `forecast-package` |
 | **Watch in SIEM** on published indicators | A disabled Detection Rule whose StrikeQL matches those indicators | `forecast-intel` |
 
 Forecast revises a `forecast-intel` rule as its indicators change and retires it (tag `forecast-retired`) when they are withdrawn. If someone edits the rule's query in Atlas, Forecast stops revising it and its next revision is refused with `DETECTION_RULE_DIVERGED`.
@@ -105,9 +105,9 @@ To match another field, use `lookup forecast_indicators <field> OUTPUT intel_sev
 
 ## Ask Forecast a question
 
-**What flows**: an intelligence request about an indicator or entity, from an alert, incident, case or a Discover record. Forecast answers within the asker's own access; only the person who asked sees the answer. Forecast analysts answer under **Sharing** > **Product requests**.
+**What flows**: an intelligence request about an indicator or entity, from an alert, a case or a Discover record. Forecast answers within the asker's own access; only the person who asked sees the answer. Forecast analysts answer under **Sharing** > **Product requests**.
 
-**Steps**: in the **Intelligence requests** section of an alert, incident or case, or with **Ask Forecast about a value in this document** in a Discover record, select a suggested value or **Ask about another value**, then **Ask**. See [Read received intelligence](response/received-intelligence.md#ask-forecast-about-an-indicator).
+**Steps**: in the **Intelligence requests** section of an alert or case, select a suggested value or **Ask about another value**, then **Ask**. In a Discover record, open the **Ask Forecast** view of the **Document details** sheet and pick one of the **Values in this document**, or type a value. See [Read received intelligence](response/received-intelligence.md#ask-forecast-about-an-indicator).
 
 **Needs**: `discover:read`, read access to the record, and a clearance assigned to you in Forecast. Without one, Forecast refuses with `INTELLIGENCE_REQUEST_CLEARANCE_UNASSIGNED`.
 
@@ -148,7 +148,7 @@ The connector key can read and change the status of every Atlas alert in the rea
 
 **What flows**: one Node Policy assigns roles of several products to one host. The Atlas `collector` role can run next to the Keystone `scanner` and the Frontier `gateway` and `engine` roles. Every Node writes its own logs and metrics to the Atlas Indexes `internal` and `metrics`.
 
-**Steps**: in the Node Policy editor, add the `collector` role and configure the Atlas inputs on the Atlas tab. See [Add a telemetry input](data-ingest/collector-inputs.md), [Create and publish a Node Policy](/docs/platform/infrastructure/publish-a-node-policy.md) and [Node roles](/docs/platform/reference/node-roles.md).
+**Steps**: in the Node Policy editor, add the `collector` role and configure the Atlas inputs on the Atlas tab. See [Add and manage telemetry inputs](data-ingest/collector-inputs.md), [Create and publish a Node Policy](/docs/platform/infrastructure/publish-a-node-policy.md) and [Node roles](/docs/platform/reference/node-roles.md).
 
 **Needs**: a license for each product whose role the Node runs.
 

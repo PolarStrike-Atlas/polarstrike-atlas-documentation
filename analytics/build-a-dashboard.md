@@ -104,6 +104,10 @@ Drag a panel to move it and drag its corner to resize it. A panel is at least 2 
 - **Duplicate**, which adds a copy named `<title> (copy)`.
 - **Remove**.
 
+## Export a dashboard
+
+In view mode, select **Export**, then **PDF**. The PDF is saved and opens in a new tab. It holds every panel as it reads now, in the style of an Atlas report. It waits for panels that are still searching. **JSON** saves the dashboard itself, to import elsewhere. To send a dashboard on a schedule, see [Scheduled reports](scheduled-reports.md).
+
 ## Add controls
 
 Controls narrow every panel by a selected value of a field.

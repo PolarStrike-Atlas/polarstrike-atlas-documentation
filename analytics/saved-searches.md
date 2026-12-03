@@ -2,7 +2,7 @@
 description: "Create a saved search with typed parameters, run it in Discover, share it with users and groups, and restore an earlier version."
 tags: [Saved searches, Discover, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Save and run searches
@@ -22,10 +22,10 @@ Saved searches are a platform object that Atlas lists under **Analytics** > **Sa
 {% tabs %}
 {% tab title="From Discover" %}
 1. Run the search in Discover.
-2. In the search actions menu, choose **Save search**.
+2. In the search actions menu, choose **Save as new saved search**.
 3. Enter the **Name** and an optional **Description**, then select **Save search**.
 
-The saved search keeps the Data View, query, time range and columns of the search. See [Act on search results](discover-actions.md).
+The saved search keeps the Data View, query, time range and columns of the search. When you run a saved search in Discover, the same menu offers **Update saved search** to save your changes as its next version. See [Act on search results](discover-actions.md).
 {% endtab %}
 {% tab title="From Saved Searches" %}
 1. Open **Analytics**, then **Saved Searches**.

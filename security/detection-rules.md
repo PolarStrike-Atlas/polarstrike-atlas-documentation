@@ -2,7 +2,7 @@
 description: "Create a Detection Rule with a StrikeQL query, test it against your telemetry, schedule it, give it an execution identity and enable it."
 tags: [Detection Rules, StrikeQL, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Create a Detection Rule
@@ -11,7 +11,7 @@ A Detection Rule runs a StrikeQL query on a schedule and creates an alert when t
 
 Open **Detection Rules** under **Security Operations** (`/atlas/security/detection-rules`). To read the list and its health states, see [Monitor and manage Detection Rules](monitor-detection-rules.md).
 
-Packs install ready-made rules, such as the 80 rules of the Windows pack. Create your own rule when no pack covers the activity, or clone a pack rule to adapt it.
+Packs install ready-made rules, such as the rules of the Windows pack. Create your own rule when no pack covers the activity, clone a pack rule to adapt it, or start from a search in Discover (see [Start from Discover](#start-from-discover)).
 
 ## Before you begin
 
@@ -27,7 +27,7 @@ Packs install ready-made rules, such as the 80 rules of the Windows pack. Create
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-rule-editor-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-rule-editor.png" alt="The Create detection rule sheet with the Essentials and Detection logic sections and the StrikeQL query editor"></picture><figcaption><p>The rule editor with a StrikeQL query and the Test query button.</p></figcaption></figure>
 
-1. Select **Create rule** in the page header. The **Create detection rule** sheet opens.
+1. Select **Create rule** in the page header. The **Create detection rule** sheet opens; its footer holds **Cancel** and **Create rule**.
 2. Under **Essentials**, enter the **Rule name** (up to 160 characters) and an optional **Description**. Choose the **Severity** and the **Risk score**, from 0 to 100. The defaults are `medium` and 50. Add **Tags**, pressing Enter or a comma after each.
 3. Under **Detection logic**, choose the **Rule type** (see [Rule types](#rule-types)) and write the **StrikeQL query** (up to 4,096 characters). The editor checks the query as you type and marks errors.
 4. Set **Scope**: **Index patterns** (blank selects all Indexes) or **Data view**.
@@ -82,8 +82,16 @@ A rule query must be read-only: the editor refuses a terminal effect such as `co
 | **Correlation** | Several conditions match one entity. | Filter. | **Correlate on fields** (1 to 3), 1 to 6 **Conditions** (events or another rule's signals), **Conditions that must match**, **Events in the listed order**, **Require distinct values**. |
 | **Building block** | Never. It records signals for correlation rules. | Filter. | **Entity field** and **Minimum events per entity**. |
 | **Anomaly** | An entity's event count departs from its own baseline. | Filter. | **Entity field**, **Anomalous above (standard deviations)** (up to 100), **Minimum events**, **Training window (hours)** (4 to 2,000 lookback windows, at most 90 days), **Alert on entities absent from training**. |
+| **Indicator match** | An event field holds a live Forecast indicator. | Filter that selects the candidate events. | 1 to 8 **Fields to match**, each with its **Indicator kinds** (for example **IP address**, **Domain**, **SHA-256 hash** or **Windows account SID**), and an optional **Minimum confidence** from 0 to 100. |
+
+An Indicator match rule compares each mapped field with Forecast's live indicators through the `forecast_indicators` lookup, so it follows indicators as Forecast publishes and revokes them without an edit. For Windows account SIDs, map `actor.user.uid`. See [Working with other products](../working-with-other-products.md).
 
 Alerts from Threshold, New terms, Sequence, Correlation and Anomaly rules name the entity they are about, so they add risk to that entity. See [Triage entity risk](risk.md).
+
+## Start from Discover
+
+- In Discover, open the tools menu (**Search actions**) and select **Create Detection Rule**. The **Create detection rule** sheet opens with the search's query, its Data View or Indexes as the scope, and the tag `discover`. A search that inherited a dashboard filter must include that filter in its query first. See [Act on search results](../analytics/discover-actions.md).
+- In a record's **Document details** sheet, open the **Detections** view and select **Create Detection Rule** to record a draft from that record. The sheet shows the record's Index as **Source Index** and has no **Runs as** choice; the draft goes through review like any other version. See [Trace an event's lineage](../analytics/event-details.md).
 
 ## Enable the rule
 
@@ -96,7 +104,7 @@ Enabling needs a deployed version and an execution identity: the service account
 3. In **Runs as**, choose an active, unexpired service account, or **No execution identity (clear it)** to remove the current one. Type part of a name in **Search service accounts** when the realm has more than 100 active accounts.
 4. Select **Save draft**. When only the identity changed, Atlas saves the identity without a new draft version.
 
-**Runs as** is unavailable, with the reason shown under it, when the rule is enabled (**Disable the rule before changing the account it runs as.**), when you lack `service_accounts:read`, or when the realm has no active service account (**No active service account exists in this realm. Create one under Management, Service accounts, then choose it here.**). The rule page shows the identity as **Runs as** on the **About** tab.
+**Runs as** is unavailable, with the reason shown under it, when the rule is enabled (**Disable the rule before changing the account it runs as.**), when you lack `service_accounts:read` (**Choosing the account needs the service_accounts:read permission.**), or when the realm has no active service account (**No active service account exists in this realm. Create one under Management, Service accounts, then choose it here.**). The rule page shows the identity as **Runs as** in **Rule details** on its **Overview**.
 {% endtab %}
 {% tab title="Pack rules" %}
 When you install or change a pack, choose the **Execution account** in the pack sheet. Atlas assigns it to the pack's recommended rules that have none. See [Install a pack](../data-ingest/packs.md).
@@ -113,13 +121,13 @@ Content-Type: application/json
 ```
 {% endcode %}
 
-`expected_revision` is the rule's current **Revision** from its **About** tab. Send `{"operation": "clear"}` as the change to remove the identity.
+`expected_revision` is the rule's current **Revision** from **Rule details** on its **Overview**. Send `{"operation": "clear"}` as the change to remove the identity.
 {% endtab %}
 {% endtabs %}
 
 Changing the identity needs `detection_rules:manage` and `service_accounts:delegate` on both the current and the chosen account.
 
-Then select **Enable** on the rule page, or select the rule in **Detection Rules** and choose **Enable** in the bulk bar. Atlas validates the query again before the rule starts.
+Then select **Enable** on the rule page. To enable several rules, select them in **Detection Rules**, choose **Enable** in the bulk bar, review the rules in the sheet and select the submit button, for example **Enable 3 rules**. See [Monitor and manage Detection Rules](monitor-detection-rules.md#act-on-rules). Atlas validates the query again before each rule starts.
 
 ## Permissions
 
@@ -127,6 +135,7 @@ Then select **Enable** on the rule page, or select the rule in **Detection Rules
 | --- | --- |
 | Open **Detection Rules** | `detection_rules:read` |
 | **Create rule** | `detection_rules:manage` |
+| **Create Detection Rule** from Discover or a record | `detection_rules:read` and `detection_rules:manage`, and `discover:read` for a record |
 | **Test query** | `discover:read` |
 | List service accounts in **Runs as** | `service_accounts:read` |
 | Change the execution identity | `detection_rules:manage` and `service_accounts:delegate` on the current and the chosen account |

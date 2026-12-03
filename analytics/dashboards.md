@@ -2,7 +2,7 @@
 description: "Find, open and read Atlas dashboards, set your default, stream panels in Real Time, share a dashboard, restore an earlier version and duplicate a pack dashboard."
 tags: [Dashboards, Analytics]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Use dashboards
@@ -59,7 +59,7 @@ The header shows the breadcrumb, the dashboard badges (**Your default**, **Globa
 
 Below the title, the toolbar holds the query bar and the time range control. They work as in Discover: change the query or the time range and every panel reruns. See [Search events in Discover](discover.md).
 
-- **Filters:** shows the active filter chips. Use **Toggle include / exclude** on a chip, **Remove filter**, or **Clear all**.
+- Select a value in a chart to filter by it: the value is written into the query bar as a StrikeQL clause, the same text Discover writes, and every panel reruns. To exclude the value or remove the filter, edit the query. Filters saved with the dashboard are part of its query when it opens.
 - Controls, when the dashboard has them, sit above the panels. Pick values in an options list or move a range slider to narrow every panel. A time slider narrows the time range.
 - Select **Real Time** to refresh every panel over the selected rolling window. It needs a relative range such as **Last 15 minutes**. **Real-Time Operations** opens in Real Time.
 

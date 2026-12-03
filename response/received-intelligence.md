@@ -1,26 +1,26 @@
 ---
-description: "Read the signed intelligence packages Forecast delivers to Atlas, check their signature and markings, and ask Forecast about an indicator from an alert, incident, case or Discover."
+description: "Read the signed intelligence packages Forecast delivers to Atlas, check their signature and markings, and ask Forecast about an indicator from an alert, a case or a Discover record."
 tags: [Received Intelligence, Forecast, Threat intelligence, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-11-28"
 ---
 
 # Read received intelligence
 
 **Received Intelligence** lists the sealed, signed intelligence packages that Forecast, the PolarStrike threat intelligence product, delivered to Atlas. Atlas stores each package exactly as delivered, verifies its signature and shows its markings. Packages are read-only in Atlas.
 
-Atlas can also ask Forecast a question: from an alert, an incident, a case or a value in Discover, an analyst sends an intelligence request about an indicator or entity and follows it to an answer.
+Atlas can also ask Forecast a question: from an alert, a case or a value in a Discover record, an analyst sends an intelligence request about an indicator or entity and follows it to an answer.
 
 Open **Received Intelligence** under **Intelligence & Response** (`/atlas/received-intelligence`).
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-received-intelligence-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-received-intelligence.svg" alt="Forecast delivers a sealed, signed package through the product exchange to Atlas Received Intelligence; an Atlas analyst sends an intelligence request back to Forecast from an alert, incident, case or Discover"></picture><figcaption><p>Intelligence flows from Forecast to Atlas as packages; questions flow from Atlas to Forecast as requests.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-received-intelligence-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-received-intelligence.svg" alt="Forecast delivers a sealed, signed package through the product exchange to Atlas Received Intelligence; an Atlas analyst sends an intelligence request back to Forecast from an alert, a case or Discover"></picture><figcaption><p>Intelligence flows from Forecast to Atlas as packages; questions flow from Atlas to Forecast as requests.</p></figcaption></figure>
 
 ## Before you begin
 
 - Forecast licensed and enabled in the same installation. See the [Forecast documentation](/docs/forecast/README.md).
 - In Forecast, a delivery destination of type **PolarStrike product** that targets Atlas, and a governed publication delivered to it. See the [Forecast documentation](/docs/forecast/README.md).
 - `alerts:read` to see **Received Intelligence** and read packages. See [Permissions](../reference/permissions.md).
-- To send intelligence requests: `discover:read`, read access to the alert, incident or case you ask from, and a clearance assigned to you in Forecast.
+- To send intelligence requests: `discover:read`, read access to the alert or case you ask from, and a clearance assigned to you in Forecast.
 - The **Received intelligence** feature switched on in [Atlas Settings](../data-management/settings.md). It is on by default.
 
 ## Browse packages
@@ -56,13 +56,13 @@ Treat a package marked **Signature not verified** as unauthenticated. Do not act
 
 ## Ask Forecast about an indicator
 
-The **Intelligence requests** panel appears on alert, incident and case details and in the Discover event drawer.
+The **Intelligence requests** panel appears on alert and case details. In Discover, the same request is the **Ask Forecast** view of a record's **Document details** sheet. See [Open a record and trace its lineage](../analytics/event-details.md).
 
-1. Open the alert, incident, case or event and find **Intelligence requests**.
+1. Open the alert or case and find **Intelligence requests**, or open the record's **Ask Forecast** view.
 2. Select **Ask** followed by the receiving product.
 3. Under **Ask about**, choose **An indicator** (with its **Indicator type**) or **An entity (actor, malware, campaign)**.
 4. Enter the **Value**, for example a source address from `src_endpoint.ip`, up to 512 characters.
-5. Optional: enter a **Question** of up to 2,000 characters.
+5. Optional: enter a **Question (optional)** of up to 2,000 characters.
 6. Send the request.
 
 The request stays on the record with its code. To resend it, ask again unchanged.
@@ -82,7 +82,7 @@ Forecast answers within the access of the person who asked. Another analyst who 
 | Action | Permission |
 | --- | --- |
 | See **Received Intelligence**, list and read packages | `alerts:read` |
-| Send and read intelligence requests | `discover:read`, plus read access to the source alert, incident or case |
+| Send and read intelligence requests | `discover:read`, plus read access to the source alert or case |
 
 ## Troubleshooting
 
@@ -99,6 +99,6 @@ Forecast answers within the access of the person who asked. Another analyst who 
 ## Next steps
 
 - [Working with other products](../working-with-other-products.md)
-- [Alerts](../security/alerts.md)
-- [Incidents](../security/incidents.md)
+- [Investigate and close an alert](../security/alerts.md)
+- [Manage cases](../security/cases.md)
 - [Run SOAR playbooks](soar.md)
