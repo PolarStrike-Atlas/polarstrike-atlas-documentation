@@ -1,0 +1,948 @@
+# Screenshots for the Atlas analytics pages (README, get-started, concepts, analytics). Entry format:
+# see the top of scripts/docs/capture_docs_screenshots.py. Each entry also captures <file stem>-dark.webp.
+
+# Atlas overview (README.md)
+- file: atlas-analytics-areas.webp
+  route: /console/atlas/saved-searches
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Analytics, switch solution']"
+    - wait_for: "role=menuitem[name='Data Management']"
+    - wait_ms: 1000
+  callouts:
+    - {target: "nav[aria-label='Analytics sections']", side: bottom}
+    - {target: "role=menu", side: right}
+  alt: "The Atlas area menu open over the Analytics pages, with the pages of the Analytics area beside it"
+  caption: "The Atlas areas"
+
+# Use dashboards (analytics/dashboards.md)
+- file: atlas-analytics-dashboards-list.webp
+  route: /console/atlas/dashboards
+  wait_for: "table tbody tr"
+  callouts:
+    - "role=searchbox"
+    - "role=button[name=/^Tags/]"
+    - "role=button[name='Import JSON']"
+    - "role=button[name='Create dashboard']"
+    - {target: "table tbody tr >> nth=0 >> a >> nth=0", side: top}
+    - {target: "role=button[name='Table options']", side: bottom}
+  alt: "The Dashboards page with the search box, the Tags filter, Import JSON, Create dashboard, a dashboard row and Table options"
+  caption: "Dashboards"
+
+# Save and run searches (analytics/saved-searches.md)
+- file: atlas-analytics-saved-searches.webp
+  route: /console/atlas/saved-searches
+  wait_for: "table tbody tr"
+  # The realm's own list holds one pack search and a leftover test search; the figure reads the
+  # same synthetic list as the saved-search figures below.
+  mocks:
+    - {match: "**/api/v1/logs/saved-searches", file: .capture/atlas-analytics-saved-list.json}
+  callouts:
+    - "role=searchbox"
+    - "role=button[name='Create saved search']"
+    - {target: "table tbody tr >> nth=0 >> td >> nth=1 >> :text-is('Account changes on one host')", side: top}
+    - {target: "role=button[name='Table options']", side: left}
+  alt: "The Saved Searches page with the search box, Create saved search, a saved search row and Table options"
+  caption: "Saved Searches"
+# The saved-search figures below read one synthetic saved search the operator owns, with three
+# versions, a parameter, two group grants and two schedules: the realm holds only pack searches.
+- file: atlas-analytics-saved-search.webp
+  route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
+  wait_for: "role=dialog >> role=heading[name='What it reads']"
+  mocks: &saved_mocks
+    - {match: "**/api/v1/logs/saved-searches", file: .capture/atlas-analytics-saved-list.json}
+    - {match: "**/api/v1/logs/saved-searches/5a5a0000-0000-4000-8000-0000000c0001", file: .capture/atlas-analytics-saved-search.json}
+    - {match: "**/api/v1/logs/saved-searches/5a5a0000-0000-4000-8000-0000000c0001/versions*", file: .capture/atlas-analytics-saved-versions.json}
+    - {match: "**/api/v1/logs/saved-searches/5a5a0000-0000-4000-8000-0000000c0001/versions/3", file: .capture/atlas-analytics-saved-version.json}
+    - {match: "**/api/v1/logs/saved-searches/5a5a0000-0000-4000-8000-0000000c0001/sharing", file: .capture/atlas-analytics-saved-sharing.json}
+    - {match: "**/api/v1/logs/saved-searches/5a5a0000-0000-4000-8000-0000000c0001/sharing/principals*", file: .capture/atlas-analytics-saved-principals.json}
+    - {match: "**/api/v1/logs/saved-searches/5a5a0000-0000-4000-8000-0000000c0001/schedules", file: .capture/atlas-analytics-schedules.json}
+    - {match: "**/api/v1/logs/saved-searches/5a5a0000-0000-4000-8000-0000000c0001/schedules/5a5a0000-0000-4000-8000-0000000c1001/runs*", file: .capture/atlas-analytics-schedule-runs.json}
+  steps:
+    - click: "role=dialog >> role=heading[name='What it reads']"
+  callouts:
+    - {target: "role=dialog >> [data-slot=sheet-facts]", side: right}
+    - {target: "role=dialog >> role=heading[name='Query']", side: left}
+    - {target: "role=dialog >> role=heading[name='What it reads']", side: left}
+    - {target: "role=dialog >> role=heading[name='Parameters']", side: left}
+    - {target: "role=dialog >> role=button[name='Run in Discover']", side: top}
+    - {target: "role=dialog >> role=button[name='More actions']", side: right}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "A saved search open in its sheet with Visible to and Your access, the Query, What it reads, Parameters, Run in Discover and More actions"
+  caption: "A saved search"
+- file: atlas-analytics-saved-create.webp
+  route: /console/atlas/saved-searches
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Create saved search']"
+    - wait_for: "role=dialog >> #search-definition-name"
+    - fill: ["role=dialog >> #search-definition-name", "Account changes on one host"]
+    - scroll: "role=dialog >> :text-is('How people find it.')"
+    - scroll: "role=dialog[name='Create saved search'] >> [data-slot=sheet-header]"
+  callouts:
+    - {target: "role=dialog >> #search-definition-name", side: left}
+    - {target: "role=dialog >> #search-definition-source", side: left}
+    - {target: "role=dialog >> [data-testid=strikeql-editor-header] >> nth=0", side: left}
+    - {target: "role=dialog >> role=button[name='Create saved search']", side: top}
+    - {target: "role=dialog >> role=button[name='More actions']", side: right}
+  alt: "The Create saved search sheet with the name, the sources, the StrikeQL query, Create saved search and More actions"
+  caption: "Create saved search"
+- file: atlas-analytics-saved-run.webp
+  route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
+  wait_for: "role=dialog >> role=heading[name='What it reads']"
+  mocks: *saved_mocks
+  steps:
+    - click: "role=dialog >> role=button[name='Run in Discover']"
+    - wait_for: "role=dialog >> #run-parameter-host"
+    - fill: ["role=dialog >> #run-parameter-host", "WS-FIN-07"]
+  callouts:
+    - {target: "role=dialog >> :text-is('Version') >> nth=0", side: left}
+    - {target: "role=dialog >> #run-parameter-host", side: left}
+    - {target: "role=dialog >> role=button[name='Run in Discover']", side: top}
+  alt: "The Run sheet of a saved search with its version, the host parameter and Run in Discover"
+  caption: "Run a saved search"
+- file: atlas-analytics-saved-sharing.webp
+  route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
+  wait_for: "role=dialog >> role=heading[name='What it reads']"
+  mocks: *saved_mocks
+  steps:
+    - click: "role=dialog >> role=button[name='More actions']"
+    - click: "role=menuitem[name='Sharing']"
+    - wait_for: "role=dialog >> #saved-search-visibility"
+  callouts:
+    - {target: "role=dialog >> #saved-search-visibility", side: left}
+    - {target: "role=dialog >> #sharing-recipient-type", side: bottom}
+    - {target: "role=dialog >> role=combobox[name=/^Access for/] >> nth=0", side: left}
+    - {target: "role=dialog >> role=button[name='Save sharing']", side: top}
+  alt: "The Saved-search sharing sheet with Visibility, the recipient type, two group grants with their access and Save sharing"
+  caption: "Saved-search sharing"
+- file: atlas-analytics-saved-versions.webp
+  route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
+  wait_for: "role=dialog >> role=heading[name='What it reads']"
+  mocks: *saved_mocks
+  steps:
+    - click: "role=dialog >> role=button[name='More actions']"
+    - click: "role=menuitem[name='Version history']"
+    - wait_for: "role=dialog[name='Saved-search versions'] >> table >> tbody tr >> nth=2"
+    - click: "role=dialog[name='Saved-search versions'] >> table >> tbody tr >> nth=1 >> td >> nth=1"
+    - wait_for: "role=dialog[name='Version 2'] >> role=heading[name='Saved definition']"
+  callouts:
+    - {target: "role=dialog[name='Version 2'] >> role=heading[name='Saved definition']", side: left}
+    - {target: "role=dialog[name='Version 2'] >> role=button[name='Run version']", side: top}
+    - {target: "role=dialog[name='Version 2'] >> role=button[name='More actions']", side: right}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "Version 2 of a saved search open over its version history, with the Saved definition, Run version and More actions"
+  caption: "An earlier version"
+
+# Review your query history (analytics/query-history.md)
+- file: atlas-analytics-query-history.webp
+  route: /console/atlas/query-history
+  wait_for: "table tbody tr"
+  callouts:
+    - "role=searchbox[name='Search queries']"
+    - "role=button[name=/^Purpose/]"
+    - "role=button[name='Realm workload']"
+    - "role=button[name='Running jobs']"
+    - {target: "table tbody tr >> nth=0 >> td >> nth=2", side: bottom}
+    - {target: "role=button[name='Table options']", side: left}
+    - {target: ":text-is('Rows per page') >> visible=true", side: top}
+  alt: "Query History with the Search queries box, the Purpose filter, Realm workload, Running jobs, the list of searches and the pager"
+  caption: "Query History"
+
+# Generate and schedule reports (analytics/scheduled-reports.md)
+- file: atlas-analytics-reports.webp
+  route: /console/atlas/reports
+  wait_for: "table tbody tr"
+  callouts:
+    - "role=searchbox"
+    - "role=button[name=/^Status/]"
+    - "role=button[name=/^Format/]"
+    - "role=button[name='Schedule report']"
+    - {target: "table tbody tr >> nth=0 >> td >> nth=0", side: bottom}
+    - {target: "role=button[name='Table options']", side: left}
+  alt: "The Reports page with the search box, the Status and Format filters, Schedule report and the report schedules"
+  caption: "Reports"
+
+# Search events in Discover (analytics/discover.md)
+- file: atlas-analytics-discover.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  callouts:
+    - {target: "role=button[name=/^Data view/]", side: bottom}
+    - {target: "[aria-label='Search query'] >> nth=0", side: bottom}
+    - {target: "role=button[name=/^Time range/]", side: bottom}
+    - {target: "[data-testid=query-bar-search]", side: bottom}
+    - {target: "role=button[name='Start real-time updates']", side: bottom}
+    - {target: "role=button[name='Search actions']", side: left}
+    - {target: "role=searchbox[name='Search field names']", side: right}
+    - {target: "role=tab[name=/^Documents/]", side: bottom}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "Discover with the source control, the StrikeQL query box, the time range, Search, Real Time, the search actions, the field rail and the Documents tab under the histogram"
+  caption: "Discover"
+- file: atlas-analytics-discover-source.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name=/^Data view/]"
+    - wait_for: "role=tab[name='Indexes']"
+  callouts:
+    - {target: "role=tab[name='Data views']", side: right}
+    - {target: "role=tab[name='Indexes']", side: right}
+    - {target: "[aria-label='Search data views']", side: right}
+    - {target: ":text-is('Everything') >> visible=true >> nth=-1", side: right}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Discover source picker open on the Data views tab, with the Indexes tab, the search box and the list of Data Views with their Indexes and time field"
+  caption: "Choose what to search"
+- file: atlas-analytics-discover-time.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name=/^Time range/]"
+    - wait_for: "text=Common ranges"
+  callouts:
+    - {target: "role=tab[name='Quick select']", side: left}
+    - {target: "text=Common ranges", side: left}
+    - {target: "role=tab[name='Absolute range']", side: right}
+    - {target: "[aria-label='Auto-refresh interval']", side: bottom}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Discover time range control open with Quick select, the common ranges, the Absolute range tab and the auto-refresh interval"
+  caption: "Choose the time range"
+- file: atlas-analytics-actions-menu.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name='Search actions']"
+    - wait_for: "role=button[name='Inspect search']"
+  callouts:
+    - {target: "role=button[name='Add to hunt']", side: left}
+    - {target: "role=button[name='Save as new saved search']", side: left}
+    - {target: "role=button[name='Add to dashboard']", side: left}
+    - {target: "role=button[name='Create Detection Rule']", side: left}
+    - {target: "role=button[name='Add to case']", side: left}
+    - {target: "role=button[name='Run as background job']", side: left}
+    - {target: "role=button[name='Explain query']", side: left}
+    - {target: "role=button[name='Inspect search']", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Discover search actions menu open with Add to hunt, Save as new saved search, Add to dashboard, Create Detection Rule, Add to case, Run as background job, Explain query and Inspect search"
+  caption: "Search actions"
+
+# Open a record and trace its lineage (analytics/event-details.md)
+- file: atlas-analytics-record.webp
+  route: "/console/atlas/discover?index=windows&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name=/^Open document from/] >> nth=0"
+    - wait_for: "role=dialog >> [aria-label='Document view']"
+  callouts:
+    - {target: "role=dialog >> [data-slot=sheet-facts]", side: right}
+    - {target: "role=dialog >> [aria-label='Document view']", side: left}
+    - {target: "role=dialog >> table >> tbody tr >> nth=0", side: left}
+    - {target: "role=dialog >> role=button[name='More actions']", side: right}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Document details sheet of one record with its time, Index and field count, the view switcher and the Table view of its fields"
+  caption: "Document details"
+- file: atlas-analytics-discover-results.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  callouts:
+    - {target: "[data-chart-surface] >> nth=0", side: bottom}
+    - {target: "role=button[name='Hide histogram']", side: bottom}
+    - {target: "role=tab[name=/^Documents/]", side: bottom}
+    - {target: "role=tab[name='Field statistics']", side: bottom}
+    - {target: "[aria-label='Histogram interval']", side: bottom}
+    - {target: "role=button[name='Export matching records on the server, and see your exports']", side: bottom}
+    - {target: "role=button[name='Export matching records as CSV']", side: bottom}
+    - {target: "role=button[name='Table options']", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Discover results with the histogram, Hide histogram, the Documents and Field statistics tabs, the interval control, Export, CSV and Table options"
+  caption: "The results"
+- file: atlas-analytics-discover-values.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "[data-field-trigger]"
+  steps:
+    # The field list renders only the rows in view: narrow it to the field first.
+    - fill: ["input[placeholder='Search field names']", "winlog.event_id"]
+    - wait_for: "[data-field-trigger='winlog.event_id']"
+    - click: "[data-field-trigger='winlog.event_id'] >> svg >> nth=0"
+    - wait_for: "role=button[name=/^Filter for winlog.event_id/] >> nth=0"
+    - hover: "role=button[name=/^Filter for winlog.event_id/] >> nth=0"
+    - wait_ms: 400
+  callouts:
+    - {target: 'text=/[Tt]op [0-9]+ values/ >> nth=0', side: right}
+    - {target: "role=button[name=/^Filter for winlog.event_id/] >> nth=0", side: right}
+    - {target: "role=button[name=/^Filter out winlog.event_id/] >> nth=0", side: bottom}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The top values of one field open from the field rail, with the Filter for and Filter out buttons of one value"
+  caption: "A field's top values"
+- file: atlas-analytics-discover-pipeline.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22%20%7C%20stats%20count%20by%20winlog.event_id%20%7C%20sort%20-count%20%7C%20head%2010&from=now-24h&to=now"
+  wait_for: "[aria-label='Pipeline execution details']"
+  callouts:
+    - {target: "role=button[name='Visualization']", side: bottom}
+    - {target: "role=button[name='Statistics']", side: bottom}
+    - {target: "role=button[name='Export results as CSV']", side: left}
+    - {target: "[aria-label='Pipeline execution details'] >> p >> nth=0", side: bottom}
+    - {target: "[data-chart-surface] >> nth=-1", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "A Discover pipeline result with the Visualization and Statistics views, CSV, the outcome line and the chart of the result"
+  caption: "A pipeline result"
+
+# Act on search results (analytics/discover-actions.md)
+- file: atlas-analytics-action-save.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name='Search actions']"
+    - click: "role=button[name='Save as new saved search']"
+    - wait_for: "role=dialog >> input[name=name]"
+  callouts:
+    - {target: "role=dialog >> input[name=name]", side: left}
+    - {target: "role=dialog >> textarea[name=description]", side: left}
+    - {target: "role=dialog >> role=button[name='Save search']", side: top}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Save search sheet with the Name and Description fields and Save search"
+  caption: "Save search"
+- file: atlas-analytics-action-dashboard.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name='Search actions']"
+    - click: "role=button[name='Add to dashboard']"
+    - wait_for: "role=dialog >> select[name=dashboard]"
+  callouts:
+    - {target: "role=dialog >> select[name=dashboard]", side: left}
+    - {target: "role=dialog >> input[name=title]", side: left}
+    - {target: "role=dialog >> select[name=type]", side: left}
+    - {target: "role=dialog >> role=button[name='More actions']", side: right}
+    - {target: "role=dialog >> role=button[name='Add panel']", side: top}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Add to dashboard sheet with the Dashboard, Panel title and Visualization fields, More actions and Add panel"
+  caption: "Add to dashboard"
+- file: atlas-analytics-action-case.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name='Search actions']"
+    - click: "role=button[name='Add to case']"
+    - wait_for: "role=dialog >> role=button[name='Select all shown']"
+    - click: "role=dialog >> role=button[name='Select all shown']"
+  callouts:
+    - {target: "role=dialog >> [aria-label='Evidence kind']", side: left}
+    - {target: "role=dialog >> role=button[name='Select all shown']", side: bottom}
+    - {target: "role=dialog >> role=button[name=/^Add [0-9]+ records? to case$/]", side: top}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Add to case sheet with the evidence kind, the records to keep and the button that adds them"
+  caption: "Add to case"
+- file: atlas-analytics-action-hunt.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name='Search actions']"
+    - click: "role=button[name='Add to hunt']"
+    - wait_for: "role=dialog >> #hunt-add-kind"
+    - click: "role=dialog >> #hunt-add-kind"
+    - press: "Home"
+    - press: "Enter"
+    - wait_ms: 500
+  callouts:
+    - {target: "role=dialog >> #hunt-target", side: left}
+    - {target: "role=dialog >> #hunt-add-kind", side: left}
+    - {target: "role=dialog >> #hunt-pin-title", side: left}
+    - {target: "role=dialog >> text=/^Investigation note$/", side: left}
+    - {target: "role=dialog >> role=button[name='Add to hunt'] >> nth=-1", side: top}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Add to hunt sheet with the hunt, What to add, the Search title, the Investigation note and Add to hunt"
+  caption: "Add to hunt"
+- file: atlas-analytics-action-inspect.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name='Search actions']"
+    - click: "role=button[name='Inspect search']"
+    - wait_for: "role=dialog >> role=heading[name='Timing']"
+  callouts:
+    - {target: "role=dialog >> role=heading[name='What ran']", side: right}
+    - {target: "role=dialog >> button:has-text('Copy request')", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Inspect search sheet with What ran, its time range, Data View and time basis, and Copy request"
+  caption: "Inspect search"
+
+# Export search results (analytics/export-search-results.md)
+- file: atlas-analytics-export.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now&cols=winlog.event_id%2Cdevice.hostname%2Cactor.user.name"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  mocks:
+    - match: "**/api/v1/query/exports?*"
+      file: .capture/atlas-analytics-exports.json
+  steps:
+    - click: "role=button[name='Export matching records on the server, and see your exports']"
+    - wait_for: "role=dialog >> #export-format"
+  callouts:
+    - {target: "role=dialog >> div:has(> [data-testid=strikeql-editor-header]) >> nth=0", side: left}
+    - {target: "role=dialog >> :text-is('Window')", side: left}
+    - {target: "role=dialog >> :text-is('Columns') >> nth=0", side: left}
+    - {target: "role=dialog >> #export-format", side: left}
+    - {target: "role=dialog >> #export-rows", side: right}
+    - {target: "role=dialog >> role=button[name='Queue export']", side: left}
+    - {target: "role=dialog >> role=heading[name='Your exports']", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Export search results sheet with the query, Window, Columns, Format, Row limit, Queue export and Your exports"
+  caption: "Export search results"
+- file: atlas-analytics-export-list.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now&cols=winlog.event_id%2Cdevice.hostname%2Cactor.user.name"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  mocks:
+    - match: "**/api/v1/query/exports?*"
+      file: .capture/atlas-analytics-exports.json
+  steps:
+    - click: "role=button[name='Export matching records on the server, and see your exports']"
+    - wait_for: "role=dialog >> role=progressbar[name='Export progress']"
+    - scroll: "role=dialog >> role=heading[name='Your exports']"
+  callouts:
+    - {target: "role=dialog >> text=/^Waiting since/", side: left}
+    - {target: "role=dialog >> role=progressbar[name='Export progress'] >> nth=1", side: left}
+    - {target: "role=dialog >> text=/^NDJSON \\|/", side: left}
+    - {target: "role=dialog >> :text-is('Limited')", side: right}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "Your exports with a queued export waiting for the running one, an export in progress, a ready export and a limited one"
+  caption: "Your exports"
+- file: atlas-analytics-export-file.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now&cols=winlog.event_id%2Cdevice.hostname%2Cactor.user.name"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  mocks:
+    - match: "**/api/v1/query/exports?*"
+      file: .capture/atlas-analytics-exports.json
+  steps:
+    - click: "role=button[name='Export matching records on the server, and see your exports']"
+    - wait_for: "role=dialog >> text=/^NDJSON \\|/"
+    - click: "role=dialog >> text=/^NDJSON \\|/"
+    - wait_for: "role=dialog[name=/^Export queued/] >> role=heading[name='File']"
+  callouts:
+    - {target: "role=dialog[name=/^Export queued/] >> role=heading[name='Search']", side: left}
+    - {target: "role=dialog[name=/^Export queued/] >> role=heading[name='File']", side: left}
+    - {target: "role=dialog[name=/^Export queued/] >> role=button[name='Download']", side: top}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "One export open in its sheet with Search, File and Download"
+  caption: "One export"
+
+# Open a record and trace its lineage (analytics/event-details.md)
+- file: atlas-analytics-record-lineage.webp
+  route: "/console/atlas/discover?index=windows&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name=/^Open document from/] >> nth=0"
+    - wait_for: "role=dialog >> [aria-label='Document view']"
+    - click: "role=dialog >> [aria-label='Document view'] >> role=button[name='Lineage']"
+    - wait_for: "role=dialog >> role=heading[name='Details']"
+  callouts:
+    - {target: "role=dialog >> div:has(p:text-is('Source')):has(p:text-is('Indexers')) >> nth=-1", side: bottom}
+    - {target: "role=dialog >> role=heading[name='Details']", side: left}
+    - {target: "role=dialog >> role=heading[name='What this record does not prove']", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Lineage view of a Windows record with the Source, Node, Pipeline, Index and Indexers steps, then Details and What this record does not prove"
+  caption: "The lineage of a record"
+# A Windows record an open alert captured as matching evidence, opened by its record link.
+- file: atlas-analytics-record-detections.webp
+  route: "/console/atlas/discover?record=01a2482b-6d19-78b2-b67b-345d43705751&index=windows&at=2026-12-05T21%3A45%3A34.451742800Z&tab=detections"
+  wait_for: "role=dialog >> role=list[name='Alerts citing this record']"
+  callouts:
+    - {target: "role=dialog >> role=button[name='Create Detection Rule']", side: left}
+    - {target: "role=dialog >> role=button[name='Add to case']", side: right}
+    - {target: "role=dialog >> role=list[name='Alerts citing this record']", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Detections view with Create Detection Rule, Add to case and the Alerts citing this record list"
+  caption: "Detections"
+- file: atlas-analytics-record-surrounding.webp
+  route: "/console/atlas/discover?index=windows&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name=/^Open document from/] >> nth=3"
+    - wait_for: "role=dialog >> [aria-label='Document view']"
+    - click: "role=dialog >> [aria-label='Document view'] >> role=button[name='Surrounding events']"
+    - wait_for: "role=dialog >> :text-is('Selected event')"
+  callouts:
+    - {target: "role=dialog >> #surrounding-count", side: bottom}
+    - {target: "role=dialog >> #surrounding-window", side: bottom}
+    - {target: "role=dialog >> :text-is('Selected event')", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Surrounding events view with Events per side, Time each side and the records before and after the selected event"
+  caption: "Surrounding events"
+- file: atlas-analytics-record-case.webp
+  route: "/console/atlas/discover?index=windows&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  steps:
+    - click: "role=button[name=/^Open document from/] >> nth=0"
+    - wait_for: "role=dialog >> [aria-label='Document view']"
+    - click: "role=dialog >> [aria-label='Document view'] >> role=button[name='Detections']"
+    - wait_for: "role=dialog >> role=button[name='Add to case']"
+    - click: "role=dialog >> role=button[name='Add to case']"
+    - wait_for: "role=dialog[name='Add to case'] >> #record-case-rationale"
+    - fill: ["role=dialog[name='Add to case'] >> #record-case-rationale", "The account was locked out minutes after a run of failed sign-ins from the same host."]
+  callouts:
+    - {target: "role=dialog[name='Add to case'] >> #record-case-target", side: left}
+    - {target: "role=dialog[name='Add to case'] >> #record-case-picker", side: left}
+    - {target: "role=dialog[name='Add to case'] >> #record-case-rationale", side: left}
+    - {target: "role=dialog[name='Add to case'] >> role=button[name='Add record']", side: top}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Add to case sheet of one record with Add to, the case, Why it belongs and Add record"
+  caption: "Add one record to a case"
+
+# Use dashboards (analytics/dashboards.md)
+- file: atlas-analytics-dashboard.webp
+  route: "/console/atlas/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61?from=2026-11-28T22:10:00.000Z&to=2026-12-05T22:10:00.000Z"
+  wait_for: "[data-testid=dashboard-query-slot]"
+  steps:
+    - wait_ms: 2500
+  callouts:
+    - {target: "button[aria-label='Share dashboard link']", side: bottom}
+    - {target: "role=button[name=/favorites$/]", side: bottom}
+    - {target: "role=button[name='Full screen']", side: bottom}
+    - {target: "role=button[name=/^Export/] >> nth=0", side: bottom}
+    - {target: "role=button[name='More dashboard actions']", side: left}
+    - {target: "[data-testid=dashboard-query-slot]", side: bottom}
+    - {target: "[data-testid=dashboard-time-slot] >> role=button[name=/^Time range/]", side: bottom}
+    - {target: "[data-testid=dashboard-time-slot] >> role=button[name='Start real-time updates']", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Platform Activity dashboard with Copy link, Favorite, Full screen, Export, More actions, the StrikeQL query box, the time range, Real Time and the panels"
+  caption: "A dashboard"
+- file: atlas-analytics-dashboard-panel.webp
+  route: "/console/atlas/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61?from=2026-11-28T22:10:00.000Z&to=2026-12-05T22:10:00.000Z"
+  wait_for: "[data-testid=dashboard-query-slot]"
+  steps:
+    - wait_ms: 2500
+    - click: "role=button[name=/^More actions for Audit activity over time/] >> nth=0"
+    - wait_for: "role=menuitem[name='Save to library']"
+  callouts:
+    - {target: "role=menuitem[name='Maximize']", side: left}
+    - {target: "role=menuitem[name='Explore in Discover']", side: left}
+    - {target: "role=menuitem[name='Inspect']", side: left}
+    - {target: "role=menuitem[name='Download CSV']", side: left}
+    - {target: "role=menuitem[name='Download PNG']", side: left}
+    - {target: "role=menuitem[name='Save to library']", side: left}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "A panel's More actions menu open with Maximize, Explore in Discover, Inspect, Download CSV, Download PNG and Save to library"
+  caption: "A panel's actions"
+- file: atlas-analytics-dashboard-versions.webp
+  route: "/console/atlas/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61?from=2026-11-28T22:10:00.000Z&to=2026-12-05T22:10:00.000Z"
+  wait_for: "[data-testid=dashboard-query-slot]"
+  steps:
+    - click: "role=button[name='More dashboard actions']"
+    - click: "role=menuitem[name=/^Version history/]"
+    - wait_for: "role=dialog[name='Version history'] >> table >> tbody tr"
+    - wait_ms: 800
+  callouts:
+    - {target: "role=dialog[name='Version history'] >> table >> tbody tr >> nth=0", side: bottom}
+    - {target: "role=dialog[name='Version history'] >> [aria-label^='Saved:']", side: bottom}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Version history of a pack dashboard with its one version, the Saved filter and the note that its pack changes it"
+  caption: "Version history"
+
+# Build a dashboard (analytics/build-a-dashboard.md)
+- file: atlas-analytics-create-dashboard.webp
+  route: /console/atlas/dashboards
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Create dashboard']"
+    - wait_for: "role=dialog >> #dashboard-template"
+  callouts:
+    - {target: "role=dialog >> #dashboard-template", side: left}
+    - {target: "role=dialog >> role=button[name='Create dashboard']", side: top}
+  alt: "The Create dashboard sheet with the Template field and Create dashboard"
+  caption: "Create dashboard"
+- file: atlas-analytics-import-dashboard.webp
+  route: /console/atlas/dashboards
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Import JSON']"
+    - wait_for: "role=dialog >> #dashboard-import-paste"
+  callouts:
+    - {target: "role=dialog >> #dashboard-import-file", side: left}
+    - {target: "role=dialog >> #dashboard-import-paste", side: left}
+    - {target: "role=dialog >> role=button[name='Import dashboard']", side: top}
+  alt: "The Import dashboard sheet with Export file, Or paste the export and Import dashboard"
+  caption: "Import dashboard"
+- file: atlas-analytics-dashboard-edit.webp
+  route: "/console/atlas/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61?from=2026-11-28T22:10:00.000Z&to=2026-12-05T22:10:00.000Z"
+  wait_for: "[data-testid=dashboard-query-slot]"
+  mocks:
+    - match: "**/api/v1/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61"
+      file: .capture/atlas-analytics-dashboard-editable.json
+  steps:
+    - click: "role=button[name='Edit']"
+    - wait_for: "[data-testid=dashboard-edit-actions]"
+    - wait_ms: 1500
+  callouts:
+    - {target: "[data-testid=dashboard-edit-actions] >> role=button[name=/Create visualization/]", side: bottom}
+    - {target: "[data-testid=dashboard-edit-actions] >> role=button[name=/^Add panel/]", side: bottom}
+    - {target: "[data-testid=dashboard-edit-actions] >> role=button[name=/Add from library/]", side: bottom}
+    - {target: "[data-testid=dashboard-edit-actions] >> role=button[name=/^Controls/]", side: bottom}
+    - {target: "role=button[name='Settings'] >> nth=0", side: bottom}
+    - {target: "role=button[name='View mode']", side: bottom}
+    - {target: "role=button[name='Save']", side: left}
+  alt: "A dashboard in edit mode with Create visualization, Add panel, Add from library, Controls, Settings, View mode and Save"
+  caption: "Edit mode"
+- file: atlas-analytics-viz-editor.webp
+  route: "/console/atlas/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61?from=2026-11-28T22:10:00.000Z&to=2026-12-05T22:10:00.000Z"
+  wait_for: "[data-testid=dashboard-query-slot]"
+  mocks:
+    - match: "**/api/v1/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61"
+      file: .capture/atlas-analytics-dashboard-editable.json
+  steps:
+    - click: "role=button[name='Edit']"
+    - wait_for: "[data-testid=dashboard-edit-actions]"
+    - click: "[data-testid=dashboard-edit-actions] >> role=button[name=/Create visualization/]"
+    - wait_for: "[aria-label='Visualization editor']"
+    - wait_ms: 2500
+  callouts:
+    - {target: "[data-testid=visualization-editor-preview-region]", side: left}
+    - {target: "#viz-editor-data >> :text-is('Source') >> nth=0", side: left}
+    - {target: "[data-testid=visualization-editor] >> [data-slot=view-switch] >> nth=0", side: top}
+    - {target: "#viz-editor-query-label", side: left}
+    - {target: "role=button[name='Apply and close']", side: top}
+  alt: "The visualization editor beside the dashboard, with the live preview first, then the source, the Builder and StrikeQL switch, the filter and Apply and close"
+  caption: "The visualization editor"
+
+- file: atlas-analytics-viz-strikeql.webp
+  route: "/console/atlas/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61?from=2026-11-28T22:10:00.000Z&to=2026-12-05T22:10:00.000Z"
+  wait_for: "[data-testid=dashboard-query-slot]"
+  mocks:
+    - match: "**/api/v1/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61"
+      file: .capture/atlas-analytics-dashboard-editable.json
+  steps:
+    # The dashboard's own panels load first; the preview would otherwise wait behind them.
+    - wait_ms: 10000
+    - wait_ms: 10000
+    - click: "role=button[name='Edit']"
+    - wait_for: "[data-testid=dashboard-edit-actions]"
+    - click: "[data-testid=dashboard-edit-actions] >> role=button[name=/Create visualization/]"
+    - wait_for: "[aria-label='Visualization editor']"
+    - click: "#viz-editor-source"
+    - click: "[data-slot=popover-content] >> [role=option]:has(:text-is('Windows'))"
+    - wait_ms: 1500
+    - click: "[data-testid=visualization-editor] >> [data-slot=view-switch] >> role=button[name='StrikeQL']"
+    - wait_for: "#viz-editor-pipeline-label"
+    - fill: ["[data-testid=visualization-editor] >> .monaco-editor textarea", "winlog.channel IN (\"Security\", \"System\", \"Application\")\n| timechart span=1h count by winlog.channel"]
+    - wait_ms: 3500
+    - scroll: "#viz-editor-pipeline-label"
+  callouts:
+    - {target: "#viz-editor-pipeline-label", side: right}
+    - {target: "[data-testid=visualization-editor] >> role=button[name='Format StrikeQL']", side: left}
+    - {target: "[data-testid=visualization-editor-preview-region]", side: left}
+  alt: "The visualization editor in StrikeQL mode with a timechart pipeline of events per Event Log channel, its Format button and the preview drawn from it"
+  caption: "A StrikeQL panel"
+- file: atlas-analytics-add-control.webp
+  route: "/console/atlas/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61?from=2026-11-28T22:10:00.000Z&to=2026-12-05T22:10:00.000Z"
+  wait_for: "[data-testid=dashboard-query-slot]"
+  mocks:
+    - match: "**/api/v1/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61"
+      file: .capture/atlas-analytics-dashboard-editable.json
+  steps:
+    - click: "role=button[name='Edit']"
+    - wait_for: "[data-testid=dashboard-edit-actions]"
+    - click: "[data-testid=dashboard-edit-actions] >> role=button[name=/^Controls/]"
+    - click: "role=menuitem[name='Add control']"
+    - wait_for: "role=dialog[name='Add control'] >> #add-control-data-view"
+  callouts:
+    - {target: "role=dialog[name='Add control'] >> #add-control-data-view", side: left}
+    - {target: "role=dialog[name='Add control'] >> label:text-is('Field')", side: left}
+    - {target: "role=dialog[name='Add control'] >> label:text-is('Control type')", side: left}
+    - {target: "role=dialog[name='Add control'] >> label:text-is('Minimum width')", side: left}
+    - {target: "role=dialog[name='Add control'] >> role=button[name='Add control']", side: top}
+  alt: "The Add control sheet with the data view, the field, the control type, the minimum width and Add control"
+  caption: "Add a control"
+- file: atlas-analytics-dashboard-settings.webp
+  route: "/console/atlas/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61?from=2026-11-28T22:10:00.000Z&to=2026-12-05T22:10:00.000Z"
+  wait_for: "[data-testid=dashboard-query-slot]"
+  mocks:
+    - match: "**/api/v1/dashboards/c93baefd-3487-435a-a579-057bdc8ebf61"
+      file: .capture/atlas-analytics-dashboard-editable.json
+  steps:
+    - click: "role=button[name='Edit']"
+    - wait_for: "[data-testid=dashboard-edit-actions]"
+    - click: "role=button[name='Settings'] >> nth=0"
+    - wait_for: "role=dialog[name='Dashboard settings'] >> #dashboard-title"
+  callouts:
+    - {target: "role=dialog[name='Dashboard settings'] >> #dashboard-title", side: left}
+    - {target: "role=dialog[name='Dashboard settings'] >> :text-is('Show panel titles')", side: left}
+    - {target: "role=dialog[name='Dashboard settings'] >> role=button[name='Add layer']", side: left}
+    - {target: "role=dialog[name='Dashboard settings'] >> role=button[name='Apply']", side: top}
+  alt: "The Dashboard settings sheet with the title, tags and description, how panels look and share time, the time chart annotations and Apply"
+  caption: "Dashboard settings"
+
+# Review your query history (analytics/query-history.md)
+- file: atlas-analytics-query-execution.webp
+  route: /console/atlas/query-history
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=2"
+    - wait_for: "role=dialog[name='Query execution'] >> role=heading[name='What it answered']"
+  callouts:
+    - {target: "role=dialog >> [data-slot=sheet-facts]", side: left}
+    - {target: "role=dialog >> role=heading[name='Query']", side: left}
+    - {target: "role=dialog >> role=heading[name='What it read']", side: left}
+    - {target: "role=dialog >> role=heading[name='What it answered']", side: left}
+    - {target: "role=dialog >> role=link[name='Rerun']", side: top}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "One query history entry with its status, counts and duration, the Query, What it read, What it answered and Rerun"
+  caption: "A query history entry"
+- file: atlas-analytics-query-compare.webp
+  route: /console/atlas/query-history
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> role=checkbox"
+    - click: "table tbody tr >> nth=1 >> role=checkbox"
+    - click: "role=button[name='Compare']"
+    - wait_for: "role=dialog[name='Compare query executions'] >> :text-is('Later execution')"
+  callouts:
+    - {target: "role=dialog >> :text-is('Earlier execution')", side: bottom}
+    - {target: "role=dialog >> :text-is('Later execution')", side: bottom}
+    - {target: "role=dialog >> :text-is('Differs') >> nth=0", side: right}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "Compare query executions with the earlier and the later execution side by side and the lines that differ marked"
+  caption: "Compare two entries"
+- file: atlas-analytics-query-workload.webp
+  route: /console/atlas/query-history
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Realm workload']"
+    - wait_for: "role=dialog[name='Realm query workload'] >> table >> tbody tr"
+  callouts:
+    - {target: "role=dialog >> #workload-window", side: left}
+    - {target: "role=dialog >> role=button[name=/^Source/]", side: top}
+    - {target: "role=dialog >> :text-is('Completed executions') >> nth=0", side: left}
+    - {target: "role=dialog >> :text-is('Active background jobs') >> nth=0", side: right}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Realm query workload sheet with the window, the ranking, the Source and Person filters, the heaviest completed executions and the Active background jobs section"
+  caption: "Realm workload"
+
+# Quickstart (get-started/quickstart.md)
+- file: atlas-analytics-quickstart-pack.webp
+  route: /console/atlas/packs
+  wait_for: "role=button[name=/^(Install|Review) Windows$/]"
+  steps:
+    - wait_ms: 1000
+  callouts:
+    - {target: "role=tab[name='Catalog']", side: bottom}
+    - {target: "role=button[name=/^(Install|Review) Windows$/] >> xpath=ancestor::div[.//*[normalize-space(text())='Installed']][1]", side: right}
+  alt: "The Catalog tab of Packs with the Windows pack card"
+  caption: "The Windows pack in the catalog"
+- file: atlas-analytics-quickstart-discover.webp
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20IN%20(%22Security%22%2C%20%22System%22%2C%20%22Application%22)%0A%7C%20stats%20count%20by%20winlog.channel%2C%20winlog.event_id%0A%7C%20sort%20-count&from=now-24h&to=now"
+  wait_for: "[aria-label='Pipeline execution details']"
+  callouts:
+    - {target: "role=button[name=/^Data view/]", side: bottom}
+    - {target: "role=button[name=/^Time range/]", side: bottom}
+    - {target: "[aria-label='Search query'] >> nth=0", side: bottom}
+    - {target: "[data-testid=query-bar-search]", side: bottom}
+    - {target: "role=button[name='Statistics']", side: bottom}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "Discover over the Windows Data View for the last 24 hours, with a pipeline that counts events per channel and event ID"
+  caption: "Windows events in Discover"
+- file: atlas-analytics-quickstart-dashboard.webp
+  route: /console/atlas/dashboards
+  wait_for: "table tbody tr"
+  steps:
+    - fill: ["role=searchbox", "Windows"]
+    - wait_for: "table tbody tr:has-text('Windows | Authentication')"
+    - wait_ms: 800
+  callouts:
+    - {target: "role=searchbox", side: top}
+    - {target: "table tbody tr:has-text('Windows | Authentication') >> a >> nth=0", side: right}
+    - {target: "table tbody tr:has-text('Windows | Authentication') >> :text-is('Managed') >> visible=true", side: right}
+  alt: "The Dashboards page filtered to Windows, with the Windows | Authentication dashboard and its Managed tag"
+  caption: "The Windows pack dashboards"
+- file: atlas-analytics-quickstart-rules.webp
+  route: /console/atlas/packs?tab=installed
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr:has-text('Windows') >> nth=0 >> td >> nth=1"
+    # The asset list starts with the pack's sources: find a Detection Rule, which has a switch.
+    - wait_for: "role=dialog >> input[placeholder='Find assets or states']"
+    - fill: ["role=dialog >> input[placeholder='Find assets or states']", "bruteforce"]
+    - wait_for: "role=dialog >> role=switch >> nth=0"
+    - scroll: "role=dialog >> text=/^Assets and readiness$/"
+  callouts:
+    - {target: "role=dialog >> :text-is('Assets and readiness') >> nth=0", side: right}
+    - {target: "role=dialog >> role=switch >> nth=0", side: left}
+  alt: "The installed Windows pack open on Assets and readiness, with the switch of each Detection Rule"
+  caption: "Switch on a pack rule"
+
+# Generate and schedule reports (analytics/scheduled-reports.md)
+- file: atlas-analytics-report-schedule.webp
+  route: /console/atlas/reports
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Schedule report']"
+    - wait_for: "role=dialog >> #report-name"
+    - fill: ["role=dialog >> #report-name", "Platform activity"]
+  callouts:
+    - {target: "role=dialog >> #report-name", side: left}
+    - {target: "role=dialog >> #report-source-kind", side: left}
+    - {target: "role=dialog >> #report-dashboard", side: left}
+    - {target: "role=dialog >> div:has(#report-frequency):has(#report-format) >> nth=-1", side: left}
+    - {target: "role=dialog >> role=checkbox[name='Run at a local time']", side: left}
+    - {target: "role=dialog >> role=button[name='Schedule report']", side: top}
+  alt: "The Schedule report sheet with the name, source type, source, frequency, time range, format, local time option and Schedule report"
+  caption: "Schedule report"
+- file: atlas-analytics-report-details.webp
+  route: /console/atlas/reports?report=5a5a0000-0000-4000-8000-0000000d0001
+  wait_for: "role=dialog >> role=heading[name='Recipients']"
+  mocks:
+    - {match: "**/api/v1/reports", file: .capture/atlas-analytics-reports-list.json}
+    - {match: "**/api/v1/reports/5a5a0000-0000-4000-8000-0000000d0001/runs", file: .capture/atlas-analytics-report-runs.json}
+  steps:
+    - click: "role=dialog >> role=heading[name='Schedule']"
+  callouts:
+    - {target: "role=dialog >> role=heading[name='Schedule']", side: left}
+    - {target: "role=dialog >> role=heading[name='Recipients']", side: left}
+    - {target: "role=dialog >> role=button[name='Run now']", side: top}
+    - {target: "role=dialog >> role=button[name='More actions']", side: right}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "A report open in its sheet with the Schedule section, the recipients, Run now and More actions"
+  caption: "A report"
+
+# Schedule a saved search (analytics/schedule-a-saved-search.md): the same synthetic saved search
+- file: atlas-analytics-schedules.webp
+  route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
+  wait_for: "role=dialog >> role=heading[name='What it reads']"
+  mocks: *saved_mocks
+  steps:
+    - click: "role=dialog >> role=button[name='More actions']"
+    - click: "role=menuitem[name='Schedules and runs']"
+    - wait_for: "role=dialog[name='Saved-search schedules'] >> table >> tbody tr >> nth=1"
+  callouts:
+    - {target: "role=dialog >> role=button[name='Add schedule']", side: top}
+    - {target: "role=dialog >> table >> tbody tr >> nth=0 >> td >> nth=0", side: left}
+    - {target: "role=dialog >> thead >> :text-is('State')", side: top}
+    - {target: "role=dialog >> thead >> :text-is('Runs as')", side: top}
+    - {target: "role=dialog >> thead >> :text-is('Next run')", side: top}
+  replace:
+    - ["wissm", "amorgan"]
+    - ["WISSM", "AMORGAN"]
+  alt: "The Saved-search schedules sheet with Add schedule and two schedules with their state, who they run as, recurrence, next run and last outcome"
+  caption: "Saved-search schedules"
+- file: atlas-analytics-schedule-editor.webp
+  route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
+  wait_for: "role=dialog >> role=heading[name='What it reads']"
+  mocks: *saved_mocks
+  steps:
+    - click: "role=dialog >> role=button[name='More actions']"
+    - click: "role=menuitem[name='Schedules and runs']"
+    - wait_for: "role=dialog[name='Saved-search schedules'] >> table >> tbody tr >> nth=1"
+    - click: "role=dialog >> role=button[name='Add schedule']"
+    - wait_for: "role=dialog[name='Schedule saved search'] >> #schedule-name"
+    - scroll: "role=dialog[name='Schedule saved search'] >> :text-is('When it runs.')"
+    - scroll: "role=dialog[name='Schedule saved search'] >> [data-slot=sheet-header]"
+  callouts:
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-name", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-enabled", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-cadence", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-window", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-delay", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-timeout", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> role=button[name='More actions']", side: right}
+    - {target: "role=dialog[name='Schedule saved search'] >> role=button[name='Save schedule']", side: top}
+  alt: "The Schedule saved search sheet with the name, Enabled, the recurrence, the search window, the allowed late start, the execution budget, More actions and Save schedule"
+  caption: "Schedule saved search"
+- file: atlas-analytics-schedule-threshold.webp
+  route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
+  wait_for: "role=dialog >> role=heading[name='What it reads']"
+  mocks: *saved_mocks
+  steps:
+    - click: "role=dialog >> role=button[name='More actions']"
+    - click: "role=menuitem[name='Schedules and runs']"
+    - wait_for: "role=dialog[name='Saved-search schedules'] >> table >> tbody tr >> nth=1"
+    - click: "role=dialog >> role=button[name='Add schedule']"
+    - wait_for: "role=dialog[name='Schedule saved search'] >> #schedule-parameter-host"
+    - fill: ["role=dialog[name='Schedule saved search'] >> #schedule-parameter-host", "WS-FIN-07"]
+    - scroll: "role=dialog[name='Schedule saved search'] >> :text-is('Which version runs, how much it returns, and when you are told.')"
+    - scroll: "role=dialog[name='Schedule saved search'] >> [data-slot=sheet-header]"
+  callouts:
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-version-mode", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-limit", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-operator", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> #schedule-notify", side: left}
+    - {target: "role=dialog[name='Schedule saved search'] >> :text-is('Version 3')", side: left}
+  alt: "Further down the Schedule saved search sheet: Definition, Returned-record limit, the threshold, Notify me when the threshold is met and the saved version with its host parameter"
+  caption: "Definition and threshold"
+- file: atlas-analytics-schedule-runs.webp
+  route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
+  wait_for: "role=dialog >> role=heading[name='What it reads']"
+  mocks: *saved_mocks
+  steps:
+    - click: "role=dialog >> role=button[name='More actions']"
+    - click: "role=menuitem[name='Schedules and runs']"
+    - wait_for: "role=dialog[name='Saved-search schedules'] >> table >> tbody tr >> nth=1"
+    - click: "role=dialog[name='Saved-search schedules'] >> table >> tbody tr >> nth=0 >> td >> nth=0"
+    - wait_for: "role=dialog[name='Account changes, hourly'] >> role=heading[name='Schedule settings']"
+    - click: "role=dialog[name='Account changes, hourly'] >> role=button[name='More actions']"
+    - click: "role=menuitem[name='Run history']"
+    - wait_for: "role=dialog[name='Account changes, hourly | Run history'] >> table >> tbody tr >> nth=7"
+  callouts:
+    - {target: "role=dialog[name='Account changes, hourly | Run history'] >> role=button[name='Retained results']", side: top}
+    - {target: "role=dialog[name='Account changes, hourly | Run history'] >> table >> tbody tr >> nth=3 >> td >> nth=0", side: left}
+    - {target: "role=dialog[name='Account changes, hourly | Run history'] >> thead >> :text-is('Status')", side: top}
+    - {target: "role=dialog[name='Account changes, hourly | Run history'] >> thead >> :text-is('Matched')", side: top}
+    - {target: "role=dialog[name='Account changes, hourly | Run history'] >> thead >> :text-is('Threshold met')", side: top}
+  alt: "The Run history sheet of a schedule with Retained results and its runs with their status, matched records, coverage and whether the threshold was met"
+  caption: "Run history"

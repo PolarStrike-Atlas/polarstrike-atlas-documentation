@@ -1,76 +1,81 @@
 ---
-description: "Check the license, roles, Indexer, collector Node and packs that Atlas needs before you search, detect or respond."
+description: "Check the license, roles, Indexer, collector Node and packs Atlas needs before you search, detect or respond."
 tags: [Atlas, Prerequisites, Access]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Before you begin
 
-Atlas runs on the shared PolarStrike platform. Before you use it, the platform must be installed and signed in, Atlas must be licensed, and the data path from a source to an Index must exist. This page lists each prerequisite and the page that documents it.
+Atlas runs on the shared PolarStrike platform. Before it shows any data, the platform must be installed, Atlas must be licensed, and records must have a way from a source into an Index. This page lists each prerequisite and where it is set up.
 
-## Before you begin
+| You need | Why | Set it up in |
+| --- | --- | --- |
+| A signed-in Console | Atlas lives in the Console. | [Getting started](/docs/platform/getting-started.md), [Sign in](/docs/platform/account/sign-in.md) |
+| An Atlas License | Without it, Atlas pages show a License screen instead of data. | [Import a license](/docs/platform/administration/import-a-license.md) |
+| A role with Atlas permissions | Every page and button checks a permission. | [Roles and permissions](#roles-and-permissions) |
+| An Indexer | Indexes are stored on Indexers. With none, searches return nothing. | [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md) |
+| A collector Node | It reads host and network sources. | [A collector Node](#a-collector-node) |
+| A pack per data source | It installs everything one source needs. | [Packs](#packs) |
 
-- The Control Plane is installed and you can sign in to the Console. See [Getting started](/docs/platform/getting-started.md) and [Sign in to the Console](/docs/platform/account/sign-in.md).
-- You know which realm you work in. Atlas data, Detection Rules and cases belong to one realm. See [Realms and scopes](/docs/platform/concepts/realms-and-scopes.md).
+## The realm you work in
+
+Atlas data, Detection Rules, dashboards and cases belong to one realm. The realm switch in the top bar says which realm you are in. See [Realms and scopes](/docs/platform/concepts/realms-and-scopes.md).
 
 ## License
 
-Atlas is licensed under the product key `atlas`. Without an active Atlas entitlement the Atlas pages show the platform's license lock screen instead of data.
-
-- Apply the license: [Import a license](/docs/platform/administration/import-a-license.md).
-- What each license state means: [Licensing states](/docs/platform/concepts/licensing-states.md).
+Atlas needs an active Atlas License in the installation. While it is missing or expired, Atlas pages show the License screen instead of data. See [Import a license](/docs/platform/administration/import-a-license.md) and [Licensing states](/docs/platform/concepts/licensing-states.md).
 
 ## Roles and permissions
 
-Every Atlas page and action checks a permission, for example `discover:read` for Discover or `detection_rules:deploy` to switch a Detection Rule on. A navigation item you have no permission for is hidden, and a control you cannot use stays visible with a tooltip that names the missing permission.
+Every Atlas page and action checks a permission, for example `discover:read` to open Discover. A page your roles cannot open is not in the navigation. A button you cannot use stays visible and says why when you point at it.
 
-Three built-in roles cover most Atlas work:
-
-| Built-in role | What it grants in Atlas |
+| Built-in role | What it is for in Atlas |
 | --- | --- |
-| `security_admin` | Full control of alerts, Detection Rules, dashboards, Discover, Data Views, packs, Sigma, SOAR, baselines, risk, hunts, sources and cases (except `cases:delete`); Index management without deletion or crypto-erase; read access to Indexers, Indexer Policies, pullers and usage |
-| `security_analyst` | Read access across Atlas, plus triage: `alerts:ack`, `alerts:close`, case create, update, assign and comment, hunt management, saved-search management, `risk:contribute` and `risk:triage` |
-| `node_operator` | Sources and HTTP push endpoints, pullers, pipelines and failed events, Indexers, Indexer groups and Indexer Policies, Index placement, `usage:read` |
+| `security_admin` | Runs Atlas content: alerts, Detection Rules, dashboards, Discover, Data Views, packs, SOAR, baselines, risk, hunts, sources and cases. |
+| `security_analyst` | Reads across Atlas and works the triage: alerts, cases, hunts, saved searches and risk. |
+| `node_operator` | Runs collection: sources, HTTP push endpoints, failed events, Indexers and Index placement. |
 
-`super_admin` and `realm_owner` hold every Atlas permission. To grant a narrower set, clone a built-in role and edit the copy.
+`super_admin` and `realm_owner` hold every Atlas permission. For a narrower set, clone a built-in role and change the copy.
 
-- The full permission list per page: [Permissions](../reference/permissions.md).
-- Grant a role: [Assign a role](/docs/platform/identity/assign-a-role.md), [Create a custom role](/docs/platform/identity/create-a-role.md).
+- Every permission Atlas uses: [Permissions](../reference/permissions.md).
+- Give a role: [Assign a role](/docs/platform/identity/assign-a-role.md), [Create a custom role](/docs/platform/identity/create-a-role.md).
 
 ## An Indexer
 
-Atlas stores every Index on Atlas Indexers. Search, dashboards and Detection Rules return nothing until at least one Indexer is enrolled and online.
+Atlas stores every Index on Indexers. Discover, dashboards and Detection Rules return nothing until at least one Indexer is enrolled and online.
 
 - Enroll it: [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md).
-- Check its state and storage in Atlas: [Manage Indexers](../data-management/indexers.md).
+- Check it and its storage: [Manage Indexers](../data-management/indexers.md).
 
 ## A collector Node
 
-Host and network sources are read by a Node that runs the Atlas `collector` role. The role is assigned through a Node Policy. One Node can run the `collector` role next to roles of other products, for example the Keystone `scanner` or the Frontier `gateway`.
+Host and network sources are read by a Node that runs the Atlas `collector` role. The role comes from the Node's Node Policy. One Node can run the `collector` role next to roles of other products.
 
-- Create the policy with the `collector` role: [Create and publish a Node Policy](/docs/platform/infrastructure/publish-a-node-policy.md).
+- Add the `collector` role to a Node Policy: [Create and publish a Node Policy](/docs/platform/infrastructure/publish-a-node-policy.md).
 - Enroll the Node into that policy: [Enroll a Node](/docs/platform/infrastructure/enroll-a-node.md).
 - Which roles can share a host: [Node roles](/docs/platform/reference/node-roles.md).
 
-HTTP push and API pull sources do not need a collector Node. See [Configure sources](../data-ingest/sources.md).
+HTTP push and API pull sources need no collector Node. See [Configure sources](../data-ingest/sources.md).
 
 ## Packs
 
-A pack installs the inputs, pipeline, Index, Data View, Detection Rules and dashboards for one data source. **Atlas Essentials** (`atlas-essentials`) is installed in every realm automatically and ships the Data Views over the built-in Indexes `main`, `internal`, `metrics`, `audit` and `alerts`. It cannot be uninstalled. To collect a source no pack covers, author your own pack in the pack builder. Install one pack per additional source, for example **Windows** (`windows-security-ingest`).
+A pack installs everything one data source needs: inputs, pipeline, Index, Data View, Detection Rules, dashboards, saved searches and reports. **Atlas Essentials** is installed in every realm on its own. It brings the Data Views over the built-in Indexes, such as `main`, `audit` and `alerts`, and dashboards such as **Security Overview**. It cannot be removed.
+
+Install one pack per other source, for example **Windows**. For a source no pack covers, build your own pack.
 
 - [Install a pack](../data-ingest/packs.md)
 - [Build a custom pack](../data-ingest/build-a-custom-pack.md)
 
-## Optional prerequisites
+## Optional
 
-| Feature | Needs | Documented in |
+| Feature | Needs | Set it up in |
 | --- | --- | --- |
-| **Ask AI** in Discover, AI triage, Vela proposals decided in **Approvals** | An AI model serving the realm | [Smart LLM Pools](/docs/platform/infrastructure/smart-llm-pools.md) |
-| Detection Rules, baselines and scheduled reports that run unattended | A service account to run as | [Create a service account](/docs/platform/identity/create-a-service-account.md) |
-| Packs and sources that read a cloud API | A stored secret | [Store and rotate secrets](/docs/platform/administration/manage-secrets.md) |
-| Email delivery of reports and notifications | SMTP | [Configure email delivery](/docs/platform/administration/configure-smtp.md) |
-| Intelligence from Forecast | A Forecast license in the same installation | [Working with other products](../working-with-other-products.md) |
+| Vela, the assistant that answers questions about your data | An AI model that serves the realm | [Smart LLM Pools](/docs/platform/infrastructure/smart-llm-pools.md) |
+| Sources that read a cloud API | A stored secret | [Store and rotate secrets](/docs/platform/administration/manage-secrets.md) |
+| Reports sent by email | Email delivery | [Configure email delivery](/docs/platform/administration/configure-smtp.md) |
+| Saved search results sent to another system | An HTTPS integration | [Add an integration](/docs/platform/administration/add-an-integration.md) |
+| Intelligence from Forecast | Forecast in the same installation | [Working with other products](../working-with-other-products.md) |
 
 ## Next steps
 

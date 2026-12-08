@@ -1,0 +1,1131 @@
+# Screenshots for the Security Operations and Intelligence & Response pages of the Atlas space
+# (security/* except alerts.md, and response/*). Captured by scripts/docs/capture_docs_screenshots.py;
+# each entry also writes its dark variant (<file stem>-dark.webp).
+#
+# Mocks: the local stack has no risk notables, hunts, baseline profiles, assets, playbooks or received
+# packages, so those views answer from .capture/atlas-security-*.json in the capture browser only.
+
+# Triage entity risk (security/risk.md)
+- file: atlas-security-risk-notables.webp
+  route: /console/atlas/risk
+  wait_for: "table tbody tr"
+  mocks: &risk-mocks
+    - match: "**/api/v1/risk/entities?*"
+      file: .capture/atlas-security-risk-entities.json
+    - match: "**/api/v1/risk/notables?*"
+      file: .capture/atlas-security-risk-notables.json
+    - match: "**/api/v1/risk/stats"
+      file: .capture/atlas-security-risk-stats.json
+    - match: "**/api/v1/risk/entities/lookup?*"
+      file: .capture/atlas-security-risk-entity.json
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=3"
+    - wait_for: "role=menu"
+    - wait_ms: 700
+  callouts:
+    - {target: "[role=tablist]", side: right}
+    - {target: "button:has-text('Status')", side: top}
+    - {target: "table tbody tr >> nth=0 >> td >> nth=1 >> span >> nth=0", side: top}
+    - {target: "role=menuitem[name='Add notable for 203.0.113.45 to a case']", side: right}
+    - {target: "role=menuitem[name='Open risk for 203.0.113.45']", side: right}
+    - {target: "role=menuitem[name='Acknowledge notable for 203.0.113.45']", side: right}
+    - {target: "role=menuitem[name='Close notable for 203.0.113.45']", side: right}
+  alt: "The Notables tab of Risk with the Status filter and three notables, each with its score against the threshold, and the actions of the first notable"
+  caption: "Risk notables"
+- file: atlas-security-risk-entities.webp
+  route: /console/atlas/risk
+  wait_for: "table tbody tr"
+  mocks: *risk-mocks
+  steps:
+    - click: "role=tab[name='Entities']"
+    - wait_for: "role=table[name='Risk entities'] >> tbody tr"
+  callouts:
+    - "role=button[name=/^Entity type/]"
+    - {target: "role=table[name='Risk entities'] >> tbody tr >> nth=0 >> td >> nth=2 >> span >> nth=0", side: right}
+    - {target: "role=table[name='Risk entities'] >> tbody tr >> nth=0 >> td >> nth=3 >> span >> nth=0", side: top}
+    - {target: "role=table[name='Risk entities'] >> tbody tr >> nth=0 >> td >> nth=1 >> span >> nth=0", side: right}
+  alt: "The Entities tab of Risk listing users, hosts and addresses with their score against the threshold, their contribution count and when they were last seen"
+  caption: "Entities with risk"
+- file: atlas-security-risk-entity.webp
+  route: /console/atlas/risk
+  wait_for: "table tbody tr"
+  mocks: *risk-mocks
+  steps:
+    - click: "role=tab[name='Entities']"
+    - click: "role=table[name='Risk entities'] >> tbody tr >> nth=0 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=Contributions (3)"
+  callouts:
+    - {target: "role=dialog >> text=Risk score >> xpath=ancestor::section[1]", side: left}
+    - {target: "role=dialog >> text=ATT&CK context", side: left}
+    - {target: "role=dialog >> :text-is('Notables')", side: left}
+    - {target: "role=dialog >> role=button[name='Add contribution']", side: top}
+  alt: "The risk sheet of an IP address with its type, score and contribution count, its ATT&CK tactics, its open notable and the Add contribution button"
+  caption: "Why an entity scored"
+- file: atlas-security-risk-contributions.webp
+  route: /console/atlas/risk
+  wait_for: "table tbody tr"
+  mocks: *risk-mocks
+  steps:
+    - click: "role=tab[name='Entities']"
+    - click: "role=table[name='Risk entities'] >> tbody tr >> nth=0 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=Contributions (3)"
+    - scroll: "role=dialog >> text=Contributions (3)"
+  callouts:
+    - {target: "role=dialog >> text=Contributions (3)", side: left}
+    - {target: "role=dialog >> :text-is('+70')", side: left}
+    - {target: "role=dialog >> role=button[name='Withdraw contribution']", side: right}
+    - {target: "role=dialog >> :text-is('Base 70 | Recorded 70 | Effective 70')", side: right, box: false}
+    - {target: "role=dialog >> role=button[name='Accept contribution'] >> nth=2", side: left}
+    - {target: "role=dialog >> role=button[name='Suppress contribution'] >> nth=2", side: right}
+  alt: "The Contributions list of an entity's risk sheet with a manual, a detection and a baseline contribution, each with its points, reason, source and the Accept, Suppress and Withdraw buttons"
+  caption: "What added the points"
+- file: atlas-security-risk-add-to-case.webp
+  route: /console/atlas/risk
+  wait_for: "table tbody tr"
+  mocks: *risk-mocks
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=0"
+    - wait_for: "role=menu"
+    - click: "role=menuitem[name='Add notable for 203.0.113.45 to a case']"
+    - wait_for: "role=dialog >> role=tab[name='New case']"
+  callouts:
+    - {target: "role=dialog >> role=tablist", side: left}
+    - {target: "#risk-case-title", side: left}
+    - {target: "#risk-case-description", side: left}
+    - {target: "#risk-case-severity", side: left}
+    - {target: "role=dialog >> role=button[name='Open case']", side: top}
+  alt: "The Add risk notable to a case sheet with the New case and Existing case tabs, the case title, the description that holds the notable as evidence, severity and priority, and Open case"
+  caption: "Add a notable to a case"
+- file: atlas-security-risk-suppress.webp
+  route: /console/atlas/risk
+  wait_for: "table tbody tr"
+  mocks: *risk-mocks
+  steps:
+    - click: "role=tab[name='Entities']"
+    - click: "role=table[name='Risk entities'] >> tbody tr >> nth=0 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=Contributions (3)"
+    - click: "role=dialog >> role=button[name='Suppress contribution'] >> nth=1"
+    - wait_for: "role=dialog >> text=Suppress until (local time)"
+    - fill: ["#risk-review-reason", "Approved red team exercise from this address this week"]
+    - fill: ["#risk-review-expiry", "2026-12-12T18:00"]
+  callouts:
+    - {target: "#risk-review-reason >> xpath=preceding::p[text()='Password spray from one source'][1]", side: left}
+    - {target: "#risk-review-reason", side: left}
+    - {target: "#risk-review-expiry", side: left}
+    - {target: "role=dialog >> role=button[name='Suppress contribution'] >> nth=-1", side: top}
+  alt: "The Suppress contribution sheet naming the contribution, with the Decision reason and Suppress until fields"
+  caption: "Suppress a contribution"
+
+# Add a manual risk contribution (security/add-risk-contribution.md)
+- file: atlas-security-risk-contribution.webp
+  route: /console/atlas/risk
+  wait_for: "table tbody tr"
+  mocks: *risk-mocks
+  steps:
+    - click: "role=tab[name='Entities']"
+    - click: "role=table[name='Risk entities'] >> tbody tr >> nth=0 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=Contributions (3)"
+    - click: "role=dialog >> role=button[name='Add contribution']"
+    - wait_for: "#risk-contribution-points"
+    - fill: ["#risk-contribution-points", "30"]
+    - fill: ["#risk-contribution-reason", "Address listed in the phishing campaign we are tracking"]
+  callouts:
+    - {target: "#risk-contribution-points >> xpath=preceding::span[text()='203.0.113.45'][1]/..", side: top}
+    - {target: "#risk-contribution-points", side: top}
+    - {target: "#risk-contribution-expiry", side: left}
+    - {target: "#risk-contribution-severity >> xpath=..", side: bottom}
+    - {target: "#risk-contribution-reason", side: left}
+    - {target: "role=dialog >> role=button[name='Add contribution'] >> nth=-1", side: top}
+  alt: "The Add risk contribution sheet for an IP address with the Points, Expiry, Severity and Reason fields and the Add contribution button"
+  caption: "Add a manual contribution"
+- file: atlas-security-risk-withdraw.webp
+  route: /console/atlas/risk
+  wait_for: "table tbody tr"
+  mocks: *risk-mocks
+  steps:
+    - click: "role=tab[name='Entities']"
+    - click: "role=table[name='Risk entities'] >> tbody tr >> nth=0 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=Contributions (3)"
+    - click: "role=dialog >> role=button[name='Withdraw contribution']"
+    - wait_for: "#withdraw-risk-reason"
+    - fill: ["#withdraw-risk-reason", "The campaign list was corrected: this address belongs to a partner mail relay"]
+  callouts:
+    - {target: "#withdraw-risk-reason", side: left}
+    - {target: "role=dialog >> role=button[name='Withdraw contribution'] >> nth=-1", side: top}
+  alt: "The Withdraw contribution sheet with its Reason field and the Withdraw contribution button"
+  caption: "Withdraw a manual contribution"
+
+# Tune risk scoring (security/risk-scoring.md)
+- file: atlas-security-risk-scoring.webp
+  route: "/console/atlas/settings?domain=risk"
+  wait_for: "role=heading[name='Points per alert severity']"
+  callouts:
+    - {target: "role=heading[name='Risk scoring']", side: right}
+    - {target: "label[for='risk-setting-notable_threshold']", side: left}
+    - {target: "label[for='risk-setting-decay_days']", side: right}
+    - {target: "label[for='risk-decay-mode']", side: right}
+    - {target: "role=heading[name='Points per alert severity']", side: top}
+    - {target: "role=button[name='Save changes']", side: bottom}
+  alt: "The Risk scoring section of Atlas Settings with the Notable threshold, Decay window and Decay mode, the points for each alert severity, and Save changes"
+  caption: "Risk scoring"
+- file: atlas-security-risk-scoring-change.webp
+  route: "/console/atlas/settings?domain=risk"
+  wait_for: "role=heading[name='Points per alert severity']"
+  steps:
+    - fill: ["#risk-setting-notable_threshold", "150"]
+    - fill: ["#risk-setting-points_high", "80"]
+    - wait_ms: 600
+  callouts:
+    - {target: "[data-slot='settings-controls']", side: bottom}
+    - {target: "#risk-setting-notable_threshold-helper", side: left}
+    - {target: "role=button[name='Discard changes']", side: bottom}
+    - {target: "role=button[name='Save changes']", side: bottom}
+  alt: "Risk scoring with two changed values: Configuration controls counting the unsaved changes, the value in force under a changed field, Discard changes and Save changes"
+  caption: "Check your changes"
+
+
+# Manage cases (security/cases.md) and Collect and review case evidence (security/case-evidence.md)
+- file: atlas-security-cases-list.webp
+  route: /console/atlas/cases
+  wait_for: "table tbody tr"
+  mocks: &case-list-mocks
+    - match: "**/api/v1/cases?*"
+      file: .capture/atlas-security-cases.json
+  callouts:
+    - {target: "role=button[name='Open case'] >> nth=0", side: left}
+    - {target: "role=button[name=/^Priority/] >> nth=0", side: top}
+    - {target: "role=button[name=/^Owner/] >> nth=0", side: top}
+    - {target: "role=button[name=/^Response target/] >> nth=0", side: top}
+    - {target: "table tbody tr >> nth=-1 >> td >> nth=5", side: bottom}
+  alt: "The Cases page with Open case, the Status, Priority, Owner, Response target and Record filters, Export, and cases with their status, priority, response target, severity, owner and alerts"
+  caption: "Cases"
+- file: atlas-security-cases-open.webp
+  route: /console/atlas/cases
+  wait_for: "table tbody tr"
+  mocks: *case-list-mocks
+  steps:
+    - click: "role=button[name='Open case'] >> nth=0"
+    - wait_for: "#case-title"
+    - fill: ["#case-title", "Password spray against the VPN gateway from 203.0.113.45"]
+    - fill: ["#case-description", "Forty-two failed sign-ins for different accounts within ten minutes, then one success for svc-backup."]
+    - wait_ms: 500
+  callouts:
+    - {target: "#case-title", side: left}
+    - {target: "#case-description", side: left}
+    - {target: "role=dialog >> role=combobox >> nth=0", side: bottom}
+    - {target: "role=dialog >> role=combobox >> nth=1", side: bottom}
+    - {target: "role=dialog >> role=button[name='Open case'] >> nth=-1", side: top}
+  alt: "The Open a case sheet with the title, description, priority and severity of a new case"
+  caption: "Open a case"
+- file: atlas-security-case-page.webp
+  route: /console/atlas/cases/a5ede98a-eba9-4053-8dd2-c892177baf05
+  wait_for: "[aria-label='Case status']"
+  mocks: &case-mocks
+    - match: "**/api/v1/cases/a5ede98a-eba9-4053-8dd2-c892177baf05"
+      file: .capture/atlas-security-case.json
+  steps:
+    - wait_ms: 1500
+  callouts:
+    - {target: "[aria-label='Case status']", side: bottom}
+    - {target: "[aria-label='Case assignee']", side: bottom}
+    - {target: "role=button[name='Edit'] >> nth=0", side: bottom}
+    - {target: "role=button[name='Split'] >> nth=0", side: bottom}
+    - {target: "role=button[name='Hold investigation'] >> nth=0", side: top}
+    - {target: "role=button[name='Export evidence package'] >> nth=0", side: top}
+    - {target: "dt:text-is('Response target') >> xpath=following-sibling::dd[1]", side: right}
+    - {target: "role=link[name='Linked alerts'] >> nth=0", side: left}
+  alt: "A case with its status menu, owner, Edit, Merge, Split, Archive, Hold investigation and Export evidence package, its status, priority, severity, linked alerts, assignee and response target, and links to its sections"
+  caption: "A case"
+- file: atlas-security-case-alerts.webp
+  route: /console/atlas/cases/a5ede98a-eba9-4053-8dd2-c892177baf05
+  wait_for: "[aria-label='Case status']"
+  mocks: *case-mocks
+  steps:
+    - wait_ms: 1500
+    - scroll: "role=heading[name='Linked alerts'] >> nth=0"
+    - wait_ms: 800
+    - click: "role=table[name='Linked alerts'] >> tbody tr >> nth=0 >> td >> nth=3"
+    - wait_for: "role=menu"
+  callouts:
+    - {target: "[role=menu]", side: bottom}
+  alt: "The Linked alerts section of a case with each alert's severity, status, source and evidence review, and the actions of one alert: Open alert, Review linked evidence, Open in Discover and Unlink"
+  caption: "Linked alerts"
+- file: atlas-security-case-attach.webp
+  route: /console/atlas/cases/a5ede98a-eba9-4053-8dd2-c892177baf05
+  wait_for: "[aria-label='Case status']"
+  mocks: *case-mocks
+  steps:
+    - wait_ms: 1500
+    - scroll: "role=heading[name='Attachments'] >> nth=0"
+    - click: "role=button[name='Attach file'] >> nth=0"
+    - wait_for: "role=dialog"
+    - wait_ms: 800
+  callouts:
+    - {target: "#case-attachment-file", side: left}
+    - {target: "#case-attachment-description", side: left}
+    - {target: "role=dialog >> role=button[name='Upload to quarantine']", side: top}
+  alt: "The Attach file sheet of a case with the file to upload, its description and Upload to quarantine"
+  caption: "Attach a file"
+
+# Read received intelligence (response/received-intelligence.md)
+- file: atlas-security-intel-list.webp
+  route: /console/atlas/received-intelligence
+  wait_for: "table tbody tr"
+  mocks: &intel-mocks
+    - match: "**/api/v1/received-intelligence?*"
+      file: .capture/atlas-security-ri-list.json
+    - match: "**/api/v1/received-intelligence/*"
+      file: .capture/atlas-security-ri-package.json
+  callouts:
+    - "role=searchbox"
+    - "role=button[name=/^From/]"
+    - "role=button[name=/^Marking/]"
+    - "role=button[name=/^Package/]"
+    - {target: "table tbody tr >> nth=4 >> td >> nth=3", side: bottom}
+    - {target: "table tbody tr >> nth=4 >> td >> nth=4 >> span >> nth=0", side: bottom}
+    - {target: "table tbody tr >> nth=4 >> td >> nth=0", side: bottom}
+  alt: "The Received intelligence table listing packages from Forecast with their type, markings, status, signature and time received, one of them withdrawn"
+  caption: "Packages Forecast delivered"
+- file: atlas-security-intel-package.webp
+  route: /console/atlas/received-intelligence
+  wait_for: "table tbody tr"
+  mocks: *intel-mocks
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=0"
+    - wait_for: "role=dialog >> text=Content"
+  callouts:
+    - {target: "role=dialog >> text=TLP:AMBER >> nth=0", side: bottom}
+    - {target: "role=dialog >> :text-is('Current') >> nth=0", side: left}
+    - {target: "role=dialog >> :text-is('Verified') >> nth=0", side: right}
+    - {target: "role=dialog >> :text-is('Campaign') >> nth=0", side: left}
+    - {target: "role=dialog >> :text-is('Content')", side: right}
+  alt: "A received package open in its sheet with who sent it, when, its markings, its status, signature and type, and the content Forecast published"
+  caption: "A received package"
+- file: atlas-security-intel-ask.webp
+  route: /console/atlas/cases/a5ede98a-eba9-4053-8dd2-c892177baf05
+  wait_for: "role=heading[name='Intelligence requests']"
+  mocks: *case-mocks
+  steps:
+    - scroll: "role=heading[name='Intelligence requests']"
+    - click: "role=button[name='Ask Forecast'] >> nth=0"
+    - wait_for: "role=dialog >> text=What to ask about"
+    - wait_ms: 800
+    - click: "role=dialog >> button[role=radio]:has-text('203.0.113.45')"
+    - fill: ["#intel-question", "Is this address part of a known campaign, and since when?"]
+    - wait_ms: 500
+  callouts:
+    - {target: "role=dialog >> role=radiogroup", side: left}
+    - {target: "#intel-value", side: left}
+    - {target: "#intel-type", side: bottom}
+    - {target: "#intel-question", side: left}
+    - {target: "role=dialog >> role=button[name='Ask Forecast'] >> nth=-1", side: top}
+  alt: "The Ask Forecast sheet on a case with the values found in the case to choose from, the Value and Type fields and an optional question"
+  caption: "Ask Forecast about a value"
+
+# Run SOAR playbooks (response/soar.md)
+- file: atlas-security-soar-playbooks.webp
+  route: /console/atlas/soar
+  wait_for: "table tbody tr"
+  mocks: &soar-mocks
+    - match: "**/api/v1/soar/playbooks"
+      file: .capture/atlas-security-soar-playbooks.json
+    - match: "**/api/v1/soar/playbooks?*"
+      file: .capture/atlas-security-soar-playbooks.json
+    - match: "**/api/v1/soar/executions"
+      file: .capture/atlas-security-soar-executions.json
+    - match: "**/api/v1/soar/executions?*"
+      file: .capture/atlas-security-soar-executions.json
+    - match: "**/api/v1/soar/executions/*/steps?*"
+      file: .capture/atlas-security-soar-steps.json
+    - match: "**/api/v1/soar/trigger-admissions?*"
+      file: .capture/atlas-security-soar-admissions.json
+  callouts:
+    - {target: "[role=tablist]", side: right}
+    - {target: "role=button[name=/^Status/]", side: top}
+    - {target: "role=button[name=/^Trigger/]", side: top}
+    - {target: "role=button[name='Create playbook']", side: top}
+    - {target: "table >> thead >> text=Trigger", side: right}
+  alt: "The Playbooks tab of SOAR with the Status and Trigger filters, Create playbook, and four response playbooks with their purpose, trigger, number of steps and status"
+  caption: "Response playbooks"
+- file: atlas-security-soar-create.webp
+  route: /console/atlas/soar
+  wait_for: "table tbody tr"
+  mocks: *soar-mocks
+  steps:
+    - click: "role=button[name='Create playbook']"
+    - wait_for: "role=dialog >> #playbook-name"
+    - fill: ["#playbook-name", "Contain password spray source"]
+    - fill: ["role=dialog >> textarea[name='playbook-description']", "Tell the on-call analyst and add the source address to Forecast"]
+    - click: "role=dialog >> role=button[name='Add step']"
+  callouts:
+    - {target: "#playbook-name", side: left}
+    - {target: "role=dialog >> textarea[name='playbook-description']", side: left}
+    - {target: "#playbook-trigger", side: left}
+    - {target: "role=dialog >> role=button[name='Add step']", side: left}
+    - {target: "role=dialog >> select[id$='-action'] >> nth=0", side: left}
+    - {target: "role=dialog >> role=button[name='Move step 1 up']", side: left}
+    - {target: "role=dialog >> role=button[name='Create playbook']", side: top}
+  alt: "The Create response playbook sheet with the name, purpose and trigger, and a response sequence of two steps with their actions and the buttons to reorder, duplicate and remove them"
+  caption: "Create a playbook"
+- file: atlas-security-soar-playbook.webp
+  route: /console/atlas/soar
+  wait_for: "table tbody tr"
+  mocks: *soar-mocks
+  steps:
+    - click: "table tbody tr >> nth=1 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=Response sequence"
+  callouts:
+    - {target: "role=dialog >> :text-is('Playbook')", side: left}
+    - {target: "role=dialog >> text=Execution service account", side: left}
+    - {target: "role=dialog >> role=button[name='Choose service account']", side: right}
+    - {target: "role=dialog >> text=Response sequence", side: left}
+    - {target: "role=dialog >> role=button[name='More actions']", side: right}
+    - {target: "role=dialog >> role=button[name='Run']", side: top}
+  alt: "An automatic playbook open in its sheet with its trigger, status and revision, its execution service account section, its response sequence and the Run button"
+  caption: "A playbook"
+- file: atlas-security-soar-execution.webp
+  route: /console/atlas/soar
+  wait_for: "table tbody tr"
+  mocks: *soar-mocks
+  steps:
+    - click: "role=tab[name=/^Executions/]"
+    - click: "role=table[name='Executions'] >> tbody tr >> nth=0 >> td >> nth=1"
+    - wait_for: "role=table[name='Step journal'] >> tbody tr"
+  callouts:
+    - {target: "role=dialog >> :text-is('Execution')", side: left}
+    - {target: "role=dialog >> :text-is('Step outcomes')", side: left}
+    - {target: "role=table[name='Step journal'] >> thead >> text=State", side: left}
+    - {target: "role=table[name='Step journal'] >> thead >> text=Dispatch", side: top}
+    - {target: "role=table[name='Step journal'] >> thead >> text=Error", side: top}
+  alt: "An execution open in its sheet with its status, trigger and times, and its step journal: a webhook step whose result is uncertain and a notify step that was skipped"
+  caption: "Follow an execution"
+- file: atlas-security-soar-admissions.webp
+  route: /console/atlas/soar
+  wait_for: "table tbody tr"
+  mocks: *soar-mocks
+  steps:
+    - click: "role=tab[name='Trigger admissions']"
+    - wait_for: "role=table[name='Automatic trigger admissions'] >> tbody tr"
+  callouts:
+    - {target: "role=table[name='Automatic trigger admissions'] >> tbody tr >> nth=-1 >> td >> nth=1", side: left}
+    - {target: "role=table[name='Automatic trigger admissions'] >> tbody tr >> nth=-1 >> td >> nth=2", side: bottom}
+    - {target: "role=table[name='Automatic trigger admissions'] >> tbody tr >> nth=-1 >> td >> nth=3 >> span >> nth=0", side: left}
+    - {target: "role=table[name='Automatic trigger admissions'] >> tbody tr >> nth=-1 >> td >> nth=4", side: left}
+  alt: "The Trigger admissions tab of SOAR listing the alerts and gateway threat matches that started playbooks, with the playbooks they started and their state"
+  caption: "Trigger admissions"
+
+# Manage assets and identities (response/assets-and-identities.md)
+- file: atlas-security-assets-list.webp
+  route: /console/atlas/assets
+  wait_for: "table tbody tr"
+  mocks: &asset-mocks
+    - match: "**/api/v1/assets"
+      file: .capture/atlas-security-assets.json
+    - match: "**/api/v1/assets?*"
+      file: .capture/atlas-security-assets.json
+    - match: "**/api/v1/identities"
+      file: .capture/atlas-security-identities.json
+    - match: "**/api/v1/identities?*"
+      file: .capture/atlas-security-identities.json
+    - match: "**/api/v1/entities?*"
+      file: .capture/atlas-security-entities.json
+    - match: "**/api/v1/entities/*"
+      file: .capture/atlas-security-entity.json
+  callouts:
+    - {target: "[role=tablist]", side: right}
+    - {target: "role=button[name=/^Criticality/]", side: top}
+    - {target: "role=button[name=/^Environment/]", side: top}
+    - {target: "role=button[name='Import CSV']", side: top}
+    - {target: "role=button[name='Add asset']", side: top}
+    - {target: "table >> thead >> text=Criticality", side: right}
+  alt: "The Assets tab of Assets & Identities with the Criticality and Environment filters, Import CSV, Add asset, and hosts listed with their IP address, hostname, owner, criticality and environment"
+  caption: "The asset inventory"
+- file: atlas-security-assets-add.webp
+  route: /console/atlas/assets
+  wait_for: "table tbody tr"
+  mocks: *asset-mocks
+  steps:
+    - click: "role=button[name='Add asset']"
+    - wait_for: "#a-ip"
+    - fill: ["#a-ip", "198.51.100.10"]
+    - fill: ["#a-host", "pay-db-01"]
+    - fill: ["#a-owner", "Payments team"]
+    - fill: ["#a-env", "Production"]
+  callouts:
+    - {target: "#a-ip", side: left}
+    - {target: "#a-host", side: bottom}
+    - {target: "#a-owner", side: left}
+    - {target: "#a-crit", side: left}
+    - {target: "#a-env", side: bottom}
+    - {target: "role=dialog >> role=button[name='Add asset'] >> nth=-1", side: top}
+  alt: "The Add asset sheet with the IP address, hostname, owner, criticality and environment of a host"
+  caption: "Add an asset"
+- file: atlas-security-identities.webp
+  route: /console/atlas/assets
+  wait_for: "table tbody tr"
+  mocks: *asset-mocks
+  steps:
+    - click: "role=tab[name=/^Identities/]"
+    - wait_for: "role=table[name='Identities'] >> tbody tr"
+  callouts:
+    - {target: "role=button[name=/^Criticality/]", side: top}
+    - {target: "role=button[name=/^Access/]", side: top}
+    - {target: "role=button[name='Add identity']", side: top}
+    - {target: "role=table[name='Identities'] >> thead >> text=Privileged", side: right}
+  alt: "The Identities tab of Assets & Identities with the Criticality and Access filters, Add identity, and accounts listed with their email, department, criticality and whether they are privileged"
+  caption: "The identity inventory"
+- file: atlas-security-entities.webp
+  route: /console/atlas/assets
+  wait_for: "table tbody tr"
+  mocks: *asset-mocks
+  steps:
+    - click: "role=tab[name='Entities over time']"
+    - wait_for: "role=table[name='Entities'] >> tbody tr"
+  callouts:
+    - {target: "role=button[name=/^Kind/]", side: top}
+    - {target: "role=button[name=/^State/]", side: top}
+    - {target: "role=button[name='Find a past holder']", side: top}
+    - {target: "role=table[name='Entities'] >> tbody tr >> nth=-1 >> td >> nth=3", side: bottom}
+    - {target: "role=table[name='Entities'] >> thead >> text=Decisions", side: left}
+  alt: "The Entities over time tab with the Kind and State filters, Find a past holder, and host and user entities with their state, current aliases and number of merge and split decisions"
+  caption: "Entities over time"
+- file: atlas-security-entity-history.webp
+  route: /console/atlas/assets
+  wait_for: "table tbody tr"
+  mocks: *asset-mocks
+  steps:
+    - click: "role=tab[name='Entities over time']"
+    - wait_for: "role=table[name='Entities'] >> tbody tr"
+    - click: "role=table[name='Entities'] >> tbody tr >> nth=0 >> td >> nth=0"
+    - wait_for: "role=dialog >> text=Aliases over time"
+  callouts:
+    - {target: "role=dialog >> :text-is('Summary')", side: left}
+    - {target: "role=dialog >> :text-is('Aliases over time')", side: left}
+    - {target: "role=table[name='Alias intervals'] >> thead >> text=Source", side: right}
+    - {target: "role=dialog >> :text-is('Merge and split decisions')", side: left}
+    - {target: "role=dialog >> role=button[name='More actions']", side: right}
+    - {target: "role=dialog >> role=button[name='Add alias']", side: top}
+  alt: "The history of a host entity with its summary, every address and name it held and when, the merge that moved an address to it, and the Add alias button"
+  caption: "An entity's history"
+
+# Create a Detection Rule (security/detection-rules.md)
+- file: atlas-security-rules-create.webp
+  route: /console/atlas/security/detection-rules
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Create rule'] >> nth=0"
+    - wait_for: "#rule-name"
+    - fill: ["#rule-name", "Failed logon to a Windows host"]
+    - fill: ["#rule-desc", "A Windows host refused a logon attempt"]
+  callouts:
+    - {target: "#rule-name", side: left}
+    - {target: "role=dialog >> button:has-text('Medium') >> nth=0", side: left}
+    - {target: "#rule-risk", side: bottom}
+    - {target: "role=dialog >> input[placeholder='authentication, brute-force']", side: left}
+    - {target: "role=dialog >> role=button[name='Create rule']", side: top}
+  alt: "The Create detection rule sheet with the rule name, description, severity, risk score and tags"
+  caption: "Create a Detection Rule"
+- file: atlas-security-rules-logic.webp
+  route: /console/atlas/security/detection-rules
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Create rule'] >> nth=0"
+    - wait_for: "#rule-name"
+    - fill: ["#rule-name", "Failed logon to a Windows host"]
+    - hover: "role=dialog >> .monaco-editor >> nth=0"
+    - click: "role=dialog >> .monaco-editor .view-lines >> nth=0"
+    - press: "Control+a"
+    - press: "w"
+    - press: "i"
+    - press: "n"
+    - press: "l"
+    - press: "o"
+    - press: "g"
+    - press: "."
+    - press: "e"
+    - press: "v"
+    - press: "e"
+    - press: "n"
+    - press: "t"
+    - press: "_"
+    - press: "i"
+    - press: "d"
+    - press: " "
+    - press: "="
+    - press: " "
+    - press: "4"
+    - press: "6"
+    - press: "2"
+    - press: "5"
+    - click: "role=dialog >> text=What the rule looks for and where it runs."
+    - wait_ms: 2500
+    - hover: "#rule-max"
+    - wait_ms: 300
+    - hover: "role=dialog >> .monaco-editor >> nth=0"
+    - wait_ms: 800
+  callouts:
+    - {target: "#rule-type", side: left}
+    - {target: "role=dialog >> .monaco-editor >> nth=0", side: left}
+    - {target: "role=dialog >> role=button[name='Test query']", side: left}
+    - {target: "role=dialog >> button:has-text('Index patterns') >> nth=0", side: left}
+    - {target: "role=dialog >> role=button[name='Create rule']", side: top}
+  alt: "The Detection logic section of the rule editor with the rule type, a StrikeQL query, the Test query button and the scope"
+  caption: "Write and test the query"
+- file: atlas-security-rules-schedule.webp
+  route: /console/atlas/security/detection-rules
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Create rule'] >> nth=0"
+    - wait_for: "#rule-name"
+    - hover: "#rule-max"
+    - wait_ms: 500
+  callouts:
+    - {target: "role=dialog >> button:has-text('Interval') >> nth=0", side: left}
+    - {target: "#rule-interval", side: bottom}
+    - {target: "#rule-lookback", side: left}
+    - {target: "#rule-max", side: left}
+    - {target: "#rule-suppress", side: left}
+    - {target: "role=dialog >> role=button[name=/Reconnaissance/]", side: left}
+  alt: "The Schedule, Alerting and suppression and MITRE ATT&CK sections of the rule editor"
+  caption: "Schedule and map the rule"
+
+# Monitor and manage Detection Rules (security/monitor-detection-rules.md)
+- file: atlas-security-rules-health.webp
+  route: "/console/atlas/security/detection-rules?tab=health"
+  wait_for: "table tbody tr"
+  callouts:
+    - {target: "role=tab[name='Detection health']", side: right}
+    - {target: "role=button[name=/^Cause/]", side: top}
+    - {target: "table >> thead >> text=Cause", side: right}
+    - {target: "table >> thead >> text=Affects", side: right}
+    - {target: "table >> thead >> text=What is wrong", side: right}
+    - {target: "table >> thead >> text=Rules", side: right}
+    - {target: "table >> thead >> text=Latest failed window", side: left}
+  alt: "The Detection health tab listing what keeps Detection Rules from detecting, by cause, with what it affects, what is wrong and the rules affected"
+  caption: "Detection health"
+- file: atlas-security-rules-health-cause.webp
+  route: "/console/atlas/security/detection-rules?tab=health"
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=2 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=What to fix"
+  callouts:
+    - {target: "role=dialog >> :text-is('What is wrong')", side: left}
+    - {target: "role=dialog >> :text-is('What to fix')", side: left}
+    - {target: "role=dialog >> text=/rules? affected/", side: left}
+    - {target: "role=dialog >> role=link >> nth=-1", side: top}
+  alt: "A field missing from events open in its sheet with what is wrong, what fixes it, the rules it affects and the button that opens the place to fix it"
+  caption: "One cause and its fix"
+
+# Import Sigma rules (security/import-sigma-rules.md)
+- file: atlas-security-sigma-add.webp
+  route: /console/atlas/security/detection-rules
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Import Sigma rules']"
+    - wait_for: "#sigma-yaml"
+    - fill:
+        - "#sigma-yaml"
+        - &sigma-yaml |
+          title: Whoami run by a service account
+          id: 3b8f2c1e-6a4d-4f1b-9c2e-7d5a1b0c9e11
+          status: experimental
+          logsource:
+            product: windows
+            service: sysmon
+          detection:
+            selection:
+              EventID: 1
+              Image|endswith: '\whoami.exe'
+              User|startswith: 'svc-'
+            condition: selection
+          level: medium
+          tags:
+            - attack.discovery
+            - attack.t1033
+          ---
+          title: Shadow copies deleted with vssadmin
+          id: 9d41a7b0-2f6e-4c83-a1d5-48e0b6c2f7a3
+          status: experimental
+          logsource:
+            product: windows
+            category: process_creation
+          detection:
+            selection:
+              Image|endswith: '\vssadmin.exe'
+            keywords:
+              - 'delete shadows'
+            condition: selection and keywords
+          level: high
+          tags:
+            - attack.impact
+            - attack.t1490
+          ---
+          title: Parent and child process share a name
+          id: c27e5d14-8b3a-4e6f-9d20-1a7c5e3b8f46
+          status: experimental
+          logsource:
+            product: windows
+            category: process_creation
+          detection:
+            selection:
+              ParentImage|fieldref: Image
+            condition: selection
+          level: low
+    - wait_ms: 800
+    - hover: "role=dialog >> role=button[name='Choose files']"
+    - wait_ms: 500
+  callouts:
+    - {target: "role=dialog >> role=button[name='Choose files']", side: left}
+    - {target: "#sigma-yaml", side: left}
+    - {target: "role=dialog >> role=button[name='Check 3 rules']", side: top}
+  alt: "The Import Sigma rules sheet with Choose files and three Sigma rules pasted as YAML, and the Check 3 rules button"
+  caption: "Add Sigma rules"
+- file: atlas-security-sigma-check.webp
+  route: /console/atlas/security/detection-rules
+  wait_for: "table tbody tr"
+  mocks: &sigma-mocks
+    - match: "**/api/v1/sigma/preview"
+      file: .capture/atlas-security-sigma-preview.json
+  steps:
+    - click: "role=button[name='Import Sigma rules']"
+    - wait_for: "#sigma-yaml"
+    - fill: ["#sigma-yaml", *sigma-yaml]
+    - click: "role=dialog >> role=button[name='Check 3 rules']"
+    - wait_for: "role=dialog >> text=Cannot be imported"
+    - wait_ms: 800
+    - hover: "role=dialog >> table >> thead >> text=Issues"
+    - wait_ms: 500
+  callouts:
+    - {target: "role=dialog >> role=button[name=/^Status/]", side: left}
+    - {target: "role=dialog >> table >> thead >> text=Include", side: left}
+    - {target: "role=dialog >> table >> thead >> text=Status", side: top}
+    - {target: "role=dialog >> table >> thead >> text=Issues", side: right}
+    - {target: "role=dialog >> role=button[name=/^Import \\d+ rules?$/]", side: top}
+  alt: "The Rules list of the Import Sigma rules sheet after the check: one rule ready, one ready with warnings and one that cannot be imported"
+  caption: "Check the rules"
+- file: atlas-security-sigma-rule.webp
+  route: /console/atlas/security/detection-rules
+  wait_for: "table tbody tr"
+  mocks: *sigma-mocks
+  steps:
+    - click: "role=button[name='Import Sigma rules']"
+    - wait_for: "#sigma-yaml"
+    - fill: ["#sigma-yaml", *sigma-yaml]
+    - click: "role=dialog >> role=button[name='Check 3 rules']"
+    - wait_for: "role=dialog >> text=Cannot be imported"
+    - click: "role=dialog >> table >> tbody tr >> nth=1 >> td >> nth=1"
+    - wait_ms: 1500
+    - hover: "role=dialog >> :text-is('Sigma status')"
+    - wait_ms: 600
+  callouts:
+    - {target: "role=dialog >> [data-slot='inline-banner']:has-text('Ready with warnings') >> nth=0", side: left}
+    - {target: "role=dialog >> :text-is('Issues') >> nth=-1", side: left}
+    - {target: "role=dialog >> :text-is('Log source')", side: left}
+    - {target: "role=dialog >> :text-is('StrikeQL translation')", side: left}
+  alt: "One Sigma rule open below the list with its status, its issues, what it reads and its StrikeQL translation"
+  caption: "Review one rule"
+
+# Review and deploy a Detection Rule version (security/detection-rule-details.md)
+- file: atlas-security-rule-page.webp
+  route: "/console/atlas/security/detection-rules?status=enabled"
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=1 >> a"
+    - wait_for: "role=button[name='More rule actions']"
+    - wait_ms: 1500
+    - click: "[aria-label='Execution chart measure']"
+    - press: "ArrowDown"
+    - press: "Enter"
+    - wait_ms: 1500
+    - click: ":text-is('Recent execution activity')"
+    - wait_ms: 300
+  callouts:
+    - {target: "role=button[name='Disable']", side: top}
+    - {target: "role=button[name='Run now']", side: top}
+    - {target: "role=button[name='More rule actions']", side: top}
+    - {target: "[data-testid=pack-managed-badge] >> nth=0", side: left}
+    - {target: "nav[aria-label='Rule sections'] >> text=Detection logic", side: right}
+  alt: "A Detection Rule page with its actions, its severity, status, risk score and the pack that manages it, and the menu of its sections"
+  caption: "A Detection Rule"
+- file: atlas-security-rule-versions.webp
+  route: "/console/atlas/security/detection-rules?status=enabled"
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=1 >> a"
+    - wait_for: "role=button[name='More rule actions']"
+    - wait_ms: 1500
+    - scroll: "role=heading[name='Versions'] >> nth=0"
+    - wait_ms: 1000
+  callouts:
+    - {target: ":text-is('Version 2') >> nth=0", side: right}
+    - {target: "role=table[name='Rule versions'] >> tbody tr >> nth=0 >> td >> nth=1 >> span >> nth=0", side: left}
+    - {target: "role=table[name='Rule versions'] >> role=columnheader[name=/^Review/]", side: top}
+    - {target: "role=table[name='Rule versions'] >> role=columnheader[name=/^Origin/]", side: top}
+    - {target: "role=button[name='Compare versions']", side: bottom}
+  alt: "The Versions section of a Detection Rule with its deployed version, each version's state, review and origin, and Compare versions"
+  caption: "Rule versions"
+- file: atlas-security-rule-executions.webp
+  route: "/console/atlas/security/detection-rules?status=enabled"
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=1 >> a"
+    - wait_for: "role=button[name='More rule actions']"
+    - wait_ms: 1500
+    - scroll: "role=heading[name='Executions'] >> nth=0"
+    - wait_ms: 1000
+    - click: "xpath=//table[@aria-label='Execution history']/ancestor::*[.//button[starts-with(@aria-label,'Outcome:')]][1]//button[starts-with(@aria-label,'Outcome:')]"
+    - wait_for: "role=group[name='Outcome']"
+    - click: "role=group[name='Outcome'] >> text=No matches"
+    - press: "Escape"
+    - wait_ms: 1500
+    - scroll: "role=heading[name='Executions'] >> nth=0"
+    - wait_ms: 800
+  callouts:
+    - {target: "xpath=//table[@aria-label='Execution history']/ancestor::*[.//button[starts-with(@aria-label,'Trigger:')]][1]//button[starts-with(@aria-label,'Trigger:')]", side: top}
+    - {target: "xpath=//table[@aria-label='Execution history']/ancestor::*[.//button[starts-with(@aria-label,'Outcome:')]][1]//button[starts-with(@aria-label,'Outcome:')]", side: top}
+    - {target: "role=table[name='Execution history'] >> role=columnheader[name=/^Matches/]", side: top}
+    - {target: "div:has(> [data-slot='table-options']):has(table[aria-label='Execution history']) >> [data-slot='table-options-trigger']", side: bottom}
+  alt: "The Executions section of a Detection Rule with each run's window, trigger, duration, status, outcome, matches and alerts"
+  caption: "Rule executions"
+- file: atlas-security-tuning-requirement.webp
+  route: "/console/atlas/security/detection-rules?status=enabled"
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=1 >> a"
+    - wait_for: "role=button[name='More rule actions']"
+    - wait_ms: 1500
+    - scroll: "role=heading[name='Data coverage'] >> nth=0"
+    - click: "role=group[name='Data coverage'] >> role=button[name='Declared requirements']"
+    - click: "role=button[name='Declare requirement'] >> nth=0"
+    - wait_for: "[name='requirement-target']"
+    - fill: ["[name='requirement-target']", "windows"]
+    - fill: ["[name='requirement-max-age']", "30"]
+    - fill: ["[name='requirement-retention']", "90"]
+    - fill: ["[name='requirement-note']", "Script block logging feeds this rule; the investigation needs 90 days of it"]
+    - wait_ms: 500
+  callouts:
+    - {target: "#requirement-kind", side: left}
+    - {target: "[name='requirement-target']", side: top}
+    - {target: "[name='requirement-max-age']", side: left}
+    - {target: "[name='requirement-retention']", side: bottom}
+    - {target: "#requirement-owner", side: left}
+    - {target: "[name='requirement-note']", side: left}
+    - {target: "role=dialog >> role=button[name='Declare requirement'] >> nth=-1", side: top}
+  alt: "The Declare data requirement sheet with the kind of requirement, the Index, the maximum data age, the minimum retention, the accountable owner and the reason"
+  caption: "Declare a data requirement"
+
+# Read MITRE ATT&CK coverage (security/mitre-coverage.md)
+- file: atlas-security-coverage-overview.webp
+  route: "/console/atlas/security/detection-rules?tab=coverage"
+  wait_for: "[aria-label='ATT&CK tactics with mapped techniques']"
+  mocks: &coverage-mocks
+    - match: "**/api/v1/detection-rules/coverage"
+      file: .capture/atlas-security-coverage.json
+  steps:
+    - wait_ms: 1000
+  callouts:
+    - {target: "[role=tablist] >> nth=0", side: right}
+    - {target: "[aria-label='ATT&CK coverage views']", side: bottom}
+    - {target: "[data-slot='detail-row']:has-text('Techniques covered') >> xpath=..", side: top}
+    - {target: "role=button[name='Navigator layer']", side: bottom}
+    - {target: "[aria-label='Search ATT&CK tactics or techniques']", side: top}
+    - {target: "[aria-label='Colour by'] >> xpath=..", side: top}
+    - {target: "role=button[name='Hide sub-techniques']", side: top}
+  alt: "The ATT&CK coverage tab of Detection Rules with its views, the coverage figures, Navigator layer, the search, Colour by and Hide sub-techniques"
+  caption: "ATT&CK coverage"
+- file: atlas-security-coverage-matrix.webp
+  route: "/console/atlas/security/detection-rules?tab=coverage"
+  wait_for: "[aria-label='ATT&CK tactics with mapped techniques']"
+  mocks: *coverage-mocks
+  steps:
+    - scroll: "[aria-label='Search ATT&CK tactics or techniques']"
+    - wait_ms: 500
+    - hover: "[aria-label='Defense Evasion techniques'] >> role=button[name=/^T1140 /]"
+    - wait_ms: 1200
+  callouts:
+    - {target: "[aria-label='Coverage legend']", side: right}
+    - {target: "[data-tactic='defense-evasion'] > button", side: top}
+    - {target: "[data-slot='tooltip-content'] >> nth=0", side: left}
+  alt: "The ATT&CK matrix with the coverage legend, tactic columns of techniques coloured by coverage, and the counts and rules of one technique"
+  caption: "Techniques by tactic"
+- file: atlas-security-coverage-technique.webp
+  route: "/console/atlas/security/detection-rules?tab=coverage"
+  wait_for: "[aria-label='ATT&CK tactics with mapped techniques']"
+  mocks: *coverage-mocks
+  steps:
+    - click: "role=button[name=/^T1558.003 /] >> nth=0"
+    - wait_for: "role=dialog >> text=Rules mapped"
+    - wait_ms: 800
+  callouts:
+    - {target: "role=dialog >> :text-is('Covered') >> nth=0", side: bottom}
+    - {target: "role=dialog >> :text-is('Tactics') >> nth=0", side: left}
+    - {target: "role=dialog >> :text-is('Detection Rules') >> nth=0", side: left}
+    - {target: "role=dialog >> role=link[name='Find packs for it']", side: top}
+  alt: "A technique sheet with its coverage, its tactics and rule counts, the Detection Rules that map it and Find packs for it"
+  caption: "The rules behind a technique"
+- file: atlas-security-coverage-packs.webp
+  route: "/console/atlas/security/detection-rules?tab=coverage"
+  wait_for: "[aria-label='ATT&CK tactics with mapped techniques']"
+  mocks: *coverage-mocks
+  steps:
+    - click: "[aria-label='ATT&CK coverage views'] >> role=button[name=/^Packs that add coverage/]"
+    - wait_for: "role=table[name='Packs that add coverage'] >> tbody tr"
+    - wait_ms: 800
+  callouts:
+    - {target: "role=table[name='Packs that add coverage'] >> tbody tr >> nth=0 >> td >> nth=0 >> a", side: top}
+    - {target: "role=table[name='Packs that add coverage'] >> role=columnheader[name=/^New techniques/]", side: left}
+    - {target: "role=table[name='Packs that add coverage'] >> role=columnheader[name=/^Which/]", side: top}
+    - {target: "role=table[name='Packs that add coverage'] >> role=columnheader[name=/^Detection Rules/]", side: top}
+  alt: "The Packs that add coverage view with each pack that is not installed, its vendor, the techniques it would add and its Detection Rules"
+  caption: "Packs that add coverage"
+
+# Monitor and manage Detection Rules: the list (security/monitor-detection-rules.md)
+- file: atlas-security-rules-list.webp
+  route: /console/atlas/security/detection-rules
+  wait_for: "table tbody tr"
+  mocks: &rules-mocks
+    - match: "**/api/v1/detection-rules?*"
+      file: .capture/atlas-security-rules-list.json
+  callouts:
+    - {target: "[role=tablist]", side: right}
+    - {target: "role=button[name='Import Sigma rules']", side: bottom}
+    - {target: "role=button[name='Create rule']", side: bottom}
+    - {target: "role=button[name=/^Workflow/]", side: right}
+    - {target: "table tbody tr >> nth=-1 >> td >> nth=4", side: bottom}
+    - {target: "table tbody tr >> nth=-1 >> td >> nth=5", side: bottom}
+    - {target: "table tbody tr >> nth=-1 >> td >> nth=6", side: bottom}
+  alt: "The Rules tab of Detection Rules with Import Sigma rules, Create rule, the Workflow filter, and rules with their severity, risk, status, health, last response and last run"
+  caption: "Detection Rules"
+- file: atlas-security-rules-bulk.webp
+  route: /console/atlas/security/detection-rules
+  wait_for: "table tbody tr"
+  mocks: *rules-mocks
+  steps:
+    - click: "role=checkbox[name='Select row'] >> nth=0"
+    - click: "role=checkbox[name='Select row'] >> nth=1"
+    - click: "role=checkbox[name='Select row'] >> nth=2"
+    - wait_for: "role=button[name='Delete selected']"
+  callouts:
+    - {target: "role=button[name='Disable']", side: bottom}
+    - {target: "role=button[name='Delete selected']", side: bottom}
+  alt: "Three Detection Rules selected, with Enable, Disable, Retire, Run now, Clone and Delete selected in the bar above the table"
+  caption: "Act on several rules"
+
+# Create a behavioural baseline (security/baselines.md)
+- file: atlas-security-baselines-list.webp
+  route: /console/atlas/baselines
+  wait_for: "table tbody tr"
+  mocks: &baseline-mocks
+    - match: "**/api/v1/baselines"
+      file: .capture/atlas-security-baselines.json
+    - match: "**/api/v1/baselines?*"
+      file: .capture/atlas-security-baselines.json
+    - match: "**/api/v1/baselines/findings?*"
+      file: .capture/atlas-security-baseline-findings.json
+  callouts:
+    - {target: "[role=tablist]", side: right}
+    - {target: "role=button[name='Create profile']", side: left}
+    - {target: "role=button[name=/^Severity/]", side: top}
+    - {target: "role=button[name=/^Last run/]", side: top}
+    - {target: "table >> thead >> text=Threshold", side: top}
+    - {target: "table tbody tr >> nth=2 >> td >> nth=7 >> span >> nth=0", side: right}
+  alt: "The Profiles tab of Behavioural Baselines with Create profile, the Severity and Last run filters, and profiles with their entity, filter, threshold, severity, state and last run"
+  caption: "Baseline profiles"
+- file: atlas-security-baselines-create.webp
+  route: /console/atlas/baselines
+  wait_for: "table tbody tr"
+  mocks: *baseline-mocks
+  steps:
+    - click: "role=button[name='Create profile'] >> nth=0"
+    - wait_for: "#b-name"
+    - fill: ["#b-name", "Failed logons per account"]
+    - fill: ["#b-entity", "actor.user.name"]
+    - fill: ["#b-index", "windows"]
+    - click: "role=dialog >> .monaco-editor .view-lines >> nth=0"
+    - press: "Control+a"
+    - press: "w"
+    - press: "i"
+    - press: "n"
+    - press: "l"
+    - press: "o"
+    - press: "g"
+    - press: "."
+    - press: "e"
+    - press: "v"
+    - press: "e"
+    - press: "n"
+    - press: "t"
+    - press: "_"
+    - press: "i"
+    - press: "d"
+    - press: " "
+    - press: "="
+    - press: " "
+    - press: "4"
+    - press: "6"
+    - press: "2"
+    - press: "5"
+    - click: "role=dialog >> label[for='b-name']"
+    - wait_ms: 2500
+  callouts:
+    - {target: "#b-name", side: left}
+    - {target: "#b-entity", side: right}
+    - {target: "#b-index", side: left}
+    - {target: "role=dialog >> .monaco-editor >> nth=0", side: left}
+  alt: "The Create baseline profile sheet with the name, entity field, Index pattern and StrikeQL filter of a new profile"
+  caption: "Create a baseline profile"
+- file: atlas-security-baselines-policy.webp
+  route: /console/atlas/baselines
+  wait_for: "table tbody tr"
+  mocks: *baseline-mocks
+  steps:
+    - click: "role=button[name='Create profile'] >> nth=0"
+    - wait_for: "#b-name"
+    - fill: ["#b-name", "Failed logons per account"]
+    - fill: ["#b-entity", "actor.user.name"]
+    - fill: ["#b-index", "windows"]
+    - hover: "#b-min"
+    - wait_ms: 800
+  callouts:
+    - {target: "#b-train", side: left}
+    - {target: "#b-z", side: left}
+    - {target: "#b-risk", side: left}
+    - {target: "role=dialog >> text=Evaluate entities with no training history", side: right}
+    - {target: "role=dialog >> role=button[name='Create profile']", side: top}
+  alt: "The Learning cadence and Finding policy of a new baseline profile with the training days, the z-score threshold, the risk points, the option for entities with no history and Create profile"
+  caption: "Learning cadence and finding policy"
+- file: atlas-security-baselines-profile.webp
+  route: /console/atlas/baselines
+  wait_for: "table tbody tr"
+  mocks: *baseline-mocks
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=Execution service account"
+    - wait_ms: 800
+    - hover: "role=dialog >> :text-is('Minimum events')"
+    - wait_ms: 600
+  callouts:
+    - {target: "role=dialog >> :text-is('Learning cadence')", side: left}
+    - {target: "role=dialog >> :text-is('Finding policy')", side: left}
+    - {target: "role=dialog >> :text-is('Execution service account') >> nth=0", side: left}
+    - {target: "role=dialog >> role=button[name=/^Run /]", side: top}
+    - {target: "role=dialog >> role=button[name='More actions']", side: top}
+  alt: "A baseline profile open in its sheet with its learning cadence, finding policy and execution service account, and the Run and More actions buttons"
+  caption: "A baseline profile"
+- file: atlas-security-baselines-findings.webp
+  route: /console/atlas/baselines
+  wait_for: "table tbody tr"
+  mocks: *baseline-mocks
+  steps:
+    - click: "role=tab[name='Findings']"
+    - wait_for: "role=table[name='Recent findings'] >> tbody tr"
+  callouts:
+    - {target: "role=button[name=/^Profile/]", side: top}
+    - {target: "table >> thead >> text=Entity", side: right}
+    - {target: "table >> thead >> text=Observed", side: left}
+    - {target: "role=table[name='Recent findings'] >> tbody tr >> nth=4 >> td >> nth=4", side: bottom}
+    - {target: "role=table[name='Recent findings'] >> tbody tr >> nth=1 >> td >> nth=5", side: right}
+    - {target: "table >> thead >> text=Risk", side: left}
+  alt: "The Findings tab of Behavioural Baselines with the Profile and Severity filters and findings with the entity, the events observed, its baseline, the deviation and the risk added"
+  caption: "Baseline findings"
+
+# Run a hunt (security/hunts.md)
+- file: atlas-security-hunts-list.webp
+  route: /console/atlas/hunts
+  wait_for: "table tbody tr"
+  mocks: &hunt-mocks
+    - match: "**/api/v1/hunts?*"
+      file: .capture/atlas-security-hunts.json
+  callouts:
+    - {target: "[role=tablist]", side: right}
+    - {target: "role=button[name='Plan a hunt'] >> nth=0", side: left}
+    - {target: "role=button[name=/^Status/]", side: top}
+    - {target: "role=button[name=/^Assignment/]", side: top}
+    - {target: "table >> thead >> text=Outcome", side: top}
+    - {target: "table >> thead >> text=ATT&CK techniques", side: left}
+  alt: "The Hunts tab with Plan a hunt, the Status and Assignment filters, and hunts with their status, outcome, hypothesis and ATT&CK techniques"
+  caption: "Hunts"
+- file: atlas-security-hunts-plan.webp
+  route: /console/atlas/hunts
+  wait_for: "table tbody tr"
+  mocks: *hunt-mocks
+  steps:
+    - click: "role=button[name='Plan a hunt'] >> nth=0"
+    - wait_for: "#hunt-title"
+    - fill: ["#hunt-title", "Kerberoasting of service accounts"]
+    - fill: ["#hunt-body", "If an attacker requested service tickets to crack offline, one account will have requested RC4 tickets for three or more service accounts in a short time."]
+    - fill: ["#hunt-techniques", "T1558.003"]
+    - fill: ["#hunt-indexes", "windows"]
+    - wait_ms: 600
+  callouts:
+    - {target: "#hunt-title", side: left}
+    - {target: "#hunt-body", side: left}
+    - {target: "#hunt-techniques", side: left}
+    - {target: "#hunt-data-views", side: right}
+    - {target: "#hunt-indexes", side: left}
+    - {target: "role=dialog >> role=button[name='Plan hunt']", side: top}
+  alt: "The Plan a hunt sheet with the title, the hypothesis, an ATT&CK technique and the Index the hunt searches"
+  caption: "Plan a hunt"
+- file: atlas-security-hunt-overview.webp
+  route: /console/atlas/hunts/4d1c9a20-7b3e-4f5a-8c6d-000000000001
+  wait_for: "text=Progress"
+  mocks:
+    - match: "**/api/v1/hunts/4d1c9a20-7b3e-4f5a-8c6d-000000000001"
+      file: .capture/atlas-security-hunt-detail.json
+  steps:
+    - wait_ms: 1500
+  callouts:
+    - {target: "role=button[name='Conclude hunt']", side: bottom}
+    - {target: "role=button[name='More hunt actions']", side: bottom}
+    - {target: "nav[aria-label='Hunt sections'] >> nth=0", side: bottom}
+    - {target: ":text-is('Hypothesis') >> nth=0", side: left}
+    - {target: ":text-is('Progress') >> nth=0", side: left}
+  alt: "An active hunt with Conclude hunt, More hunt actions, the menu of its sections, its scope, its hypothesis and its progress"
+  caption: "A hunt"
+
+# Tune a Detection Rule (security/detection-rule-tuning.md)
+- file: atlas-security-tuning-exception.webp
+  route: "/console/atlas/security/detection-rules?status=enabled"
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=1 >> a"
+    - wait_for: "role=button[name='More rule actions']"
+    - wait_ms: 1500
+    - scroll: "role=heading[name='Exceptions'] >> nth=0"
+    - click: "role=button[name='Add exception'] >> nth=0"
+    - wait_for: "#exception-scope"
+    - fill: ["[name='exception-value']", "lab-scan-01"]
+    - fill: ["[name='exception-reason']", "The vulnerability scanner runs encoded PowerShell during its weekly authenticated scan"]
+    - fill: ["[name='exception-expires']", "2027-03-31T18:00"]
+    - wait_ms: 500
+  callouts:
+    - {target: "#exception-scope", side: left}
+    - {target: "[name='exception-field']", side: top}
+    - {target: "[name='exception-value']", side: left}
+    - {target: "[name='exception-reason']", side: left}
+    - {target: "[name='exception-expires']", side: left}
+    - {target: "role=dialog >> [aria-label='Exception owner'] >> nth=0", side: bottom}
+    - {target: "role=dialog >> role=button[name='Add exception'] >> nth=-1", side: top}
+  alt: "The Add exception sheet leaving one host out of a Detection Rule, with the scope, field, value, reason, expiry and accountable owner"
+  caption: "Add an exception"
+- file: atlas-security-tuning-backfill.webp
+  route: "/console/atlas/security/detection-rules?status=enabled"
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=1 >> a"
+    - wait_for: "role=button[name='More rule actions']"
+    - wait_ms: 1500
+    - scroll: "role=heading[name='Backfills'] >> nth=0"
+    - click: "role=button[name='Preview backfill'] >> nth=0"
+    - wait_for: "[name='backfill-reason']"
+    - fill: ["[name='backfill-reason']", "Re-check the days before the rule was enabled"]
+    - wait_ms: 500
+  callouts:
+    - {target: "[name='backfill-from']", side: left}
+    - {target: "[name='backfill-to']", side: bottom}
+    - {target: "[name='backfill-reason']", side: left}
+    - {target: "role=dialog >> role=button[name='Preview']", side: left}
+    - {target: "role=dialog >> role=button[name='Start backfill']", side: top}
+  alt: "The Backfill detection rule sheet with the range to run again, the reason, the Preview button and Start backfill"
+  caption: "Run a past range again"

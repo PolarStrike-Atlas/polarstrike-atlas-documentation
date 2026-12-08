@@ -1,73 +1,69 @@
 ---
-description: "Create a Data View that groups Indexes by pattern and sets the default time field Discover, dashboards and Detection Rules search with."
+description: "Create and manage Data Views: named sets of Indexes that Discover, dashboards and Detection Rules search together, each with its time field."
 tags: [Data Views, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Manage Data Views
 
-A Data View is a named search scope: one or more Index names or patterns plus a default time field. Discover, saved searches, dashboards and Detection Rules select a Data View instead of listing Indexes each time. A Data View reads data; it does not store any.
+A Data View is a named set of Indexes to search together, and the time field their events are read by. People choose a Data View in Discover, dashboards and Detection Rules instead of listing Indexes each time. A Data View reads data; it stores none.
 
-Open **Data Views** under **Data Management** (`/atlas/data/data-views`).
-
-## Before you begin
-
-- `data_views:read` to list and inspect Data Views; `data_views:manage` to create, edit, duplicate, refresh or delete them. See [Permissions](../reference/permissions.md).
-- At least one Index with data. See [Manage Indexes](indexes.md).
-- To pick Indexes from a list in the form, `indexes:read`.
-
-## Data Views that ship with Atlas
-
-**Atlas Essentials**, installed in every realm, creates seven Data Views. Packs add their own.
-
-| Data View | Index patterns | Time field | Installed by |
-| --- | --- | --- | --- |
-| Main | `main` | `@timestamp` | Atlas Essentials |
-| Internal Telemetry | `internal` | `@timestamp` | Atlas Essentials |
-| Metrics | `metrics` | `@timestamp` | Atlas Essentials |
-| Audit | `audit` | `@timestamp` | Atlas Essentials |
-| Alerts | `alerts` | `@timestamp` | Atlas Essentials |
-| Security | `security` | `@timestamp` | Atlas Essentials |
-| Everything | `*` | `@timestamp` | Atlas Essentials |
-| Windows | `windows` (the pack's **Destination index**) | `@timestamp` | Windows pack (`windows-security-ingest`) |
-
-The **Tags** column shows **Managed** for a Data View a pack manages; a Data View you created has no tag. Hover **Managed** to see which pack and version manage it.
-
-<figure><picture><source srcset="../.gitbook/assets/atlas-data-views-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-views.png" alt="The Data Views table with the Atlas Essentials views and the Windows view marked Managed"></picture><figcaption><p>Data Views installed by Atlas Essentials and the Windows pack.</p></figcaption></figure>
-
-## Read the Data Views table
-
-The table lists **Name**, **Tags**, **Index patterns**, **Fields**, **Matched Indexes** and **Last updated**. **Fields** reads **Read live from matched Indexes**: the field catalog is read from the Indexes when the details or Discover open.
-
-- Search with **Search data views** and filter by **Type**: **Custom** or **Managed**.
-- Each row is a link to the Data View's details (`?view=<id>`), so a new tab or a shared link opens the same Data View.
-- Select rows to use **Read fields from the Indexes** or **Delete** in the bulk bar. Pack-managed Data Views in a selection are skipped.
-- The pager shows **Rows per page** (10, 25, 50 or 100), the range shown, **First page**, **Previous page**, **Page X of Y**, **Next page** and **Last page**.
-
-## Create a Data View
-
-1. Select **Create data view**.
-2. Under **Data view identity**, enter the **Name** (1 to 120 characters, unique in the realm) and an optional **Description**.
-3. Under **Search scope**, add **Indexes and patterns**: choose Indexes from the list or type a pattern such as `windows` or `*`.
-4. Choose the **Default time field**. It starts at `@timestamp`; the list offers the fields of the Indexes you chose. If the field list is unavailable, select **Retry fields**.
-5. Select **Create data view**.
-
-To start from an existing view, select **Duplicate** on it and change the copy. This is also how you customize a Managed Data View.
-
-## Inspect a Data View
-
-Select a Data View to open its details in a wide sheet. The footer has **Close**, the primary action **Open in Discover**, and **More actions** with **Edit**, **Duplicate**, **Read fields from the Index** and **Delete**. A pack-managed Data View offers only **Duplicate** and **Read fields from the Index** there.
-
-| Section | Shows |
+| You want to | Read |
 | --- | --- |
-| **Overview** | **Time field**, **Index patterns**, **Fields**, **Matched Indexes**, **Created** and **Updated**. |
-| **Fields** | Every field read live from the matched Indexes, with **Type**, **Searchable** and **Aggregatable**, and a search box. Select **Read fields from the Index** after new data arrives with new fields. |
-| **Matched Indexes** | Each Index the patterns match, with **Status**, **Reported event copies**, **Reported size** and **Last reported event**. Select an Index to open it in Discover. |
+| Find a Data View | [Find a Data View](#find-a-data-view) |
+| See what a Data View searches | [Open a Data View](#open-a-data-view) |
+| Create a Data View | [Create a Data View](#create-a-data-view) |
+| Change a Data View a pack installed | [Data Views a pack manages](#data-views-a-pack-manages) |
+| Delete a Data View | [Delete a Data View](#delete-a-data-view) |
 
-When some Indexers do not answer, **Fields** reads, for example, **1,204 visible | some Indexers did not answer, so the catalog is incomplete**. Storage figures include replica copies; they are not unique search result counts.
+## Find a Data View
 
-{% code title="Search the Windows Data View in Discover" %}
+Open **Data Views** under **Data Management**.
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-data-views-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-data-views.webp" alt="The Data Views page: a search box, the Type filter, the Create data view button and the Data Views with their tags, Index patterns, fields, matched Indexes and last change"></picture><figcaption><p>Data Views lists every search scope people choose in Discover, dashboards and Detection Rules.</p></figcaption></figure>
+
+1. **Search data views**: type part of a name, an Index pattern or a time field.
+2. **Type**: show only **Custom** Data Views, which people created, or only **Managed** ones, which a pack installed.
+3. **Create data view**: add a Data View. See [Create a Data View](#create-a-data-view).
+4. **Managed**: a pack installed this Data View and keeps it up to date. Hover the tag to see which pack and version.
+
+**Fields** reads **Read live from matched Indexes**: the fields are read from the Indexes when you open the Data View or search it. **Matched Indexes** counts the Indexes its patterns match now. Select a row to open the Data View.
+
+Atlas Essentials, which every realm has, installs these Data Views. Packs add their own, for example **Windows** from the Windows pack.
+
+| Data View | Index patterns | Time field |
+| --- | --- | --- |
+| Main | `main` | `@timestamp` |
+| Internal Telemetry | `internal` | `@timestamp` |
+| Metrics | `metrics` | `@timestamp` |
+| Audit | `audit` | `@timestamp` |
+| Alerts | `alerts` | `@timestamp` |
+| Security | `security` | `@timestamp` |
+| Everything | `*` | `@timestamp` |
+
+## Open a Data View
+
+Select a Data View to open its sheet.
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-data-view-sheet-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-data-view-sheet.webp" alt="The sheet of the Everything Data View: the section list, its Index patterns, the Indexes it matches, its time field, the pack that manages it, More actions and the Open in Discover button"></picture><figcaption><p>Open a Data View to see which Indexes it searches and who manages it.</p></figcaption></figure>
+
+1. **Overview**, **Fields** and **Matched Indexes**: the sections of the Data View.
+2. **Index patterns**: the Index names and patterns it searches. `*` matches every Index.
+3. **Matched Indexes**: the Indexes the patterns match now. **Time field** follows.
+4. **Managed by**: the pack that installed the Data View, for a managed one.
+5. **More actions**: **Edit**, **Duplicate**, **Read fields from the Index** and **Delete**. A managed Data View offers only **Duplicate** and **Read fields from the Index**.
+6. **Open in Discover**: search this Data View in Discover.
+
+| Section | What it shows |
+| --- | --- |
+| **Overview** | **What it searches** (patterns, matched Indexes, time field) and **About** (**Managed by**, **Created**, **Changed**). |
+| **Fields** | Every field read from the matched Indexes, with its **Type**, and whether it is **Searchable** and **Aggregatable**. Select **Read fields from the Index** under **More actions** after new fields arrive. |
+| **Matched Indexes** | Each matched Index with its **Status**, **Reported event copies**, **Reported size** and **Last reported event**. Replica copies are counted. |
+
+When some Indexers do not answer, **Fields** says that the catalog is incomplete, for example **1,204 visible \| some Indexers did not answer, so the catalog is incomplete**.
+
+{% code title="Windows Data View | successful sign-ins per logon type and host" %}
 ```strikeql
 winlog.channel = "Security" AND winlog.event_id = 4624
 | stats count by logon_type_id, device.hostname
@@ -76,37 +72,55 @@ winlog.channel = "Security" AND winlog.event_id = 4624
 
 See the [StrikeQL reference](/docs/strikeql/README.md) for the query language.
 
+## Create a Data View
+
+1. On **Data Views**, select **Create data view**.
+2. Fill in the sheet as below.
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-data-view-create-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-data-view-create.webp" alt="The Create data view sheet with the name Windows hosts, a description, one pattern chosen in Indexes and patterns and the windows Index it matches, the Default time field and the Create data view button"></picture><figcaption><p>A Data View names the Indexes to search together and the time field to read them by.</p></figcaption></figure>
+
+1. **Name**: what people choose it by, 1 to 120 characters, unique in the realm.
+2. **Description**: optional, what it is for.
+3. **Indexes and patterns**: choose Indexes from the list, or type a pattern such as `win*`. A pattern uses letters, numbers, `.`, `_`, `-` and `*`.
+4. **Default time field**: the field events are read by, `@timestamp` to start with. The list offers the fields of the Indexes you chose.
+5. **Create data view**: create it.
+
+To start from an existing Data View, select **Duplicate** on it and change the copy.
+
+## Data Views a pack manages
+
+A Data View a pack installed changes only through that pack. It has no **Edit** or **Delete**, and uninstalling the pack removes it. To change one, select **Duplicate** and change the copy, or change the pack's settings. See [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md).
+
+A built-in Data View from an older realm can show **This data view is read-only until the Atlas Essentials pack manages it.** Atlas Essentials takes it over shortly after the Control Plane starts.
+
 ## Delete a Data View
 
-1. Select **Delete** in the sheet's **More actions**, or select several rows and select **Delete** in the bulk bar.
-2. Confirm. Saved searches and Detection Rules using this Data View may stop working.
+1. Select **Delete** under **More actions** in the Data View sheet. To delete several, select their rows and select **Delete** in the bar that appears.
+2. Confirm. Managed Data Views in a selection are skipped.
 
-A Data View that a Detection Rule references cannot be deleted. Change those rules to another Data View first.
+A Data View that a Detection Rule uses cannot be deleted. Move those rules to another Data View first. Saved searches and dashboards that use it stop working.
 
-## Pack-managed Data Views
-
-A Data View a pack installed changes only through that pack: it has no **Edit** or **Delete**, and removing the pack removes it. An edit through the API is refused with `PACK_MANAGED_ASSET`. Duplicate it to own a copy. A Data View that Atlas Essentials has not yet adopted (from an older realm) is read-only until the pack adopts it, which normally happens on the first pass after the Control Plane starts.
-
-## Permissions
+## Who can do what
 
 | Action | Permission |
 | --- | --- |
-| List and inspect | `data_views:read` |
-| Create, edit, duplicate, refresh fields, delete | `data_views:manage` |
-| Choose Indexes from a list | `indexes:read` |
+| See Data Views and their fields | `data_views:read` |
+| Create, edit, duplicate, read fields again, delete | `data_views:manage` |
+| Choose Indexes from the list when you create one | `indexes:read` |
 
-## Troubleshooting
+See [Permissions](../reference/permissions.md).
 
-| Message or code | Cause | What to do |
+## If something goes wrong
+
+| You see | Why | What to do |
 | --- | --- | --- |
-| `data view name must be between 1 and 120 characters` | The name is empty or too long. | Shorten the name. |
-| `data view must include at least one index pattern` | No Index or pattern was added. | Add at least one. |
-| `invalid data view index pattern` | A pattern is empty, longer than 128 characters, or contains other characters. | Use letters, numbers, `.`, `_`, `-` and `*`. |
-| `invalid default time field` | The time field is empty or invalid. | Choose a time field from the list. |
-| `update the detection rules that reference this data view before deleting it` | A Detection Rule uses the Data View. | Point the rule at another Data View. |
-| **This data view is read-only until the Atlas Essentials pack manages it.** | An older built-in view awaits adoption. | Duplicate it to customize a copy. |
-| `PACK_MANAGED_ASSET` | A pack manages the Data View. | Duplicate it, or remove the pack. |
-| **No fields discovered yet** | None of the matched Indexes has reported a field for these patterns. | Check the source in [Configure sources](../data-ingest/sources.md), then select **Read fields from the Index**. |
+| **No fields discovered yet** | None of the matched Indexes has reported a field for these patterns. | Check that a source sends to them. See [Configure sources](../data-ingest/sources.md). Then select **Read fields from the Index**. |
+| **No matching Indexes** | No Index matches the patterns now. | Edit the patterns, or create the Index. |
+| **This data view is read-only until the Atlas Essentials pack manages it.** | A built-in Data View from an older realm is waiting for Atlas Essentials. | Duplicate it to change a copy. |
+| **You have read-only access to data views.** | Your role cannot change Data Views. | Ask an administrator for `data_views:manage`. |
+| The delete is refused because a Detection Rule uses it | A Detection Rule reads this Data View. | Move the rule to another Data View first. |
+
+For a code you copied from an error, see [Error codes](../reference/error-codes.md).
 
 ## Next steps
 

@@ -1,100 +1,104 @@
 ---
-description: "Read the signed intelligence packages Forecast delivers to Atlas, check their signature and markings, and ask Forecast about an indicator from an alert, a case or a Discover record."
+description: "Read the signed intelligence packages Forecast delivers to Atlas, check their signature and markings, and ask Forecast about an indicator or entity from an alert, a case or a Discover record."
 tags: [Received Intelligence, Forecast, Threat intelligence, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Read received intelligence
 
-**Received Intelligence** lists the sealed, signed intelligence packages that Forecast, the PolarStrike threat intelligence product, delivered to Atlas. Atlas stores each package exactly as delivered, verifies its signature and shows its markings. Packages are read-only in Atlas.
+**Received Intelligence** lists the intelligence packages that Forecast, the PolarStrike threat intelligence product, delivered to Atlas. Each package arrives sealed and signed, and Atlas keeps it exactly as delivered. You can also ask Forecast a question about a value you found in an alert, a case or a Discover record.
 
-Atlas can also ask Forecast a question: from an alert, a case or a value in a Discover record, an analyst sends an intelligence request about an indicator or entity and follows it to an answer.
+| You want to | Read |
+| --- | --- |
+| See what Forecast delivered | [Browse packages](#browse-packages) |
+| Read one package and check its signature | [Read a package](#read-a-package) |
+| Ask Forecast about a value | [Ask Forecast about an indicator](#ask-forecast-about-an-indicator) |
+| Follow a question to its answer | [Follow a request](#follow-a-request) |
 
-Open **Received Intelligence** under **Intelligence & Response** (`/atlas/received-intelligence`).
-
-<figure><picture><source srcset="../.gitbook/assets/atlas-received-intelligence-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-received-intelligence.svg" alt="Forecast delivers a sealed, signed package through the product exchange to Atlas Received Intelligence; an Atlas analyst sends an intelligence request back to Forecast from an alert, a case or Discover"></picture><figcaption><p>Intelligence flows from Forecast to Atlas as packages; questions flow from Atlas to Forecast as requests.</p></figcaption></figure>
-
-## Before you begin
-
-- Forecast licensed and enabled in the same installation. See the [Forecast documentation](/docs/forecast/README.md).
-- In Forecast, a delivery destination of type **PolarStrike product** that targets Atlas, and a governed publication delivered to it. See the [Forecast documentation](/docs/forecast/README.md).
-- `alerts:read` to see **Received Intelligence** and read packages. See [Permissions](../reference/permissions.md).
-- To send intelligence requests: `discover:read`, read access to the alert or case you ask from, and a clearance assigned to you in Forecast.
-- The **Received intelligence** feature switched on in [Atlas Settings](../data-management/settings.md). It is on by default.
+Open **Intelligence & Response**, then **Received Intelligence**.
 
 ## Browse packages
 
-The **Received intelligence** table lists each package with its title, **Producer**, **Entity type**, **Markings** and **Received** time.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-intel-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-intel-list.webp" alt="The Received intelligence table listing packages from Forecast with their type, markings, status, signature and time received, one of them withdrawn"></picture><figcaption><p>Packages Forecast delivered</p></figcaption></figure>
 
-- Use **Search packages** to match package titles.
-- Filter by **Producer** (the product that sent it) and **Marking**.
-- Turn on **Show withdrawn** to include packages their producer withdrew.
+1. **Search package titles** finds a package by its title.
+2. **From** shows only packages from one product. Today Forecast is the only product that sends them.
+3. **Marking** shows only packages with one Traffic Light Protocol marking: **TLP:CLEAR**, **TLP:GREEN**, **TLP:AMBER**, **TLP:AMBER+STRICT** or **TLP:RED**.
+4. **Package** shows only **Current** packages, or only **Withdrawn** ones. By default the list shows both.
+5. **Markings.** How the content may be shared, as Forecast marked it. Respect the markings when you pass the content on.
+6. **Status.** **Current**, or **Withdrawn** when Forecast recalled the package. A withdrawn package no longer feeds any decision in Atlas.
+7. Select a package to read it. See [Read a package](#read-a-package).
 
-Before anything is delivered, the page shows **No intelligence received yet**.
-
-<figure><picture><source srcset="../.gitbook/assets/atlas-received-intelligence-list-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-received-intelligence-list.png" alt="The Received intelligence table with producer, entity type and markings columns"></picture><figcaption><p>Packages Forecast delivered to Atlas.</p></figcaption></figure>
+**Signature** reads **Verified** when Forecast's signature over the package checked out, **Not verified** otherwise. The **Type** column says what the package is about, for example a campaign, a malware family or a threat actor. The newest package comes first. Before anything is delivered, the page shows **No intelligence received yet**.
 
 ## Read a package
 
-Select a package to open it.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-intel-package-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-intel-package.webp" alt="A received package open in its sheet with who sent it, when, its markings, its status, signature and type, and the content Forecast published"></picture><figcaption><p>A received package</p></figcaption></figure>
 
-| Field | Meaning |
-| --- | --- |
-| **Signature verified** or **Signature not verified** | Whether Atlas verified the producer's signature over the sealed manifest. |
-| **Markings** | The handling markings the producer applied. Respect them when you share the content. |
-| **Withdrawn by its producer** | The producer withdrew the package. **Withdrawn** and **Withdrawal reason** say when and why. |
-| **Contract** | The package contract version. |
-| **Content digest (SHA-256)** | The digest of the package content. |
-| **Package version** | The producer's version of the package. |
-| **Delivery**, **Receipt** | The delivery that carried it and Atlas's receipt. |
-| **Signed delivery envelope** | The sealed manifest and signature exactly as the producer delivered them. |
+1. **Markings.** How the package may be shared. **From** and **Received** beside it say who sent it and when it arrived.
+2. **Status.** **Current** or **Withdrawn**. For a withdrawn package, **Withdrawn** and **Reason** say when and why Forecast recalled it.
+3. **Signature.** Whether Forecast's signature over the package was verified.
+4. **Type.** What the package is about, or **Not stated**.
+5. **Content.** What Forecast published: the subject with its summary, names and indicators, the purpose and audience it was released for, its evidence and its handling rules.
+
+Packages are read-only in Atlas. To change or withdraw one, the producer does it in Forecast. See the [Forecast documentation](/docs/forecast/README.md).
 
 {% hint style="danger" %}
-Treat a package marked **Signature not verified** as unauthenticated. Do not act on its content until the producer's signature is confirmed.
+Treat a package marked **Not verified** as unauthenticated. Do not act on its content until the signature is confirmed in Forecast.
 {% endhint %}
 
 ## Ask Forecast about an indicator
 
-The **Intelligence requests** panel appears on alert and case details. In Discover, the same request is the **Ask Forecast** view of a record's **Document details** sheet. See [Open a record and trace its lineage](../analytics/event-details.md).
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-intel-ask-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-intel-ask.webp" alt="The Ask Forecast sheet on a case with the values found in the case to choose from, the Value and Type fields and an optional question"></picture><figcaption><p>Ask Forecast about a value</p></figcaption></figure>
 
-1. Open the alert or case and find **Intelligence requests**, or open the record's **Ask Forecast** view.
-2. Select **Ask** followed by the receiving product.
-3. Under **Ask about**, choose **An indicator** (with its **Indicator type**) or **An entity (actor, malware, campaign)**.
-4. Enter the **Value**, for example a source address from `src_endpoint.ip`, up to 512 characters.
-5. Optional: enter a **Question (optional)** of up to 2,000 characters.
-6. Send the request.
+On a case, open the **Intelligence requests** section. On an alert, open its **Intelligence requests** section. Select **Ask Forecast**, then:
 
-The request stays on the record with its code. To resend it, ask again unchanged.
+1. **What to ask about.** The indicators and entities Atlas found in the case or alert, such as addresses, domains, hashes and account names. Select one to ask about it.
+2. **Value.** The value you ask about. Search the record's values, or type any other value.
+3. **Type.** The kind of value: **IP address**, **CIDR range**, **Domain**, **URL**, **Email address**, a hash type, **Account SID**, or **Entity (actor, malware, user, host, process)**. Leave **Let Forecast decide** to let Forecast work it out.
+4. **Question.** Optional, up to 2,000 characters: what you want to know, for the analyst who reads the request in Forecast.
+5. **Ask Forecast** sends the request.
 
-| Request state | Meaning |
+In Discover, open a record's **Document details**, then its **Ask Forecast** view, and pick one of the **Values in this document** or type a value. Those requests stay with your searches under **Your requests**. See [Open a record and trace its lineage](../analytics/event-details.md).
+
+Forecast answers within your own access. The request and its answer stay on the case or alert you asked from.
+
+## Follow a request
+
+The **Intelligence requests** section lists every request asked from the case or alert, with what was **Asked about**, its state and when it was **Asked**. Select a request to open it.
+
+| State | Meaning |
 | --- | --- |
-| Sending | Atlas recorded the request and is delivering it. |
-| Waiting for an answer | Forecast accepted the request. |
-| Answered | Forecast answered. The answer shows **Found**, **Marking** and **Assessed**. |
-| Refused | Forecast refused it. The code says why. |
-| Not delivered | No receiving product was available. |
+| **Sending** | Atlas recorded the request and is delivering it. |
+| **Waiting for an answer** | Forecast accepted the request. |
+| **Answered** | Forecast answered. **Answer** lists what Forecast knows, with its marking and when it was assessed. |
+| **Refused** | Forecast refused the request. |
+| **Not delivered** | Forecast could not be reached. Send it again once it is available. |
 
-Forecast answers within the access of the person who asked. Another analyst who opens the record sees **Answered for the person who asked** and must ask themselves to see what they may read.
+Only the person who asked sees the answer. Another analyst who opens the request sees **Answered for the person who asked**, and asks again to see what they may read.
 
-## Permissions
+## Who can do what
 
-| Action | Permission |
+An administrator grants these in roles. The names are the ones listed under **Identity & Access**, **Permissions**. See [Permissions](../reference/permissions.md).
+
+| To | You need |
 | --- | --- |
-| See **Received Intelligence**, list and read packages | `alerts:read` |
-| Send and read intelligence requests | `discover:read`, plus read access to the source alert or case |
+| See **Received Intelligence** and read packages | `alerts:read` |
+| Ask Forecast and read your requests | `discover:read`, read access to the alert or case, and a clearance assigned to you in Forecast |
 
-## Troubleshooting
+**Received Intelligence** is listed only when the realm has received intelligence switched on in **Feature switches**. It is on by default. See [Change Atlas Settings](../data-management/settings.md).
 
-| Code | Cause | What to do |
+## If something goes wrong
+
+| You see | Why | What to do |
 | --- | --- | --- |
-| `INTELLIGENCE_REQUEST_CLEARANCE_UNASSIGNED` | You have no clearance in Forecast. | Ask a Forecast administrator to assign one. |
-| `EXCHANGE_RECEIVER_UNAVAILABLE` | Forecast is not installed, licensed or running. | Check Forecast in the installation; the request shows **Not delivered**. |
-| `EXCHANGE_REFUSED` | Forecast refused the request without a more specific code. | Open the request in Forecast through **Open the request**. |
-| `INTELLIGENCE_REQUEST_QUESTION_TOO_LONG` | The question exceeds 2,000 characters. | Shorten it. |
-| `INTELLIGENCE_REQUEST_SUBJECT_INVALID` | The value is empty or exceeds 512 characters. | Correct the value. |
-| `INTELLIGENCE_PAYLOAD_TOO_LARGE` | A delivered package exceeds the bounds set in **Integrations and handoffs**. | Raise the bound in [Atlas Settings](../data-management/settings.md) or publish a smaller package. |
-| **No intelligence received yet** | No Forecast destination targets Atlas, or nothing was delivered. | Configure the destination and delivery in Forecast. |
+| **No intelligence received yet** | No Forecast destination targets Atlas, or nothing was published to it. | In Forecast, set up a PolarStrike product destination for Atlas and publish to it. |
+| **No packages match these filters** | The search or filters exclude every package. | Select **Clear filters**. |
+| **Ask Forecast** is unavailable and says **No product that answers intelligence requests is part of this deployment.** | Forecast is not installed, licensed or running. | Ask an administrator to check Forecast. |
+| A request shows **Refused** | Forecast refused it, for example because you have no clearance in Forecast. | Ask a Forecast administrator to assign you a clearance, then ask again. |
+| A request shows **Not delivered** | Forecast was not reachable when you asked. | Ask again unchanged once Forecast is available. |
+| **Reload to ask for intelligence** | Your account, realm or permissions changed since the page opened. | Select **Reload**. |
 
 ## Next steps
 

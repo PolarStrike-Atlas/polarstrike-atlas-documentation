@@ -1,231 +1,147 @@
 # Screenshots for the Atlas documentation space. Captured from the seeded local stack (Atlas Essentials
 # and the Windows pack on the composed collector Node, Index windows). Each entry also captures the
-# dark variant (<file>-dark.png).
-- file: atlas-quickstart-discover.png
-  route: "/console/atlas/discover?index=windows&from=now-15m&to=now&q=winlog.channel%20IN%20(%22Security%22%2C%20%22System%22%2C%20%22Application%22)%20%7C%20stats%20count%20by%20winlog.channel%2C%20winlog.event_id%20%7C%20sort%20-count"
-  wait_for: "[data-testid=query-bar-search]"
-  steps:
-    - click: "[data-testid=query-bar-search]"
-    - click: "role=button[name='Statistics']"
-    - wait_for: "table:has(th:text-is('winlog.event_id')) tbody tr"
-  alt: "Discover with the Windows Data View selected, showing a table of event counts per Windows channel and event ID for the last 15 minutes"
-  caption: "Windows events from the collector Node, counted per channel and event ID."
-- file: atlas-packs-catalog.png
-  route: /console/atlas/packs
-  wait_for: "text=Catalog"
-  steps:
-    - wait_for: "main :text-is(\"Windows\")"
-    - wait_for: "main :text(\"Syslog\")"
-  alt: "The Packs catalog with Domain, Category and Status filters and pack cards such as Windows and Syslog"
-  caption: "The Packs catalog. Installed packs show their installed state on the card."
-- file: atlas-collection-inputs.png
-  route: "/console/atlas/collector-sources?tab=inputs"
-  wait_for: "role=tab[name='Inputs']"
-  steps:
-    - wait_for: "table[aria-label=\"Collection inputs\"] tbody tr:has-text(\"Windows\") td:nth-child(2)"
-  alt: "The Inputs tab of Collection listing the Windows pack inputs with their type, placement, Node Policy, Index and status"
-  caption: "Collection inputs with the inputs the Windows pack installed on a collector Node Policy."
-- file: atlas-source-operations.png
-  route: /console/atlas/collector-sources?tab=sources
-  wait_for: "a[href*='/atlas/sources/']:has-text('Windows')"
-  steps:
-    - click: "a[href*='/atlas/sources/']:has-text('Windows')"
-    - wait_for: "text=First-event proofs"
-  alt: "A source operations page showing lifecycle, readiness, runtime instances and first-event proofs"
-  caption: "A source operations page for an active Windows source."
-- file: atlas-failed-events.png
-  route: "/console/atlas/collector-sources?tab=failed-events"
-  wait_for: "role=tab[name='Failed events']"
-  steps:
-    - click: "role=button[name='Group by']"
-    - click: "role=option[name='Error']"
-    - wait_for: "table[aria-label=\"Failed event groups\"] tbody tr td:nth-child(2)"
-  alt: "The Failed events tab of Collection with failed records grouped by error, showing each group's failed events, records and unresolved count"
-  caption: "Failed events grouped by error."
-- file: atlas-pack-builder.png
-  route: "/console/atlas/packs/builder?start=file"
-  wait_for: "role=navigation[name='Pack sections']"
-  steps:
-    - wait_for: "text=Data source"
-  alt: "The Data source section of the pack builder with a log file input, and its section menu on the left"
-  caption: "The pack builder with a log file input."
-- file: atlas-indexes.png
-  route: /console/atlas/data/indexes
-  wait_for: "text=Indexes"
-  steps:
-    - wait_for: "table[aria-label=\"Indexes\"] tbody tr:has-text(\"windows\")"
-    - wait_for: "table[aria-label=\"Indexes\"] tbody tr:has(:text-is(\"Default\"))"
-  alt: "The Indexes table with main, system Indexes and the windows Index"
-  caption: "The Indexes table. Badges mark the Default and System Indexes."
-- file: atlas-data-views.png
-  route: /console/atlas/data/data-views
-  wait_for: "text=Data views"
-  steps:
-    - wait_for: "table tbody tr:has-text(\"Windows\"):has-text(\"Managed\")"
-  alt: "The Data Views table with the Atlas Essentials views and the Windows view marked Managed"
-  caption: "Data Views installed by Atlas Essentials and the Windows pack."
-- file: atlas-cost-forecast.png
-  route: /console/atlas/cost
-  wait_for: "text=Stored data per day"
-  steps:
-    - wait_for: "section[aria-labelledby=\"cost-capacity-heading\"]:not(:has(:text(\"The forecast starts once Atlas has\"))) [aria-label^=\"Stored bytes per day, measured and forecast\"]"
-    - wait_for: "table[aria-label=\"Indexer disks\"] tbody tr td:nth-child(2)"
-  alt: "The Capacity section of Cost and Capacity with the stored, growth, month-end and disk figures, the stored data chart with its forecast and 95% interval, and the Indexer disks table"
-  caption: "Capacity: stored data, its forecast and how long each Indexer's disk lasts."
-- file: atlas-indexers.png
-  route: /console/infrastructure/indexers
-  wait_for: "text=Indexer Policies"
-  steps:
-    - wait_for: "table tbody tr:nth-child(2) td:nth-child(2)"
-  alt: "The Indexers tab listing two Atlas Indexers with their status"
-  caption: "The Indexers tab under Infrastructure."
-- file: atlas-received-intelligence-list.png
-  route: /console/atlas/received-intelligence
-  wait_for: "text=Received intelligence"
-  steps:
-    - wait_for: "table tbody tr td:nth-child(2)"
-  alt: "The Received intelligence table with producer, entity type and markings columns"
-  caption: "Packages Forecast delivered to Atlas."
-- file: atlas-alerts-triage-queue.png    # also captures atlas-alerts-triage-queue-dark.png
-  route: /console/atlas/security/alerts?queue=triage
-  wait_for: "role=columnheader[name='Age']"
-  steps:
-    - wait_for: "table[aria-label=\"Alerts\"] tbody tr td:nth-child(2)"
-  alt: "The Alerts page with the Triage queue view applied, listing open and acknowledged alerts highest severity first"
-  caption: "The Triage queue view of Alerts."
-- file: atlas-alert-detail.png
+# dark variant (<file>-dark.webp).
+# Investigate and close an alert (security/alerts.md)
+- file: atlas-alerts-list.webp
   route: /console/atlas/security/alerts
-  wait_for: "role=columnheader[name='Matched']"
-  steps: [{click: "role=row >> nth=1"}, {wait_for: "text=Alert sections"}]
-  alt: "An alert page with the severity and status badges, the KPI band, the section rail and the action buttons"
-  caption: "An alert from a Windows pack Detection Rule."
-- file: atlas-detection-rules.png
-  route: /console/atlas/security/detection-rules
-  wait_for: "text=Total rules"
+  wait_for: "table tbody tr"
+  callouts:
+    - "role=searchbox"
+    - "role=button[name=/^Status/]"
+    - "role=button[name=/^Severity/]"
+    - "role=button[name=/^Queue/]"
+    - "table tbody tr >> nth=0 >> a"
+    - "role=button[name='Table options']"
+    - {target: ":text-is('Rows per page') >> visible=true", side: top}
+  alt: "The Alerts page with the search box, the Status, Severity and Queue filters, the alert table and the pager"
+  caption: "Alerts"
+- file: atlas-alerts-queue.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - wait_for: "table[aria-label=\"Detection rules\"] tbody tr:has(td:text-is(\"Pack\"))"
-  alt: "The Detection Rules table with Windows pack rules, their severity, status, health, origin, ATT&CK techniques and tags"
-  caption: "Detection Rules with the rules installed by the Windows pack."
-- file: atlas-rule-editor.png
-  route: /console/atlas/security/detection-rules
-  wait_for: "text=Total rules"
-  steps: [{click: "role=button[name='Create rule']"}, {wait_for: "text=Create detection rule"}]
-  alt: "The Create detection rule sheet with the Essentials and Detection logic sections and the StrikeQL query editor"
-  caption: "The rule editor with a StrikeQL query and the Test query button."
-- file: atlas-rule-versions.png
-  route: /console/atlas/security/detection-rules?q=User%20account%20created
-  wait_for: "text=Total rules"
+    - click: "role=button[name=/^Queue/]"
+    - wait_for: "role=button[name='Show all']"
+  callouts:
+    - {target: ":text-is('Triage queue')", side: left}
+    - {target: ":text-is('Closed')", side: left}
+    - {target: "role=button[name='Show all']", side: left}
+  alt: "The Queue filter open on the Alerts page, offering Triage queue and Closed"
+  caption: "The Queue filter"
+- file: atlas-alerts-bulk.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - click: "tr:has-text('User account created'):has-text('Pack')"
-    - click: "role=link[name='Definition']"
-    - click: "role=link[name='Versions']"
-    - wait_for: "text=Lifecycle history"
-  alt: "The Versions tab of a Windows pack Detection Rule with the deployed version and its review state"
-  caption: "The Versions tab of a pack rule."
-- file: atlas-mitre-coverage.png
-  route: /console/atlas/security/detection-rules
-  wait_for: "text=MITRE ATT&CK coverage"
+    - click: "table tbody tr >> nth=0 >> role=checkbox"
+    - click: "table tbody tr >> nth=1 >> role=checkbox"
+    - wait_for: "role=button[name='Clear']"
+  callouts:
+    - {target: "table tbody tr >> nth=0 >> role=checkbox", side: left}
+    - "role=button[name=/^Acknowledge \\d/]"
+    - "role=button[name=/^Close \\d/]"
+    - "role=button[name='Add to case']"
+    - "role=button[name='Clear']"
+  alt: "Two alerts selected on the Alerts page, with Acknowledge 2, Close 2, Add to case and Clear above the table"
+  caption: "Two alerts selected"
+- file: atlas-alert-page.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - click: "button:has-text('Show matrix')"
-    - wait_for: "text=Techniques by tactic"
-  alt: "The MITRE ATT&CK coverage matrix with tactic columns and technique cells marked Covered, At risk, Gap or Disabled"
-  caption: "The coverage matrix above the Detection Rules table."
-- file: atlas-sigma-import.png           # also captures atlas-sigma-import-dark.png
-  route: /console/atlas/security/detection-rules
-  wait_for: "text=Total rules"
+    - click: "table tbody tr >> nth=0 >> a"
+    - wait_for: "role=navigation[name='Alert sections']"
+  callouts:
+    - "role=button[name='Acknowledge'] >> xpath=.."
+    - {target: "text=Risk score >> xpath=ancestor::dl[1]", side: bottom}
+    - {target: "role=navigation[name='Alert sections']", side: right}
+    - {target: "role=link[name='PowerShell download cradle']", side: right}
+  alt: "An alert page with its action buttons, the summary of severity, status, risk, matches and owner, the section list and the Details section"
+  caption: "An alert"
+- file: atlas-alert-matches.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - click: "role=button[name='Import Sigma rules']"
-    - fill: ["role=textbox[name='Pasted YAML']", "title: Whoami execution\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\whoami.exe'\n    CommandLine|contains: '/priv'\n  condition: selection\n"]
-    - click: "role=button[name='Check 1 rule']"
-    - wait_for: "text=StrikeQL translation"
-  alt: "The Import Sigma rules sheet with pasted Sigma YAML, the checked rule in the Rules table and its StrikeQL translation below"
-  caption: "A checked Sigma rule and the StrikeQL query it translates to."
-- file: atlas-baselines.png
-  route: /console/atlas/baselines
-  wait_for: "text=Behavioural Baselines"
+    - click: "table tbody tr >> nth=0 >> a"
+    - wait_for: "role=navigation[name='Alert sections']"
+    - scroll: "role=heading[name='Matched events'] >> nth=0"
+  callouts:
+    - {target: "role=button[name=/^Event/]", side: top}
+    - {target: "role=table[name='Matched events'] >> tbody tr >> nth=0 >> td >> nth=0", side: right}
+    - {target: "role=heading[name='Evidence'] >> nth=0", side: right}
+  alt: "The Matched events section of an alert listing the time, event and Index of each matched record, with the Evidence section below"
+  caption: "Matched events"
+- file: atlas-alert-evidence.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - wait_for: "table tbody tr td:nth-child(2)"
-  alt: "The Behavioural Baselines page with the Profiles and Findings tabs and the Create profile button"
-  caption: "Baseline profiles and their last run."
-- file: atlas-risk.png
-  route: /console/atlas/risk
-  wait_for: "text=Tracked entities"
+    - click: "table tbody tr >> nth=0 >> a"
+    - wait_for: "role=navigation[name='Alert sections']"
+    - scroll: "role=heading[name='Evidence'] >> nth=0"
+  callouts:
+    - {target: ":text-is('From') >> visible=true >> xpath=..", side: left}
+    - {target: ":text-is('Rule version') >> visible=true >> xpath=..", side: left}
+    - {target: "text=The query the alert fired on", side: left}
+  alt: "The Evidence section of an alert with the time window the rule searched, the rule version and the query the alert fired on"
+  caption: "Why it fired"
+- file: atlas-alert-close.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - wait_for: "table tbody tr td:nth-child(2)"
-  alt: "The Risk page with the Notables tab open and entity scores shown against the threshold"
-  caption: "Risk notables with each entity's score against the threshold."
-- file: atlas-risk-contribution.png      # also captures atlas-risk-contribution-dark.png
-  route: /console/atlas/risk
-  wait_for: "text=Tracked entities"
+    - click: "table tbody tr >> nth=0 >> a"
+    - wait_for: "role=navigation[name='Alert sections']"
+    - click: "role=button[name='Close alert']"
+    - wait_for: "role=dialog"
+  callouts:
+    - {target: "role=dialog >> select", side: left}
+    - {target: "role=dialog >> button:text-is('Close') >> nth=-1", side: bottom}
+  alt: "The Close alert dialog with the Disposition list and the Close button"
+  caption: "Close an alert"
+- file: atlas-alert-add-to-case.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - click: "role=tab[name='Entities']"
-    - click: "role=row >> nth=1"
-    - click: "role=button[name='Add contribution']"
-    - wait_for: "text=Leave blank to keep the points until withdrawn."
-  alt: "The Add risk contribution sheet with the entity, the Points, Expiry, Severity and Reason fields"
-  caption: "A manual contribution for an IP address entity."
-- file: atlas-risk-scoring.png           # also captures atlas-risk-scoring-dark.png
-  route: /console/atlas/settings?domain=risk
-  wait_for: "text=Points per alert severity"
-  steps: []
-  alt: "The Risk scoring section of Atlas Settings with the Notables and decay card and the Points per alert severity card"
-  caption: "The default risk scoring of a realm."
-- file: atlas-cases-list.png             # also captures atlas-cases-list-dark.png
-  route: /console/atlas/cases
-  wait_for: "text=Unarchived cases"
+    - click: "table tbody tr >> nth=0 >> a"
+    - wait_for: "role=navigation[name='Alert sections']"
+    - click: "role=button[name='Add to case']"
+    - wait_for: "role=dialog"
+  callouts:
+    - {target: "role=dialog >> role=tablist", side: left}
+    - {target: "role=dialog >> role=textbox[name='Title']", side: left}
+    - {target: "role=dialog >> select", side: left}
+    - {target: "role=button[name=/^Open case and link/]", side: top}
+  alt: "The Add alert to a case sheet with the New case and Existing case tabs, the title, description and priority, and Open case and link alert"
+  caption: "Add an alert to a case"
+- file: atlas-alert-ask-forecast.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - wait_for: "th:has-text('Response target')"
-    - wait_for: "table[aria-label=\"Cases\"] tbody tr td:nth-child(2)"
-  alt: "The Cases page with the case counts and a table of cases with number, title, status, priority and response target"
-  caption: "The Cases tab with its counts and response targets."
-- file: atlas-hunts.png                  # also captures atlas-hunts-dark.png
-  route: /console/atlas/hunts
-  wait_for: "role=tab[name='Received packages']"
+    - click: "table tbody tr >> nth=0 >> a"
+    - wait_for: "role=navigation[name='Alert sections']"
+    - scroll: "role=heading[name='Intelligence requests'] >> nth=0"
+    - click: "role=button[name='Ask Forecast'] >> nth=0"
+    - wait_for: "role=dialog"
+    - click: "role=dialog >> role=radio >> nth=0"
+  replace:
+    - ["S-1-5-21-86131921-1732357437-2763532570-1001", "S-1-5-21-3623811015-3361044348-30300820-1013"]
+  callouts:
+    - {target: "role=dialog >> role=radio >> nth=0", side: left}
+    - {target: "role=dialog >> :text-is('Value')", side: left}
+    - {target: "role=dialog >> :text-is('Type')", side: top}
+    - {target: "role=dialog >> textarea", side: left}
+    - {target: "role=dialog >> role=button[name='Ask Forecast']", side: top}
+  alt: "The Ask Forecast sheet with values found in the alert to choose from, the Value and Type fields, an optional question and the Ask Forecast button"
+  caption: "Ask Forecast about a value"
+- file: atlas-alert-promote.webp
+  route: /console/atlas/security/alerts
+  wait_for: "table tbody tr"
   steps:
-    - wait_for: "table tbody tr td:nth-child(2)"
-  alt: "The Hunts page with the Hunts and Received packages tabs and a table of hunts with status, outcome, hypothesis and ATT&CK techniques"
-  caption: "The Hunts list."
-- file: atlas-discover-results.png        # also captures atlas-discover-results-dark.png
-  route: "/console/atlas/discover?index=windows&from=now-24h&to=now&q=winlog.channel%20%3D%20%22Security%22%20AND%20winlog.event_id%20%3D%204624"
-  wait_for: "[data-testid=query-bar-search]"
-  steps:
-    - click: "[data-testid=query-bar-search]"
-    - wait_for: "role=button[name='Expand document']"
-  alt: "Discover showing Windows Security logon events for the last 24 hours with the histogram, the field rail and the Documents tab"
-  caption: "Discover with the Windows Data View selected."
-- file: atlas-event-lineage.png
-  route: "/console/atlas/discover?index=windows&from=now-24h&to=now&q=winlog.channel%20%3D%20%22Security%22%20AND%20winlog.event_id%20%3D%204624"
-  wait_for: "[data-testid=query-bar-search]"
-  steps:
-    - click: "[data-testid=query-bar-search]"
-    - click: "role=button[name=/^Open document from/] >> nth=0"
-    - click: "role=button[name='Lineage']"
-    - wait_for: "text=Indexers holding this Index"
-  alt: "The Lineage view of a Windows Security logon record in the Document details sheet, showing the source, collector Node, Windows pack pipeline, windows Index and the Indexers holding it"
-  caption: "The lineage of one record from the Windows pack."
-- file: atlas-dashboards-list.png
-  route: /console/atlas/dashboards
-  wait_for: "text=Security Overview"
-  steps:
-    - wait_for: "main :text(\"Windows | Authentication\")"
-  alt: "The Dashboards list with Atlas Essentials and Windows pack dashboards tagged Managed, and Security Overview tagged Global default"
-  caption: "The Dashboards list after the Windows pack is installed."
-- file: atlas-saved-searches.png
-  route: /console/atlas/saved-searches
-  wait_for: "role=button[name='Create saved search']"
-  steps: [{wait_for: "role=row[name=/Account creation and deletion/]"}]
-  alt: "The Saved Searches list showing the Windows pack’s Account creation and deletion search and its row actions"
-  caption: "Saved searches with their row actions."
-- file: atlas-query-history.png
-  route: /console/atlas/query-history
-  wait_for: "role=columnheader[name='Matched / returned']"
-  steps:
-    - wait_for: "table tbody tr td:nth-child(3)"
-  alt: "Query History listing completed searches with their query, purpose, match and returned counts, durations and complete status, under the Search queries field and the Purpose filter"
-  caption: "Your personal query history."
-- file: atlas-reports.png
-  route: /console/atlas/reports
-  wait_for: "text=Daily Windows Authentication Review"
-  steps: []
-  alt: "Atlas Reports displaying the Daily Windows Authentication Review schedule"
-  caption: "The Windows pack installs the Daily Windows Authentication Review schedule."
+    - click: "table tbody tr:has-text('PowerShell download cradle') >> nth=0 >> a"
+    - wait_for: "role=navigation[name='Alert sections']"
+    - click: "role=button[name='Promote to indicators']"
+    - wait_for: "role=dialog >> role=checkbox"
+  callouts:
+    - {target: "role=dialog >> role=checkbox >> nth=0", side: left}
+    - {target: "role=dialog >> text=TLP marking", side: left}
+    - {target: "role=dialog >> text=Review state", side: top}
+    - {target: "role=dialog >> text=Expiry (days)", side: left}
+    - {target: "role=button[name=/^Promote \\d/]", side: top}
+  alt: "The Promote to threat-intel indicators sheet listing a URL and its domain found in an event the alert matched, with TLP marking, Review state, Expiry and Confidence"
+  caption: "Promote values to Forecast indicators"

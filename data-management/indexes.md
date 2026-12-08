@@ -1,163 +1,185 @@
 ---
-description: "Create an Index, set its storage lifecycle and retention, place legal holds, redact records, and delete an Index under dual control."
+description: "Create an Index, set how long it keeps data and where the data moves, place legal holds, redact records, and delete an Index under dual control."
 tags: [Indexes, Retention, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Manage Indexes
 
-An Index is the storage target for Telemetry in Atlas. Every record lands in exactly one Index, and every search, Data View and Detection Rule reads from Indexes. Each Index has a storage lifecycle (Hot, Warm, Cold, Frozen, Deleted) and is stored on one or more Indexers. Internally each Index is backed by a Backing Index on the Indexers that hold it.
+An Index is where Atlas stores Telemetry. Every record lands in one Index, and every search, Data View and Detection Rule reads from Indexes. Each Index keeps its data for a set number of days and moves it through storage stages on the Indexers that hold it.
 
-Open **Indexes** under **Data Management** (`/atlas/data/indexes`).
+| You want to | Read |
+| --- | --- |
+| Find an Index and see what it holds | [Find an Index](#find-an-index), [Open an Index](#open-an-index) |
+| Create an Index | [Create an Index](#create-an-index) |
+| Keep data longer or for less time | [Change retention](#change-retention) |
+| Stop anything writing to an Index | [Make an Index read-only](#make-an-index-read-only) |
+| Keep records for a legal matter or an investigation | [Place a legal hold](#place-a-legal-hold) |
+| Remove some records, or a whole Index | [Redact records](#redact-records), [Delete an Index](#delete-an-index) |
+| Spread an Index over more Indexers | [Review placement](#review-placement) |
 
-## Before you begin
+## Find an Index
 
-- `indexes:read` to list and inspect Indexes; `indexes:manage` to create, edit and change retention. Holds, redaction, placement and deletion need their own permissions; see the table at the end. See [Permissions](../reference/permissions.md).
-- At least one enrolled Indexer, because an Index is stored on Indexers. See [Manage Indexers](indexers.md).
+Open **Indexes** under **Data Management**. Type part of a name or description in **Search indexes**, or use **Type** to show only **User** Indexes, which you or a pack created, or only **System** Indexes. **Create index** adds one; see [Create an Index](#create-an-index).
 
-## Index types
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-indexes-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-indexes.webp" alt="The Indexes page: a search box, the Type filter, the Create index button and the Indexes with their description, retention, storage stages and last change"></picture><figcaption><p>Indexes lists every Index in the realm. Badges mark the default and system Indexes.</p></figcaption></figure>
 
-| Badge | Indexes | Rules |
+1. **Request cryptographic erase**: destroy the realm's Control Plane key and the encryption keys on every Indexer, so that none of its stored data can be read again. A second administrator must approve. See [Delete an Index](#delete-an-index).
+2. **Default**: marks `main`, the realm's default Index.
+3. **System**: marks a built-in Index. **Read-only** and **Legal hold** badges appear beside a name when either applies.
+
+Select a row to open the Index. **Tiering** shows the storage stages in use, for example `W7 | C30 | F90` for Warm after 7 days, Cold after 30 and Frozen after 90. **None** means data stays in the first stage until it is deleted.
+
+Each row also has **Edit**, **Duplicate**, **Open in Discover** and **Delete**. An action you cannot use is greyed out, and its tooltip says why, for example **Built-in system indexes can't be edited.**
+
+| Badge | Indexes | What you can do with them |
 | --- | --- | --- |
 | **Default** | `main` | Receives platform Telemetry. Cannot be deleted or made read-only. |
-| **System** | The built-in Indexes `internal`, `metrics`, `audit` and `alerts` | Receive platform Telemetry. Cannot be edited, deleted or made read-only. You can duplicate them. |
-| No badge | Indexes you or a pack created, for example `windows` from the Windows pack or `syslog` from the Syslog pack | Full lifecycle. |
+| **System** | `internal`, `metrics`, `audit` and `alerts`, and `security` when Frontier is installed | Receive platform Telemetry. Cannot be edited, deleted or made read-only. You can duplicate them. |
+| None | Indexes you or a pack created, for example `windows` from the Windows pack | Everything on this page |
 
-When Frontier is part of the installation, the platform also creates the system Index `security` for Frontier gateway, engine and policy decisions, with a 30-day retention. See [Working with other products](../working-with-other-products.md).
+## Open an Index
 
-Badges **Read-only** and **Legal hold** appear on an Index in those states.
+Select an Index to open its sheet.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-indexes-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-indexes.png" alt="The Indexes table with main, system Indexes and the windows Index"></picture><figcaption><p>The Indexes table. Badges mark the Default and System Indexes.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-index-sheet-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-index-sheet.webp" alt="The sheet of the main Index: its type, stored size, events and retention, the section list, the storage lifecycle, the stored data the Indexers reported, More actions and the Edit button"></picture><figcaption><p>Open an Index to see how long it keeps data and what the Indexers store.</p></figcaption></figure>
 
-## Read the Indexes table
+1. **Kept for**: how many days the Index keeps data. Beside it, **Type**, **Stored** and **Events** show what kind of Index it is and what the Indexers store.
+2. **Overview**, **Fields**, **Latest events**, **Placement**, **Documents**, **Redact**, **Legal holds** and **History**: the sections of the Index. Select one to open it.
+3. **Storage lifecycle**: the stages data passes through as it ages, **Hot**, **Warm**, **Cold** and **Frozen**, and the day it is **Deleted**.
+4. **Stored data**: **Event copies**, **Size**, **Indexers** and **Latest event**, as the Indexers last reported them. Replica copies are counted, so this is not a count of unique events.
+5. **More actions**: **Delete**, **Duplicate**, **Change retention** and **Open in Discover**.
 
-The table lists **Name** (with its badges), **Description**, **Retention**, **Tiering** and **Last updated**. **Tiering** abbreviates the active stages, for example `W7 · C30 · F90` for Warm after 7 days, Cold after 30 and Frozen after 90.
+**Edit** changes the description. The name never changes, and the storage stages change through **Change retention**.
 
-- Search with **Search indexes** and filter by **Type**: **User** or **System**.
-- The row actions are **Edit**, **Duplicate**, **Open in Discover** and **Delete**. A disabled action names the reason in its tooltip, for example **Built-in system indexes can't be deleted.**
-- Select a row to open the Index's details.
-- The pager shows **Rows per page** (10, 25, 50 or 100), the range shown, **First page**, **Previous page**, **Page X of Y**, **Next page** and **Last page**.
+| Section | What it shows |
+| --- | --- |
+| **Overview** | The storage lifecycle, the stored data, **About** (**Status**, **Created**, **Changed**) and **Writing**, which says whether the Index is read-only. |
+| **Fields** | Every field the Index holds, with its **Type** and **Declared type**. |
+| **Latest events** | The newest records of the last 30 days. |
+| **Placement** | How the Index is spread over Indexers. See [Review placement](#review-placement). |
+| **Documents** | **Keyed documents**: read one document by its exact key and change it. A change applies only to the revision you read. |
+| **Redact** | Remove records that match a filter. See [Redact records](#redact-records). |
+| **Legal holds** | Holds on the Index and where each one applies. See [Place a legal hold](#place-a-legal-hold). |
+| **History** | Read-only changes, retention changes and legal holds. |
 
 ## Create an Index
 
-1. Select **Create index**.
-2. Under **Index identity**, enter the **Index name**. Use letters, numbers, `.`, `_` and `-`, start with a letter or number, at most 255 characters. The name is permanent: it identifies retained data and placement, so to rename, create a new Index.
-3. Optional: enter a **Description**.
-4. Under **Storage lifecycle**, set **Warm after**, **Cold after**, **Frozen after** and **Delete after** in days. A stage set to `0` is skipped. Active stages must not decrease (Warm ≤ Cold ≤ Frozen) and each must be below the Delete day.
-5. Select **Create index**.
+1. On **Indexes**, select **Create index**.
+2. Fill in the sheet as below.
 
-**Delete after** is the retention: 30 days by default, and the Control Plane keeps it between 1 and 3,650 days. Cold and Frozen take effect only on Indexers that have those tier destinations configured; otherwise the stage is skipped. After creation the sheet shows **Route logs to this index**: send Telemetry with `index: "<name>"` from a Node, an integration or the ingest API. Select **Done**, or **Create another** in **More actions**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-index-create-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-index-create.webp" alt="The Create index sheet with the name proxy_logs, a description, the Warm stage switched on, the Deleted after field, the Keep for presets and the Create index button"></picture><figcaption><p>A new Index needs a name and a storage lifecycle. The name cannot change later.</p></figcaption></figure>
+
+1. **Name**: letters, numbers, `.`, `_` and `-`, starting with a letter or number, at most 255 characters. Nodes, sources and packs write to an Index by its name, so it cannot change later.
+2. **Description**: optional, what the Index holds.
+3. **Warm**: switch a stage on to move data there after a number of days. **Warm** merges and compresses data, **Cold** moves it to the cold volume and **Frozen** archives it to object storage. A stage applies only on Indexers that have that storage.
+4. **Deleted**: after how many days data is removed for good, 30 by default. Atlas keeps at most 3,650 days.
+5. **Keep for**: a quick choice of 7, 30, 90, 180 or 365 days.
+6. **Create index**: create the Index.
+
+The stages must not go backwards: Warm comes before Cold, Cold before Frozen, and each before the delete day. Once the Index exists, the sheet shows **Send events to it**: set the Index name on a Node input, a source or an integration. Select **Done**, or **Create another** under **More actions**.
 
 {% hint style="info" %}
-Packs create the Index they need. Installing the Windows pack creates `windows` unless you set another **Destination index** at install. See [Install a pack](../data-ingest/packs.md).
+Packs create the Index they need. Installing the Windows pack creates `windows` unless you choose another Index when you install it. See [Install a pack](../data-ingest/packs.md).
 {% endhint %}
-
-## Inspect an Index
-
-Select an Index to open its details in a wide sheet. The footer has **Close**, the primary action **Edit**, and **More actions** with **Delete**, **Duplicate**, **Change retention** and **Open in Discover**.
-
-The sheet shows these sections:
-
-| Section | Shows |
-| --- | --- |
-| **Overview** | **Description**, **Retention**, **Tiering**, **Status**, **Created** and **Updated**. |
-| **Reported storage** | **Reported event copies**, **Reported size**, **Indexers** and **Last reported event**. The totals include replica copies, so they are not a unique event count. |
-| **Fields** | The fields discovered in the Index. |
-| **Field mappings** | Field types declared for the Index. |
-| **Latest events** | The latest records stored in the Index. Select one to open it in Discover. |
-| **Keyed documents** | Documents read and changed by exact key. |
-| **Placement** | Shards and replicas with their desired and observed Indexer. |
-| **Redact records** | Permanent removal of matching records. |
-| **Read-only mode**, **Legal holds**, **Governance history** | Governance state and its history. |
 
 ## Change retention
 
-1. Open the Index, then select **Change retention** in **More actions**.
-2. Set the **Proposed lifecycle**, then select **Preview change**.
-3. Read the preview: **Current cutoff**, **Proposed cutoff**, **Stored records**, **Removed at next sweep**, **Newly past retention**, **In held days**, and the **Age-out by day** and **Storage tiers** charts.
-4. Select **Apply change**.
+1. Open the Index and select **Change retention** in **Storage lifecycle**, or under **More actions**.
+2. Change the values. Atlas works out what they do to the stored records as you go.
 
-If you change a value after the preview, the sheet asks you to preview again. Records under a legal hold are kept past retention. The **Edit** sheet does not change lifecycle values on an existing Index; use **Change retention**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-index-retention-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-index-retention.webp" alt="The Change retention sheet of the main Index with Keep for 365 days chosen, the lifecycle now and after the change, what changes for the stored records and the Apply change button"></picture><figcaption><p>Change retention works out what the new values do to the stored records before you apply them.</p></figcaption></figure>
+
+1. **Deleted**: the new number of days after which data is removed for good. Under each value you changed, the sheet shows the value now, for example **Now 30 days**.
+2. **Keep for**: a quick choice of 7, 30, 90, 180 or 365 days.
+3. **After the change**: the lifecycle after the change, drawn on one scale with the lifecycle **Now**.
+4. **What changes**: what the new values do: **Kept for**, **Removed at the next sweep**, **Newly past retention**, **Stored now**, **Oldest kept**, **In the cutoff day**, **In held days** and **Tenants with their own**. Further down, **Records by day** colours every stored day by what the new values do to it, followed by **Storage stages** and **What depends on it**.
+5. **Apply change**: apply exactly the values you reviewed. When records would be removed, first tick **I reviewed what is moved and removed** under **Confirm**. Removed records cannot be restored.
+
+Records under a legal hold are kept past retention.
 
 ## Make an Index read-only
 
-A read-only Index stays searchable. Pull sources, HTTP push endpoints, failed event replays, pack installs and Node routes stop writing to it.
+A read-only Index stays searchable, but nothing writes to it: sources, HTTP collectors, failed event replays, pack installs and Node routes stop writing.
 
-1. Open the Index and select **Make read-only** under **Read-only mode**.
-2. Enter a **Reason** (at most 1,000 characters) and confirm.
+1. Open the Index. Under **Writing** on **Overview**, select **Make read-only**.
+2. Enter the **Reason**. It is kept in the Index's history and the audit trail.
+3. Select **Make read-only**.
 
-Select **Make writable** to reverse it. Records refused while the Index was read-only are not recovered automatically. `main` and system Indexes cannot be made read-only.
+Select **Make writable** to reverse it. Records refused while the Index was read-only are not recovered. `main` and system Indexes cannot be made read-only.
 
 ## Place a legal hold
 
-A legal hold keeps records from deletion and retention until it is released under the same authority.
+A legal hold keeps records past retention and stops deletion, redaction and key erasure until it is released under the same reference.
 
-1. Open the Index and select **Place hold** under **Legal holds**.
-2. Under **Hold covers**, choose **The whole Index** or **A time range of the Index** with **From (UTC)** and **To (UTC)**. Whole hours are kept.
-3. Optional: limit the hold to **Sources (optional)** (one per line, for example a host name) and **Sourcetypes (optional)**.
-4. Under **Authority**, enter the **Authority reference** (for example `MATTER-2026-0142`), **Authorised by** and the **Reason**.
-5. Select **Hold**.
+1. Open the Index, select **Legal holds**, then **Place hold**.
+2. Fill in the sheet as below.
 
-The hold applies on every Indexer that stores the Index. Each Indexer reports **Applied**, **Not applied yet**, **Still applied** or **Cleared**. Select **Release hold** to end it. **Governance history** records read-only changes, retention changes and holds.
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-index-hold-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-index-hold.webp" alt="The Place a legal hold sheet: Hold covers set to the whole Index, the Authority, the reference MATTER-2026-0142, who authorised it, the reason and the Place hold button"></picture><figcaption><p>A legal hold keeps records past retention until it is released under the same reference.</p></figcaption></figure>
+
+1. **Hold covers**: **The whole Index**, or **A time range of the Index** with **From (UTC)** and **To (UTC)**. A time range can be narrowed to **Sources (optional)** and **Sourcetypes (optional)**; stored hours cannot keep only some records, so every hour the hold touches is kept whole.
+2. **Authority**: **Legal matter**, **Regulatory request**, **Internal investigation** or **Atlas case**. For a case, choose the **Case**; the hold then shows on the case.
+3. **Authority reference**: the matter, case or request number, for example `MATTER-2026-0142`. You need it again to release the hold.
+4. **Authorised by**: who required the hold.
+5. **Reason**: kept with the hold and in the audit trail.
+6. **Place hold**: place the hold.
+
+The hold applies on every Indexer that stores the Index. Each Indexer reports **Applied**, **Not applied yet**, **Still applied**, **Cleared** or **Not reported**. To end a hold, select **Release** on it, enter its **Authority reference** and a **Reason**, then select **Release hold**.
 
 ## Redact records
 
-**Redact records** permanently removes records that match a filter from the Index on every Indexer that holds them. Segments are rewritten. This cannot be undone and is refused with `INDEX_LEGAL_HOLD_ACTIVE` while the Index has an active legal hold.
-
-## Manage keyed documents
-
-**Keyed documents** reads and changes application documents by exact key (1 to 1,024 printable characters). Apply an RFC 7396 merge patch with **Apply patch**, create a document with **Create if absent**, or select **Delete document** to write a conditional tombstone. **Retained document operations** lists each change with its custody state.
+**Redact** removes the records that match a StrikeQL filter from every Indexer that stores the Index, for good. Write the filter, wait for it to be validated, then select **Redact** and confirm. A filter that matches everything is refused: delete the Index instead. Redaction is refused while the Index has an active legal hold.
 
 ## Review placement
 
-**Placement** shows each shard and replica with its **Desired** and **Observed** Indexer. When assignments are incomplete, select **Reconcile index placement** to review the assignment and backfill plan before it runs. A plan that would lose data requires **Accept permanent data loss**.
+**Placement** shows how the Index is spread over Indexers: **Shards** split the Index, and **Copies of each shard** keep each shard on that many Indexers. The table lists each Indexer with the shards it should hold (**Wanted**), what it **Reported**, its **State** and any **Problem**.
+
+To change the spread, select **Change placement**, set **Shards** and **Copies of each shard**, then select **Save placement**. Saving records what you want; the data moves when a reconciliation runs. Select **Preview reconciliation** to read the assignment plan before anything moves. When a shard was held only by a revoked Indexer, the plan asks you to tick **Accept permanent data loss**: that shard restarts empty, and its records can come back only from a backup of the revoked Indexer.
 
 ## Delete an Index
 
-1. Select **Delete** on the row or in the sheet's **More actions**. To delete several, select rows and select **Delete** in the bulk bar.
-2. Confirm by typing the Index name (one Index) or `DELETE` (several). Built-in and default Indexes in a selection are skipped.
+1. Select **Delete** on the row, or under **More actions** in the Index sheet. To delete several, select their rows and select **Delete** in the bar that appears.
+2. Type the Index name to confirm (or `DELETE` for several), then select **Delete**. Default and system Indexes in a selection are skipped.
 
-When dual-control deletion is enabled on the Control Plane, the request appears under **Deletions awaiting approval (dual control)**. A different administrator selects **Approve & delete** or **Reject**. Approval purges the data on every Indexer and cannot be undone.
+When deletion needs a second administrator, the page shows **A deletion is waiting for a second administrator**. Another administrator selects **Review**, then **Approve** and **Approve & delete**, or **Reject**. Approval purges the data on every Indexer and cannot be undone.
 
 {% hint style="warning" %}
-Deletion removes the Index and its routing and purges its stored events from every Indexer that holds them. Detection Rules and Data Views that target it may stop working. `main` and system Indexes cannot be deleted, and an Index with an active legal hold cannot be deleted until every hold is released.
+Deleting an Index removes it and its routing, and purges its stored events from every Indexer. Detection Rules and Data Views that read it may stop working. An Index with an active legal hold cannot be deleted until every hold is released.
 {% endhint %}
 
-### Cryptographic erase
+**Cryptographic erase**, above the list of Indexes, removes all of the tenant's stored data for good by destroying its keys. Select **Request cryptographic erase**, type `ERASE` and select **Request erase**; a different administrator must approve it with **Approve & erase**. Backups and other copies need separate handling.
 
-**Request cryptographic erase** requests irreversible removal of the whole tenant's stored data by destroying its keys. Another administrator must approve it with **Approve & erase**. Progress appears under **Cryptographic erase approvals and progress**.
-
-## Permissions
+## Who can do what
 
 | Action | Permission |
 | --- | --- |
-| List Indexes, read details, holds and governance history | `indexes:read` |
+| See Indexes, their details, holds and history | `indexes:read` |
 | Create, edit, duplicate, change retention, make read-only | `indexes:manage` |
 | Place or release a legal hold | `indexes:hold` |
 | Redact records | `indexes:redact` |
-| Reconcile placement | `indexes:placement` |
-| Delete an Index | `indexes:delete` |
-| Approve a deletion under dual control | `indexes:delete:approve` |
-| Request a cryptographic erase | `indexes:crypto_erase` |
-| Approve a cryptographic erase | `indexes:crypto_erase:approve` |
+| Change and reconcile placement | `indexes:placement` |
+| Delete an Index, approve a deletion | `indexes:delete`, `indexes:delete:approve` |
+| Request and approve a cryptographic erase | `indexes:crypto_erase`, `indexes:crypto_erase:approve` |
 
-## Troubleshooting
+See [Permissions](../reference/permissions.md).
 
-| Code or message | Cause | What to do |
+## If something goes wrong
+
+| You see | Why | What to do |
 | --- | --- | --- |
-| `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | Release every hold before deleting or redacting. |
-| `INDEX_READ_ONLY` | A write targeted a read-only Index. | Select **Make writable**, or route the source to another Index. |
-| `INDEX_READ_ONLY_REFUSED` | You tried to make `main` or a system Index read-only. | Not allowed for built-in Indexes. |
-| `INDEX_RETENTION_PREVIEW_REQUIRED`, `INDEX_RETENTION_PREVIEW_STALE` | Retention changed without a current preview. | Select **Preview change** again. |
-| `INDEX_MUTATION_PENDING` | A redaction, deletion or hold change is still running. | Wait for it, then retry. |
-| `INDEX_MUTATION_SCOPE_CHANGED` | The Indexers holding the Index changed. | Start the operation again. |
-| `index name is already reserved` | The name is reserved or in use. | Choose another name. |
-| `the default 'main' index cannot be deleted` | `main` cannot be deleted. | Shorten its retention to remove old data. |
+| **Use letters, numbers, and . _ - only (start with a letter or number)** | The name has other characters. | Change the name. |
+| **Warm ≤ Cold ≤ Frozen, and each must be below the Delete day.** | The stages go backwards, or one is on or after the delete day. | Change the days so each stage comes after the one before it. |
+| **Release every legal hold before deleting this index.** | The Index has an active legal hold. | Release the holds first, under the same authority reference. |
+| **Built-in system indexes can't be edited.** | You opened a system Index. | Duplicate it to own a copy. |
+| **What the change would do could not be worked out. Try again first.** | The Indexers did not answer while the retention change was worked out. | Select **Retry**. If it keeps failing, check the Indexers in [Manage Indexers](indexers.md). |
+| **No fields discovered yet** | No events were stored in the Index yet. | Check that a source sends to it. See [Configure sources](../data-ingest/sources.md). |
+
+For a code you copied from an error, see [Error codes](../reference/error-codes.md).
 
 ## Next steps
 
 - [Manage Data Views](data-views.md)
 - [Manage Indexers](indexers.md)
 - [Track cost and capacity](cost-and-capacity.md)
-- [Search events in Discover](../analytics/discover.md)
+- [Configure sources](../data-ingest/sources.md)

@@ -2,60 +2,53 @@
 description: "Plan a hypothesis-driven hunt, work it through steps with saved StrikeQL searches, pin evidence and pivot on it, record findings, conclude it as Confirmed, Refuted or Inconclusive, and hand findings to a case or a Detection Rule."
 tags: [Hunts, Threat hunting, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Run a hunt
 
-A hunt is a hypothesis-driven investigation. It records the hypothesis, the ATT&CK techniques it tests and its data scope, then the steps you plan and run, the evidence you pin, the findings you record and the conclusion. A hunt moves from **Planned** to **Active** to **Concluded**, and a concluded hunt carries one outcome: **Confirmed**, **Refuted** or **Inconclusive**.
+A hunt tests a hypothesis against your data. It keeps the hypothesis, the ATT&CK techniques it tests and its scope, then the searches you run, the evidence you pin, the findings you record and the conclusion. A concluded hunt carries one outcome: **Confirmed**, **Refuted** or **Inconclusive**.
 
-Open **Hunts** under **Security Operations** (`/atlas/hunts`).
+| You want to | Read |
+| --- | --- |
+| Find a hunt | [Find a hunt](#find-a-hunt) |
+| Start a new hunt | [Plan a hunt](#plan-a-hunt) |
+| Find your way around a hunt | [Work in the hunt](#work-in-the-hunt) |
+| Plan and run the searches | [Plan and run steps](#plan-and-run-steps) |
+| Search from a value in the evidence | [Pivot on evidence](#pivot-on-evidence) |
+| Record what the evidence shows | [Record findings](#record-findings) |
+| Pass findings to a case or a rule | [Hand findings off](#hand-findings-off) |
+| Finish the hunt | [Conclude a hunt](#conclude-a-hunt) |
 
-```mermaid
-stateDiagram-v2
-    [*] --> Planned: Plan a hunt
-    Planned --> Active: Start hunt
-    Active --> Concluded: Conclude hunt
-    Concluded --> [*]
-    note right of Concluded
-        Outcome is Confirmed, Refuted or Inconclusive
-    end note
-```
-
-A concluded hunt is frozen: only handoffs of its findings and comments continue. Later work goes into a follow-up hunt. A hunt can also arrive as a package from Forecast. See [Receive hunt packages from Forecast](#receive-hunt-packages-from-forecast).
-
-## Before you begin
-
-- Atlas is licensed and enabled in your realm. See [Before you begin](../get-started/before-you-begin.md).
-- Your role grants `hunts:read` to view hunts and `hunts:manage` to plan and work them. Assigning people needs `hunts:share`; concluding a hunt and handing findings off needs `hunts:conclude`. See [Permissions reference](../reference/permissions.md).
-- The data you hunt in is searchable in an Index, for example the Index `windows` of the Windows pack. See [Install a pack](../data-ingest/packs.md) and [Manage Indexes](../data-management/indexes.md).
-- You can run StrikeQL searches (`discover:read`). See [Search events in Discover](../analytics/discover.md) and the [StrikeQL documentation](/docs/strikeql/README.md).
-
-<figure><picture><source srcset="../.gitbook/assets/atlas-hunts-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-hunts.png" alt="The Hunts page with the Hunts and Received packages tabs and a table of hunts with status, outcome, hypothesis and ATT&CK techniques"></picture><figcaption><p>The Hunts list.</p></figcaption></figure>
+Open **Security Operations**, then **Hunts**. A concluded hunt is frozen: only handoffs of its findings and comments continue, and later work goes into a follow-up hunt.
 
 ## Find a hunt
 
-The **Hunts** tab lists hunts with **Hunt**, **Status**, **Outcome**, **Hypothesis**, **ATT&CK techniques** and **Updated**. Select a row to open the hunt.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-hunts-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-hunts-list.webp" alt="The Hunts tab with Plan a hunt, the Status and Assignment filters, and hunts with their status, outcome, hypothesis and ATT&CK techniques"></picture><figcaption><p>Hunts</p></figcaption></figure>
 
-- Type in **Search titles and hypotheses** (up to 200 characters). The Control Plane searches the whole list.
-- Choose one **Status**: **Planned**, **Active** or **Concluded**.
-- Choose **Assigned to me** in **Assignment** to see the hunts you own or collaborate on.
-- The table shows 10 hunts per page by default (10, 25, 50 or 100), with **First page**, **Previous page**, **Page X of Y**, **Next page** and **Last page**.
+1. **Hunts** lists the hunts. **Received packages** lists the hunt packages Forecast delivered. See [Receive hunt packages from Forecast](#receive-hunt-packages-from-forecast).
+2. **Plan a hunt** starts a new hunt. See [Plan a hunt](#plan-a-hunt).
+3. **Status** shows only **Planned**, **Active** or **Concluded** hunts.
+4. **Assignment** with **Assigned to me** shows the hunts you own or work on.
+5. **Outcome.** **Confirmed**, **Refuted** or **Inconclusive** once the hunt is concluded, otherwise **Not concluded**.
+6. **ATT&CK techniques.** The techniques the hunt tests.
 
-The **Received packages** tab lists hunt packages from Forecast. See [Receive hunt packages from Forecast](#receive-hunt-packages-from-forecast).
+**Search titles and hypotheses** searches every hunt, not only the page shown. Select a row to open the hunt.
 
 ## Plan a hunt
 
-1. Select **Plan a hunt** in the page header.
-2. Enter the **Title** (up to 200 characters) and the **Hypothesis** (up to 16,384 characters): what you expect to find if the activity happened, stated so the data can prove or refute it.
-3. In **ATT&CK techniques**, enter up to 64 technique IDs separated by commas, in the form `T1558.003` or `T1110`.
-4. Set the scope. All of it is optional:
-   - **Data Views**: the Data Views the hunt searches. New steps start from the first one. Needs `data_views:read`.
-   - **Indexes** and **Assets**: one Index name or pattern, or one host, account or other asset, per line, up to 64 each.
-   - **Time range start** and **Time range end**: set both or neither.
-   - **Scope notes**: boundaries and assumptions.
-5. With `hunts:share`, choose the owner and add collaborators (up to 64). Without it, you are the owner.
-6. Select **Plan hunt**. The hunt opens in **Planned**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-hunts-plan-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-hunts-plan.webp" alt="The Plan a hunt sheet with the title, the hypothesis, an ATT&CK technique and the Index the hunt searches"></picture><figcaption><p>Plan a hunt</p></figcaption></figure>
+
+Select **Plan a hunt**, then:
+
+1. **Title.** What the hunt is about, up to 200 characters.
+2. **Hypothesis.** What you expect to find if the activity happened, stated so the data can prove or refute it.
+3. **ATT&CK techniques.** Up to 64 technique IDs separated by commas, such as T1558.003 or T1110.
+4. **Data Views.** The Data Views the hunt searches. New steps start from them.
+5. **Indexes.** One Index name or pattern per line, up to 64. Below it, **Assets** takes one host, account or other asset per line, **Time range start** and **Time range end** bound the hunt (set both or neither), and **Scope notes** record boundaries and assumptions.
+6. **Plan hunt** saves the hunt as **Planned**.
+
+If you may assign people, choose the owner and add up to 64 collaborators at the end of the sheet. Otherwise you are the owner.
 
 {% hint style="info" %}
 Assigning an owner or collaborators notifies them and grants no access. Each person reads searches and evidence with their own permissions.
@@ -63,33 +56,28 @@ Assigning an owner or collaborators notifies them and grants no access. Each per
 
 ## Work in the hunt
 
-The hunt page header shows the state line, for example **Active | updated 5 minutes ago**, and the next action for the state: **Start hunt**, **Conclude hunt** or **Plan follow-up hunt**. **More hunt actions** holds **Add step**, **Add note**, **Record finding**, **Edit hypothesis and scope** and **Assign owner and collaborators**. A disabled action names the reason, for example **Start the hunt to collect results, evidence and findings.**
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-hunt-overview-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-hunt-overview.webp" alt="An active hunt with Conclude hunt, More hunt actions, the menu of its sections, its scope, its hypothesis and its progress"></picture><figcaption><p>A hunt</p></figcaption></figure>
 
-The views below the header are:
+1. **Conclude hunt.** The next step for the hunt's state: **Start hunt** for a planned hunt, **Conclude hunt** for an active one, **Plan follow-up hunt** for a concluded one.
+2. **More hunt actions** offers **Add step**, **Add note**, **Record finding**, **Edit hypothesis and scope** and **Assign owner and collaborators**. An action you cannot use yet says why, for example **Start the hunt to collect results, evidence and findings.**
+3. **Hunt sections.** **Overview** and **Steps**; **Linked searches** and **Timeline**; **Findings**; **Comments** and **History**.
+4. **Hypothesis.** What the hunt tests, with its scope notes. Above it, the hunt's status, owner, collaborators, techniques, time range, Data Views, Indexes and assets.
+5. **Progress.** How many steps, findings, pinned items, linked searches and comments the hunt holds, and what to do next.
 
-| View | Contents |
-| --- | --- |
-| **Overview** | **Status**, **Owner**, **Collaborators**, **ATT&CK techniques**, **Time range**, **Data Views**, **Indexes**, **Assets**, start and end times; the **Hypothesis**; **Progress** with the counts of steps, findings, pinned evidence, linked searches and comments and what to do next; the **Conclusion** once concluded; and the package the hunt came from, if any. |
-| **Steps** | The planned searches, and every search linked to the hunt. |
-| **Timeline** | Pinned evidence, findings and notes by when the activity happened. |
-| **Findings** | What the hunt established, and its handoffs. |
-| **Comments** | Discuss the hunt with its team. |
-| **History** | Changes, notes and handoffs. |
-
-The page reads the hunt again every 30 seconds. Every change names the hunt revision it was made against: if someone else changed the hunt meanwhile, the command is refused and your input stays in the sheet.
+A concluded hunt also shows its **Conclusion**, and a hunt from Forecast shows the package it came from. The page reads the hunt again every 30 seconds. If someone else changed the hunt while you worked, your change is refused and your input stays in the sheet: reload and apply it again.
 
 ## Plan and run steps
 
 A step is a saved, read-only StrikeQL search with its time range and source. Plan the searches that would prove or refute the hypothesis, then run each in Discover. A hunt holds at most 200 steps.
 
-1. Select **Add step** (on **Steps**, or in **More hunt actions**).
+1. Select **Add step**, on **Steps** or in **More hunt actions**.
 2. Enter the **Title** and the **StrikeQL** query.
-3. Choose the **Time range**. Relative ranges move with the clock; absolute ranges rerun the same window. A new step starts from the hunt's time range, or the last 24 hours.
+3. Choose the **Time range**. A relative range moves with the clock; an absolute range reruns the same window. A new step starts from the hunt's time range, or the last 24 hours.
 4. Choose the **Source**: **All data**, **A Data View** or **Index patterns**.
-5. Optional: add a **Note** on why this search, and what a hit or a miss would mean.
-6. Select **Add step**, or **Add and run in Discover** in the footer's **More actions** menu. The Control Plane checks that the query compiles against the source before saving.
+5. Optionally, add a **Note** on why this search, and what a hit or a miss would mean.
+6. Select **Add step**, or **Add and run in Discover** in **More actions**. Atlas checks that the query is valid for the source before it saves the step.
 
-{% code title="Kerberoasting step on the Windows pack Index" %}
+{% code title="Windows Index | a Kerberoasting step: RC4 tickets for three or more services" %}
 ```strikeql
 _index = "windows" AND winlog.channel = "Security" AND winlog.event_id = 4769
   AND winlog.event_data.TicketEncryptionType = "0x17" AND winlog.event_data.Status = "0x0"
@@ -99,29 +87,26 @@ _index = "windows" AND winlog.channel = "Security" AND winlog.event_id = 4769
 ```
 {% endcode %}
 
-The **Steps** table shows each step's number, **Title**, **StrikeQL**, **Time range**, **Source**, **Status** (**Open** or **Done**) and **Result**. Select a step to open it:
+The **Steps** table shows each step with its **Title**, **StrikeQL**, **Time range**, **Source**, **Status** (**Open** or **Done**) and **Result**. Select a step: **Run in Discover** opens Discover with the step's query, range and source, already linked to this hunt and step. **More actions** offers **Record result**, **Record finding from this step**, **Edit step**, **Comment on this step** and **Remove step**.
 
-- **Run in Discover** opens Discover with the step's query, range and source, already pointed at this hunt and step.
-- **More actions** holds **Record result**, **Record finding from this step**, **Edit step**, **Comment on this step** and **Remove step**.
-
-You can run a step while the hunt is **Planned**, but its results come back only once the hunt is **Active**.
+You can run a step while the hunt is planned, but results come back to the hunt only once it is active.
 
 ### Bring results back
 
-In Discover, open the tools menu (**Search actions**) and select **Add to hunt**. Choose the **Hunt** (only active hunts can be chosen) and **What to add**:
+In Discover, open **Search actions** and select **Add to hunt**. Choose the **Hunt** (only active hunts are offered) and **What to add**:
 
 | What to add | Keeps |
 | --- | --- |
-| **This search** | The exact search execution, optionally as one **Step**'s results, with a **Search title** and an **Investigation note**. |
+| **This search** | The exact search, optionally as one **Step**'s results, with a **Search title** and an **Investigation note**. |
 | **One event** | One record as pinned evidence. |
 | **Selected query results** | Up to 100 records as pinned evidence. |
 | **One field value** | One value of one record, with the **Field name**. |
 
-Pinned evidence needs an **Evidence title** and **Why this matters**. A snapshot is limited to 8 MiB. You can also link a completed execution from **Query History** or a saved search version with **Link to hunt**. See [Act on search results](../analytics/discover-actions.md) and [Review your query history](../analytics/query-history.md).
+Pinned evidence needs an **Evidence title** and **Why this matters**, and one snapshot holds at most 8 MiB. You can also link a finished search from **Query History**, or a saved search version, with **Link to hunt**. See [Act on search results](../analytics/discover-actions.md) and [Review your query history](../analytics/query-history.md).
 
-To summarize what a step showed, open it, select **Record result**, write **What the step showed** and set **Status** to **Done**. A step marked done needs a summary.
+To summarize what a step showed, open it, select **Record result**, write **What the step showed** and set **Status** to **Done**.
 
-**Linked searches**, under the steps, lists every linked execution or saved search with its **StrikeQL**, **Source**, **Matching records** and **Access**. Select one to read the captured search. **Remove link** in **More actions** removes it with a reason; the hunt keeps the removal.
+**Linked searches** lists every linked search with its **StrikeQL**, **Source**, **Matching records** and **Access**. Select one to read the captured search. **Remove link** in **More actions** removes it with a reason, and the hunt keeps the removal.
 
 ### Evidence access
 
@@ -129,51 +114,51 @@ Pinned evidence and linked searches are read with your current permissions. The 
 
 | Access | Meaning |
 | --- | --- |
-| **Available** | Available with your current permissions. |
+| **Available** | You can read it with your current permissions. |
 | **Check access on open** | Open it to read the captured records with your current permissions. |
-| **Visible evidence** | Only the captured values your data permissions allow are shown. The original capture is preserved. |
-| **Restricted** | Not shared with you, or your data permissions do not allow it. |
-| **Unavailable** | The source, retained execution or a readable record could not be established. The link is preserved. |
-| **Access changed** | The original execution no longer has its recorded access. Run the search again to capture new evidence. |
-| **Removed** | Removed from the hunt. Its place in the history is retained. |
-| **Version changed** | The saved version uses different query semantics. Review and save a new version before running it. |
+| **Visible evidence** | Only the captured values your data permissions allow are shown. The original capture is kept. |
+| **Restricted** | It is not shared with you, or your data permissions do not allow it. |
+| **Unavailable** | The source, the kept search or a readable record could not be found. The link is kept. |
+| **Access changed** | The original search no longer has the access it was recorded with. Run the search again to capture new evidence. |
+| **Removed** | It was removed from the hunt. Its place in the history is kept. |
+| **Version changed** | The saved search version reads differently now. Review and save a new version before you run it. |
 
 ## Pivot on evidence
 
-Open a pinned item from the **Timeline** to read **Captured records visible to you**, with an **Evidence receipt** of the original and visible SHA-256 digests. Every value that names a host, user, IP address, process, hash or other scalar has a **Pivot** button.
+Open a pinned item from **Timeline** to read **Captured records visible to you**, with an **Evidence receipt** of its digests. Every value that names a host, user, address, process, hash or other single value has a **Pivot** button.
 
 1. Select **Pivot** beside the value.
-2. Read the generated **StrikeQL**, for example `src_endpoint.ip = "203.0.113.45"`.
+2. Read the **StrikeQL** it writes, for example `src_endpoint.ip = "203.0.113.45"`.
 3. Adjust the **Time range**, a day either side of the record by default.
 4. In **Search**, choose **All data** or only the record's Index.
 5. Select **Pivot and open Discover**. The pivot is kept as a step of the hunt, and Discover opens with it.
 
-A value containing `*` or `?` shows **The value contains * or ?**: StrikeQL reads them as wildcards inside a quoted value, so the pivot can match more than that exact value. Pivoting needs an active hunt.
+A value with `*` or `?` in it shows **The value contains * or ?**: StrikeQL reads them as wildcards even inside quotes, so the pivot can match more than that exact value. Pivoting needs an active hunt.
 
 ## Read the timeline
 
-**Timeline** orders pinned evidence, findings and dated notes by when the activity happened. Drag across the chart to focus the list on a range, and select **Clear range** to show everything. Select a row to open the evidence, the finding or the note.
+**Timeline** orders pinned evidence, findings and dated notes by when the activity happened. Drag across the chart to focus the list on a range, and select **Clear range** to show everything again. Select a row to open it.
 
 - Select **Add note** to write an investigation note. **When it happened** places it at the time of the activity; without it, the note sits at the time you wrote it.
-- Pinned items captured from another analyst's searches are counted in a banner instead; select **Open all pinned evidence** to open them with your access.
+- Pinned items captured from another analyst's searches are counted in a banner instead. Select **Open all pinned evidence** to open them with your access.
 - The timeline shows the newest 2,000 notes. Every note stays in **History**.
 
 ## Record findings
 
-A finding states what the evidence establishes. A hunt holds at most 500 findings, recorded while the hunt is active.
+A finding states what the evidence establishes. A hunt holds at most 500 findings, recorded while it is active.
 
-1. Select **Record finding**, or **Mark as finding** on a pinned item, or **Record finding from this step** on a step. A finding started from evidence or a step **Rests on** it.
+1. Select **Record finding**, **Mark as finding** on a pinned item, or **Record finding from this step** on a step. A finding started from evidence or a step **Rests on** it.
 2. Enter the **Title**, the **Severity**, **When it happened**, the **Notes** and the **StrikeQL** that shows the activity. That query becomes the Detection Rule's query if you hand the finding off.
 3. Select **Record finding**.
 
-The **Findings** table shows **Finding**, **Severity**, **Event time**, **Rests on**, **Case**, **Detection Rule** and **Recorded by**.
+The **Findings** table shows each **Finding** with its **Severity**, **Event time**, what it **Rests on**, its **Case**, its **Detection Rule** and who **Recorded by**.
 
 ## Hand findings off
 
-Handoffs work while the hunt is active and after it concludes.
+Handoffs work while the hunt is active and after it is concluded.
 
-- **To a case**: select up to 50 findings and choose **Open a case from these findings** or **Add to case** in the bulk bar, or open one finding and select **Add to case**. A new case takes a **Case title**, **Severity** and **Priority**, defaulting to the worst severity among the findings. The case gets a link to the hunt; evidence stays with the hunt under its own permissions. All selected findings are linked in one command, or none is. See [Manage cases](cases.md).
-- **To a Detection Rule**: open a finding and select **Create Detection Rule** in **More actions**. Review the **Name**, **Severity**, **StrikeQL** and **Index patterns** (empty uses the hunt's Data View when it has exactly one, otherwise the realm's default Indexes), then select **Create Detection Rule**. Atlas creates a disabled rule tagged `hunt` with the hunt's ATT&CK techniques and links it to the finding. Review, approval and deployment happen in Detection Rules. See [Review and deploy a Detection Rule version](detection-rule-details.md).
+- **To a case.** Select up to 50 findings and choose **Open a case from these findings** or **Add to case** in the bar above the table, or open one finding and select **Add to case**. A new case takes a **Case title**, **Severity** and **Priority**, which start at the worst severity among the findings. The case links back to the hunt, and the evidence stays with the hunt under its own permissions. Either all selected findings are linked, or none. See [Manage cases](cases.md).
+- **To a Detection Rule.** Open a finding and select **Create Detection Rule** in **More actions**. Review the **Name**, **Severity**, **StrikeQL** and **Index patterns**, then select **Create Detection Rule**. Left empty, the Index patterns follow the hunt's Data View when it has exactly one. Atlas creates a disabled rule tagged `hunt`, with the hunt's ATT&CK techniques, and links it to the finding. See [Review and deploy a Detection Rule version](detection-rule-details.md).
 
 A finding handed off to a case or a Detection Rule stays on the record and cannot be removed.
 
@@ -185,86 +170,70 @@ A finding handed off to a case or a Detection Rule stays on the record and canno
    - **Refuted**: the activity was looked for in scope and not found.
    - **Inconclusive**: the data in scope could neither prove nor rule out the hypothesis.
 3. Enter **Conclusion and the evidence it rests on**.
-4. Optional: choose the **Case handoff**:
-   - **Create a case**: enter the **Case title**, **Case severity** and **Case priority**. The case holds the hypothesis, the conclusion and a link to the hunt.
-   - **Link an existing case**: search and select the case.
-5. Optional: set **Detection reference** to **Link an existing Detection Rule** and select it.
+4. Optionally, choose a **Case handoff**: **Create a case** with its **Case title**, **Case severity** and **Case priority**, or **Link an existing case**. A new case holds the hypothesis, the conclusion and a link to the hunt.
+5. Optionally, set **Detection reference** to link an existing Detection Rule.
 6. Select **Conclude hunt**.
 
-After a **Confirmed** conclusion, a linked search execution can also become a Detection Rule: open it under **Linked searches** and select **Create Detection Rule**. Enter the **Detection name**, **Severity** and **Why this finding needs a detection**, include 1 to 100 pinned items as supporting evidence, declare 1 to 64 telemetry requirements (**Index**, **Field** or **Event type**, with an optional maximum age of 60 to 2,592,000 seconds and, for an Index, a minimum retention of 1 to 3,650 days), then select **Create Detection Rule**.
+After a **Confirmed** conclusion, a linked search can also become a Detection Rule: open it under **Linked searches** and select **Create Detection Rule**. Enter the **Detection name**, **Severity** and **Why this finding needs a detection**, include 1 to 100 pinned items as supporting evidence and declare 1 to 64 data requirements (an **Index**, **Field** or **Event type**), then select **Create Detection Rule**.
 
-To continue the work, select **Plan follow-up hunt**. The new hunt starts from the concluded hunt's hypothesis, techniques and scope, titled `Follow-up | <title>`.
+To continue the work, select **Plan follow-up hunt**. The new hunt starts from the concluded hunt's hypothesis, techniques and scope, with the title `Follow-up | ` and the old title.
 
 ## Discuss and review activity
 
-**Comments** and **History** are separate sections in the hunt menu:
-
-- **Comments**: write in **New comment** and select **Post comment**. The owner, collaborators and anyone with `hunts:manage` can comment, also on a concluded hunt. Comments never change the investigation record. You can remove your own comment; the hunt keeps its place, author and time.
-- **History**: every change, note and handoff, newest first, with **Time**, **Change**, **By**, **Status after** and **Details**, matching Alert and Case history. The status comes from the recorded lifecycle change; other entries show **Not recorded**. Filter by **Type** (**Changes**, **Notes**, **Journal findings**). The list holds still while you page; go back to its first page to see newer activity. Select a row to read the recorded change and its **Hunt revision**.
+- **Comments.** Write in **New comment** and select **Post comment**. The owner, the collaborators and anyone who manages hunts can comment, also on a concluded hunt. Comments never change the investigation record. You can remove your own comment; the hunt keeps its place, author and time.
+- **History.** Every change, note and handoff, newest first, with **Time**, **Change**, **By**, **Status after** and **Details**. Filter by **Type**: **Changes**, **Notes** or **Journal findings**. Select a row to read the recorded change.
 
 ## Receive hunt packages from Forecast
 
-When Forecast runs in the same deployment, it can deliver hunt packages built from its intelligence. The **Received packages** tab lists each package with **From**, **Outcome**, **Recall**, **Proposed queries** and **Received**. Select an accepted package to open its hunt.
+When Forecast runs in the same deployment, it can deliver hunt packages built from its intelligence. **Received packages** lists each package with **From**, **Outcome**, **Recall**, **Proposed queries** and **Received**. Select an accepted package to open its hunt.
 
-- An accepted package creates a **Planned** hunt with no owner. The hunt shows **No owner**; assign one with **Assign owner and collaborators** before you can start it.
-- StrikeQL queries in the package are compiled against the scope's Indexes when it arrives. On the hunt's **Overview**, each proposed query offers **Add as step** and **Open in Discover**. Queries in other languages are kept as reference only.
-- When Forecast recalls the package and nobody has worked the hunt, the hunt is archived and read-only, with the recall reason in the **Archived** banner. An archived hunt leaves the **Hunts** list but still opens from its package row or link. When the hunt is already in use, Atlas keeps it, shows **Intelligence withdrawn** and records **Recall requested | kept, HUNT_PACKAGE_IN_USE**.
+- An accepted package creates a planned hunt with **No owner**. Assign one with **Assign owner and collaborators** before you start it.
+- The package's StrikeQL queries are checked against the scope's Indexes when it arrives. On the hunt's **Overview**, each proposed query offers **Add as step** and **Open in Discover**. Queries in other languages are kept as reference only.
+- When Forecast recalls the package and nobody has worked the hunt yet, the hunt is archived and read-only, with the reason in the **Archived** banner. An archived hunt leaves the **Hunts** list, but still opens from its package. When the hunt is already in use, Atlas keeps it and shows **Intelligence withdrawn**.
 
-A refused package shows **Refused |** and its code:
-
-| Refusal code | Meaning |
-| --- | --- |
-| `HUNT_PACKAGE_QUERY_LANGUAGE_UNSUPPORTED` | The package contains no StrikeQL query. |
-| `HUNT_PACKAGE_QUERIES_INVALID` | A query's title, text or rationale is empty or too long. |
-| `HUNT_PACKAGE_QUERY_INVALID` | A StrikeQL query did not compile against the scope. |
-| `HUNT_PACKAGE_SCOPE_INVALID` | The scope cannot be resolved, for example an unknown Index. |
-| `HUNT_PACKAGE_DEFINITION_INVALID` | The hypothesis, title or techniques fail validation. |
-| `PACKAGE_DIGEST_MISMATCH` | The package content does not match its SHA-256. |
-
-See [Working with other products](../working-with-other-products.md).
+A package Atlas refuses shows **Refused** and the reason: it has no StrikeQL query, a query is empty, too long or not valid for its scope, the scope names an unknown Index, the hypothesis, title or techniques are not valid, or the content does not match its digest. See [Working with other products](../working-with-other-products.md).
 
 ## What each state allows
 
 | Work | Planned | Active | Concluded |
 | --- | --- | --- | --- |
-| Edit hypothesis and scope, add steps and notes, assign people | Yes | Yes | No |
+| Edit the hypothesis and scope, add steps and notes, assign people | Yes | Yes | No |
 | Link searches, pin evidence, pivot, record step results and findings | No | Yes | No |
 | Hand findings off to a case or a Detection Rule | No | Yes | Yes |
 | Comment | Yes | Yes | Yes |
 
 An archived hunt allows nothing.
 
-## Permissions
+## Who can do what
 
-| Action | Permission |
+An administrator grants these in roles. The names are the ones listed under **Identity & Access**, **Permissions**. See [Permissions](../reference/permissions.md).
+
+| To | You need |
 | --- | --- |
-| View hunts, received packages and activity | `hunts:read` |
+| See hunts, received packages and activity | `hunts:read` |
 | **Plan a hunt**, **Start hunt**, steps, notes, findings, **Add to hunt**, **Link to hunt**, **Pivot**, **Plan follow-up hunt** | `hunts:manage` |
 | **Assign owner and collaborators** | `hunts:share` |
 | **Conclude hunt**, hand findings off | `hunts:conclude` |
-| Create a case on conclusion or from findings | `hunts:conclude`, `cases:read` and `cases:create` |
+| Create a case when concluding or from findings | `hunts:conclude`, `cases:read` and `cases:create` |
 | Link an existing case | `hunts:conclude`, `cases:read` and `cases:update` |
 | **Create Detection Rule** from a finding or a linked search | `hunts:conclude`, `detection_rules:read` and `detection_rules:manage` |
+| Choose Data Views in the scope | `data_views:read` |
 | **Post comment** | `hunts:read`, and being the owner or a collaborator, or holding `hunts:manage` |
 
-## Troubleshooting
+## If something goes wrong
 
-| Message | Cause and fix |
-| --- | --- |
-| **Requires hunts:manage.** | Your role cannot plan or work hunts. |
-| `CONFLICT`: `assign an owner before starting this hunt` | A package created the hunt. Assign an owner first. |
-| `CONFLICT`: `this hunt is already active` | The hunt was started already. |
-| `CONFLICT`: `start the hunt before concluding it` | Select **Start hunt** first. |
-| `CONFLICT`: `start the hunt before collecting results, evidence or findings` | The hunt is still planned. |
-| `CONFLICT`: `record at least one finding before concluding the hypothesis as confirmed` | Record a finding, or choose another outcome. |
-| `CONFLICT`: `a concluded hunt is immutable; start a follow-up hunt` | Select **Plan follow-up hunt**. |
-| `CONFLICT`: `the hunt changed; reload before applying this command` | Someone else changed the hunt. Reload it and repeat the action. |
-| `CONFLICT`: `this hunt was archived when the package it came from was recalled; it is read-only` | The package was recalled in Forecast. |
-| `VALIDATION_001`: `select at most 64 distinct ATT&CK techniques` | Remove duplicate or extra technique IDs. |
-| `VALIDATION_001`: `techniques must use T1234 or T1234.001 identifiers` | Use technique IDs, not names. |
-| `CONFLICT`: `that execution is already linked` | The execution is already under **Linked searches**. |
-| `VALIDATION_001`: `evidence snapshot exceeds 8 MiB` | Pin fewer records. |
-| **Only the owner, a collaborator or someone with hunts:manage can comment.** | Ask the owner to add you as a collaborator. |
+| You see | Why | What to do |
+| --- | --- | --- |
+| **Requires hunts:manage.** | Your role cannot plan or work hunts. | Ask an administrator for the permission. |
+| **No owner** | A received package created the hunt. | Select **Assign owner and collaborators**, then start the hunt. |
+| **Start the hunt to collect results, evidence and findings.** | The hunt is still planned. | Select **Start hunt**. |
+| **Confirmed** is refused | A confirmed hunt needs at least one finding. | Record a finding, or choose another outcome. |
+| Your change is refused because the hunt changed | Someone else changed the hunt first. | Reload the hunt and apply the change again. |
+| A concluded hunt cannot be changed | Concluded hunts are frozen. | Select **Plan follow-up hunt**. |
+| **Archived** | Forecast recalled the package before anyone worked the hunt. | Nothing: the hunt is read-only. |
+| The techniques are refused | A technique is not an ID such as T1110 or T1558.003, is listed twice, or there are more than 64. | Use technique IDs, each once. |
+| The evidence is refused as too large | The snapshot is over 8 MiB. | Pin fewer records. |
+| **Only the owner, a collaborator or someone with hunts:manage can comment.** | You are not on the hunt's team. | Ask the owner to add you as a collaborator. |
 
 ## Next steps
 

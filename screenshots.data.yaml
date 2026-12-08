@@ -1,0 +1,1094 @@
+# Screenshots for the Atlas data ingest and data management pages (data-ingest/*, data-management/*).
+# Captured by scripts/docs/capture_docs_screenshots.py; format at the top of that script.
+# Mocks under .capture/atlas-data-*.json stand in where the local stack has no such records yet
+# (governed sources, HTTP collectors); they copy the Console's response contracts exactly.
+
+# Configure sources (data-ingest/sources.md)
+- file: atlas-data-sources.webp
+  route: /console/atlas/collector-sources
+  wait_for: ":text-is('Branch firewall syslog')"
+  mocks:
+    - match: "**/api/v1/sources?*"
+      file: .capture/atlas-data-sources.json
+  replace:
+    - ["http://127.0.0.1:8090", "https://polarstrike.example.com"]
+  callouts:
+    - target: "role=tablist >> nth=0"
+      side: right
+    - target: "role=button[name='Lifecycle: all selected']"
+      side: top
+    - target: "role=button[name='New source draft']"
+      side: top
+    - target: "table tbody tr:has-text('Proxy access logs')"
+      side: bottom
+  alt: "The Sources tab of Collection: a search box, Lifecycle, Readiness and Type filters, the New source draft button and five sources with their lifecycle, readiness and health"
+  caption: "The Sources tab lists every governed source and how far it is from collecting."
+
+- file: atlas-data-source-draft.webp
+  route: /console/atlas/collector-sources
+  wait_for: ":text-is('Branch firewall syslog')"
+  mocks:
+    - match: "**/api/v1/sources?*"
+      file: .capture/atlas-data-sources.json
+  steps:
+    - click: "role=button[name='New source draft']"
+    - wait_for: "role=dialog >> #source-draft-name"
+    - fill: ["#source-draft-name", "Mail gateway logs"]
+    - fill: ["#source-draft-purpose", "Inbound and outbound mail decisions, used by the phishing and data loss rules."]
+  callouts:
+    - target: "#source-draft-integration"
+      side: left
+    - target: "#source-draft-name"
+      side: left
+    - target: "#source-draft-input-kind"
+      side: bottom
+    - target: "#source-draft-environment"
+      side: left
+    - target: "#source-draft-purpose"
+      side: left
+    - target: "#source-draft-criticality"
+      side: left
+    - target: "#source-draft-sensitivity"
+      side: bottom
+  alt: "The New source draft sheet with the Integration list, Source name, Input kind, Environment, Operational purpose, Criticality and Sensitivity fields"
+  caption: "A draft records what the source is and why it matters, before anything collects."
+
+- file: atlas-data-source-page.webp
+  route: /console/atlas/sources/5a5a0000-0000-4000-8000-000000000003
+  wait_for: "role=heading[name='Linux authentication logs']"
+  mocks: &source_page_mocks
+    - match: "**/api/v1/sources/5a5a0000-0000-4000-8000-000000000003"
+      file: .capture/atlas-data-source-linux.json
+    - match: "**/api/v1/sources/5a5a0000-0000-4000-8000-000000000001"
+      file: .capture/atlas-data-source-firewall.json
+    - match: "**/api/v1/sources/5a5a0000-0000-4000-8000-000000000005"
+      file: .capture/atlas-data-source-proxy.json
+    - match: "**/api/v1/sources/*/events"
+      file: .capture/atlas-data-empty-list.json
+    - match: "**/api/v1/sources/*/connection-tests"
+      file: .capture/atlas-data-empty-list.json
+    - match: "**/api/v1/sources/*/sample-evaluations"
+      file: .capture/atlas-data-empty-list.json
+    - match: "**/api/v1/sources/*/activations"
+      file: .capture/atlas-data-empty-list.json
+    - match: "**/api/v1/sources/*/lifecycle-operations"
+      file: .capture/atlas-data-empty-list.json
+    - match: "**/api/v1/sources/*/reassignments"
+      file: .capture/atlas-data-empty-list.json
+    - match: "**/api/v1/sources/*/health/issues"
+      file: .capture/atlas-data-empty-list.json
+    - match: "**/api/v1/sources/*/backfill/jobs*"
+      file: .capture/atlas-data-empty-items.json
+    - match: "**/api/v1/sources/*/activation/preview"
+      file: .capture/atlas-data-source-activation-preview.json
+  callouts:
+    - target: "role=button[name='Configure']"
+      side: left
+    - target: "role=button[name='Activate'] >> nth=0"
+      side: bottom
+    - target: "role=button[name='More source actions']"
+      side: bottom
+    - target: ":text-is('Runs on') >> nth=0"
+      side: top
+    - target: "nav[aria-label='Source sections']"
+      side: top
+    - target: ":text-is('Next step')"
+      side: right
+    - target: ":text-is('Readiness') >> nth=1"
+      side: right
+  alt: "A source page: Configure, Activate and More source actions in the header, the Lifecycle, Readiness, Runs on and First events facts, the section menu, the Next step guide and the Readiness checks"
+  caption: "The source page guides a source from draft to its first stored event."
+
+- file: atlas-data-source-configure.webp
+  route: /console/atlas/sources/5a5a0000-0000-4000-8000-000000000005
+  wait_for: "role=heading[name='Proxy access logs']"
+  mocks: *source_page_mocks
+  steps:
+    - click: "role=button[name='Configure'] >> nth=0"
+    - wait_for: "role=dialog"
+  callouts:
+    - target: "role=dialog >> :text-is('Destination index')"
+      side: left
+    - target: "role=dialog >> :text-is('Pipeline version')"
+      side: top
+    - target: "role=dialog >> role=button[name='Create testing version']"
+      side: top
+  alt: "The Configure sheet of a source: the destination Index and pipeline version, and the Create testing version button"
+  caption: "Configuring a source creates a testing version; nothing collects yet."
+
+- file: atlas-data-source-activate.webp
+  route: /console/atlas/sources/5a5a0000-0000-4000-8000-000000000003
+  wait_for: "role=heading[name='Linux authentication logs']"
+  mocks: *source_page_mocks
+  steps:
+    - click: "role=button[name='Activate'] >> nth=0"
+    - wait_for: "role=dialog >> :text-is('All pre-deployment gates passed')"
+  callouts:
+    - target: "role=dialog >> :text-is('Deployment preview')"
+      side: left
+    - target: "role=dialog >> :text-is('All pre-deployment gates passed')"
+      side: left
+    - target: "role=dialog >> :text-is('Estimated usage')"
+      side: left
+    - target: "role=dialog >> role=button[name='More actions']"
+      side: left
+  alt: "The Activate sheet of a source: the deployment preview, the activation gates all passed, the estimated usage and More actions"
+  caption: "Activation shows what will run where, and what it will cost, before it starts."
+
+- file: atlas-data-source-actions.webp
+  route: /console/atlas/sources/5a5a0000-0000-4000-8000-000000000001
+  wait_for: "role=heading[name='Branch firewall syslog']"
+  mocks: *source_page_mocks
+  steps:
+    - click: "role=button[name='More source actions']"
+    - wait_for: "role=menu"
+  callouts:
+    - target: "role=menu"
+      side: left
+  alt: "The More source actions menu of an active source: Recover source collection, Move to another collector, Pause collection, Quarantine source and Retire source"
+  caption: "Pause, move, quarantine or retire a source from its page."
+
+- file: atlas-data-http-collectors.webp
+  route: /console/atlas/collector-sources?tab=http
+  wait_for: ":text-is('expense-app-audit')"
+  mocks:
+    - match: "**/api/v1/collectors*"
+      file: .capture/atlas-data-http-collectors.json
+  replace:
+    - ["http://127.0.0.1:8090", "https://polarstrike.example.com"]
+  callouts:
+    - target: "role=button[name='Status: all selected']"
+      side: top
+    - target: "role=link[name='Build a pack']"
+      side: top
+    - target: "table tbody tr >> nth=2 >> td >> nth=2"
+      side: bottom
+    - target: "table tbody tr >> nth=2 >> :text-is('Switched off')"
+      side: bottom
+  alt: "The HTTP collectors tab: three HTTP collectors with the URL senders post to, their destination Index, status and last event, a Status filter and the Build a pack button"
+  caption: "HTTP collectors receive events that outside systems push to Atlas."
+
+# Add and manage telemetry inputs (data-ingest/collector-inputs.md)
+- file: atlas-data-inputs.webp
+  route: /console/atlas/collector-sources?tab=inputs
+  wait_for: "table tbody tr"
+  callouts:
+    - target: "role=button[name='Type: all selected']"
+      side: bottom
+    - target: "role=button[name='Test parsing']"
+      side: top
+    - target: ":text-is('Install source pack')"
+      side: top
+    - target: "role=link[name='Build a pack']"
+      side: top
+    - target: "table tbody tr >> nth=9 >> :text-is('Managed')"
+      side: bottom
+  alt: "The Inputs tab of Collection: a search box, Type, Policy, Runs on, Added by and Status filters, the Test parsing, Install source pack and Build a pack buttons and the inputs a pack added"
+  caption: "The Inputs tab lists every input your Nodes run and where its events go."
+
+- file: atlas-data-input-sheet.webp
+  route: /console/atlas/collector-sources?tab=inputs
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=0"
+    - wait_for: "role=dialog"
+  callouts:
+    - target: "role=dialog >> :text-is('Source coordinate')"
+      side: left
+    - target: "role=dialog >> :text-is('Operational evidence')"
+      side: left
+    - target: "role=dialog >> :text-is('Adapter policy')"
+      side: left
+    - target: "role=dialog >> role=button[name='More actions']"
+      side: left
+    - target: "role=dialog >> role=button[name='Edit input']"
+      side: top
+  alt: "The sheet of one input: where it runs, its status, input kind, origin and destination Index, what it has collected, its collection policy, More actions and the Edit input button"
+  caption: "Open an input to see where it runs and what it has collected."
+
+- file: atlas-data-test-parsing.webp
+  route: /console/atlas/collector-sources?tab=inputs
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Test parsing']"
+    - wait_for: "role=dialog"
+    - click: "role=dialog >> role=combobox[name='Index']"
+    - click: "role=option[name='windows']"
+    - fill: ["role=dialog >> textarea", "{\"EventID\": 4625, \"Channel\": \"Security\", \"Computer\": \"srv-app-02.corp.example.com\", \"TargetUserName\": \"svc-backup\", \"IpAddress\": \"203.0.113.45\"}\n{\"EventID\": 4624, \"Channel\": \"Security\", \"Computer\": \"srv-app-02.corp.example.com\", \"TargetUserName\": \"jdoe\", \"LogonType\": 10}"]
+  callouts:
+    - target: "role=dialog >> role=combobox[name='Index']"
+      side: left
+    - target: "role=dialog >> textarea"
+      side: left
+    - target: "role=dialog >> role=button[name='Run test']"
+      side: top
+  alt: "The Test parsing sheet: the windows Index chosen, two sample Windows events pasted one per line, and the Run test button"
+  caption: "Test parsing shows how an Index parses sample lines, without storing them."
+
+- file: atlas-data-collectors.webp
+  route: /console/atlas/collector-sources?tab=collectors
+  wait_for: ":text-is('collector-03')"
+  mocks:
+    - match: "**/api/v1/nodes"
+      file: .capture/atlas-data-nodes.json
+  steps:
+    - scroll: "role=heading[name='Nodes']"
+    - wait_ms: 500
+  callouts:
+    - target: "role=button[name='Health: all selected']"
+      side: top
+    - target: "role=columnheader[name=/Reported config state/]"
+      side: top
+  alt: "The Nodes list of the Collectors tab: three collector Nodes with their roles, host, version, Node Policy, health, reported configuration state, status and last heartbeat, and a Health filter"
+  caption: "The Collectors tab lists the Nodes that collect for Atlas and whether each is healthy."
+
+# Fix failed events (data-ingest/fix-failed-events.md)
+- file: atlas-data-failed-events.webp
+  route: /console/atlas/collector-sources?tab=failed-events
+  wait_for: "td:has-text('did not match')"
+  mocks: &failed_event_mocks
+    - match: "**/api/v1/pipelines/recovery/dead-letters?*"
+      file: .capture/atlas-data-dead-letters.json
+    - match: "**/api/v1/pipelines/recovery/dead-letters/groups?*by=pipeline*"
+      file: .capture/atlas-data-dead-letter-groups-pipeline.json
+    - match: "**/api/v1/pipelines/recovery/dead-letters/groups?*by=source*"
+      file: .capture/atlas-data-dead-letter-groups-source.json
+    - match: "**/api/v1/pipelines/recovery/dead-letters/groups?*by=error*"
+      file: .capture/atlas-data-dead-letter-groups-error.json
+    - match: "**/api/v1/pipelines/5a5a0000-0000-4000-8000-0000000003e9"
+      file: .capture/atlas-data-pipeline-firewall.json
+  callouts:
+    - target: "input[placeholder='Search failed events']"
+      side: bottom
+    - target: "role=button[name=/^State/]"
+      side: top
+    - target: "select[aria-label='Group by']"
+      side: top
+    - target: "role=button[name=/^Pipeline/]"
+      side: top
+    - target: "table tbody tr >> nth=0 >> td >> nth=5"
+      side: right
+  alt: "The Failed events tab: five unresolved failed events with their pipeline, source, Index, processor, failure, occurrences, state and last seen, and the search, State, Group by and Pipeline filters"
+  caption: "Failed events are records a parser could not read, kept until someone replays or resolves them."
+
+- file: atlas-data-failed-event-sheet.webp
+  route: /console/atlas/collector-sources?tab=failed-events
+  wait_for: "td:has-text('did not match')"
+  mocks: *failed_event_mocks
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=5"
+    - wait_for: "role=dialog >> :text-is('Failure evidence')"
+  callouts:
+    - target: "role=dialog >> :text-is('Failure evidence')"
+      side: left
+    - target: "role=dialog >> :text-is('Evidence identity')"
+      side: left
+    - target: "role=dialog >> :text-is('Safe preview')"
+      side: left
+    - target: "role=dialog >> role=button[name='Replay after a fix']"
+      side: top
+  alt: "A failed event: its state, pipeline, Index, failure reason, failed processor, occurrences and first and last seen, the Index that keeps it, a safe preview of its field names and the Replay after a fix button"
+  caption: "A failed event shows why it failed without exposing the raw record."
+
+- file: atlas-data-replay-sheet.webp
+  route: /console/atlas/collector-sources?tab=failed-events
+  wait_for: "td:has-text('did not match')"
+  mocks: *failed_event_mocks
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=5"
+    - wait_for: "role=dialog >> role=button[name='Replay after a fix']"
+    - click: "role=dialog >> role=button[name='Replay after a fix']"
+    - wait_for: "role=dialog >> :text-is('Replay policy')"
+  callouts:
+    - target: "role=dialog >> :text-is('Failed under')"
+      side: left
+      box: false
+    - target: "role=dialog >> role=combobox[name='Target parser version']"
+      side: left
+    - target: "#pipeline-replay-destination"
+      side: bottom
+    - target: "role=dialog >> :text-is('Detection evaluation')"
+      side: left
+      box: false
+    - target: "#pipeline-replay-reason"
+      side: left
+    - target: "role=dialog >> role=button[name='Prepare review']"
+      side: top
+  alt: "The Prepare bounded replay sheet: the version the event failed under, the target parser version, the destination policy, detection and notifications suppressed, the reason and the Prepare review button"
+  caption: "A replay runs one failed event through a fixed parser version, with detections and notifications off."
+
+- file: atlas-data-parser-rollouts.webp
+  route: /console/atlas/collector-sources?tab=rollouts
+  wait_for: ":text-is('expense-audit')"
+  mocks: &rollout_mocks
+    - match: "**/api/v1/pipelines/recovery/rollouts?*"
+      file: .capture/atlas-data-rollouts.json
+    - match: "**/api/v1/pipelines/recovery/rollouts/5a5a0000-0000-4000-8000-0000000005dd"
+      file: .capture/atlas-data-rollout-expense.json
+  callouts:
+    - target: "input[placeholder='Search parser rollouts']"
+      side: top
+    - target: "role=button[name='State: all selected']"
+      side: top
+    - target: "table tbody tr >> nth=0 >> td >> nth=2"
+      side: bottom
+    - target: "table tbody tr >> nth=0 >> td >> nth=4"
+      side: bottom
+  alt: "The Parser rollouts tab: three parser rollouts with their pipeline, Index, state, target version, observed Indexers, failures and when they last changed"
+  caption: "Parser rollouts show how each new parser version reached the Indexers."
+
+- file: atlas-data-rollout-sheet.webp
+  route: /console/atlas/collector-sources?tab=rollouts
+  wait_for: ":text-is('expense-audit')"
+  mocks: *rollout_mocks
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=0"
+    - wait_for: "role=dialog >> :text-is('Indexer observations')"
+  callouts:
+    - target: "role=dialog >> :text-is('Rollout coordinate')"
+      side: left
+    - target: "role=dialog >> :text-is('Indexer observations')"
+      side: left
+    - target: "role=dialog >> role=button[name='More actions']"
+      side: left
+  alt: "A parser rollout: its state, destination Index and target version, each Indexer's observation of the new version, and More actions with Cancel rollout"
+  caption: "A rollout lists each Indexer and whether it already runs the new parser version."
+
+# Install a pack (data-ingest/packs.md)
+- file: atlas-data-packs-catalog.webp
+  route: /console/atlas/packs
+  wait_for: "role=button[name='Review Windows']"
+  steps:
+    - wait_ms: 1000
+  callouts:
+    - target: "[aria-label='Search packs']"
+      side: bottom
+    - target: "[aria-label='Sort packs']"
+      side: bottom
+    - target: ":text-is('Review') >> nth=1"
+      side: right
+  alt: "The Catalog tab of Packs: the list of shelves and categories, a search box, the sort order and pack cards with their state and a Review link"
+  caption: "The catalog lists every pack Atlas ships. Installed packs show their state on the card."
+
+- file: atlas-data-pack-sheet.webp
+  route: /console/atlas/packs
+  wait_for: "role=button[name='Review Windows']"
+  steps:
+    - click: "role=button[name='Review Windows']"
+    - wait_for: "role=dialog >> :text-is('What it installs')"
+    - wait_ms: 1500
+  callouts:
+    - target: "role=dialog >> role=tablist"
+      side: left
+    - target: "role=dialog >> :text-is('Unsigned, allowed by policy')"
+      side: right
+    - target: "role=dialog >> :text-is('What it installs') >> nth=0"
+      side: right
+    - target: "role=dialog >> role=button[name='Configure']"
+      side: top
+  alt: "The sheet of the Windows pack: its Overview, Contents, ATT&CK, Configuration and Versions tabs, its trust, what it installs and the Configure button"
+  caption: "Open a pack to read what it installs and collects before you install it."
+
+- file: atlas-data-pack-configuration.webp
+  route: /console/atlas/packs
+  wait_for: "role=button[name='Review Windows']"
+  steps:
+    - click: "role=button[name='Review Windows']"
+    - wait_for: "role=dialog >> :text-is('What it installs')"
+    - click: "role=dialog >> role=tab[name=/^Configuration/]"
+    - wait_for: "role=dialog >> :text-is('Primary channel')"
+    - wait_ms: 1500
+  callouts:
+    - target: "role=dialog >> role=tab[name=/^Configuration/]"
+      side: bottom
+    - target: "role=dialog >> :text-is('Data source') >> nth=0"
+      side: left
+      box: false
+    - target: "role=dialog >> [id^='param-'] >> nth=0"
+      side: left
+    - target: "role=dialog >> role=button[name='Configure']"
+      side: top
+  alt: "The Configuration tab of the Windows pack: the Data source settings with the Primary channel and the Configure button"
+  caption: "Configuration holds the settings you choose when you install a pack."
+
+- file: atlas-data-packs-installed.webp
+  route: /console/atlas/packs?tab=installed
+  wait_for: "table tbody tr"
+  callouts:
+    - target: "role=button[name='Type: all selected']"
+      side: top
+    - target: "role=button[name=/^Trust/]"
+      side: top
+    - target: "role=button[name='Import pack']"
+      side: top
+    - target: "table tbody tr:has-text('Windows')"
+      side: bottom
+  alt: "The Installed tab of Packs: a search box, the Type and Trust filters, the Build a pack and Import pack buttons and the installed packs with their type, version, trust, source and install time"
+  caption: "The Installed tab lists the packs in your realm and how far each can be trusted."
+
+- file: atlas-data-pack-installed-sheet.webp
+  route: /console/atlas/packs?tab=installed
+  wait_for: "table tbody tr:has-text('Windows')"
+  steps:
+    - click: "table tbody tr:has-text('Windows') >> td >> nth=1"
+    - wait_for: "role=dialog >> :text-is('Assets and readiness')"
+    - wait_ms: 2000
+  callouts:
+    - target: "role=dialog >> role=tablist[name='Pack detail sections']"
+      side: left
+    - target: "role=dialog >> :text-is('Trust') >> nth=0"
+      side: left
+    - target: "role=dialog >> nav[aria-label='Sections']"
+      side: left
+    - target: "role=dialog >> role=button[name='More actions']"
+      side: top
+    - target: "role=dialog >> role=button[name=/^Upgrade/]"
+      side: top
+  alt: "The sheet of the installed Windows pack: its tabs, its version, trust and source, the Assets and readiness and Inputs sections, More actions and the Upgrade button"
+  caption: "Open an installed pack to see what it manages and change it."
+
+- file: atlas-data-pack-configure.webp
+  route: /console/atlas/packs?tab=installed
+  wait_for: "table tbody tr:has-text('Windows')"
+  steps:
+    - click: "table tbody tr:has-text('Windows') >> td >> nth=1"
+    - wait_for: "role=dialog >> :text-is('Assets and readiness')"
+    - click: "role=dialog >> role=button[name='More actions']"
+    - click: "role=menuitem[name='Configure']"
+    - wait_for: "role=dialog >> :text-is('Input switches')"
+    - wait_ms: 2000
+  callouts:
+    - target: "role=dialog >> :text-is('Parameters') >> nth=0"
+      side: left
+    - target: "role=dialog >> [id^='param-'] >> nth=0"
+      side: left
+    - target: "role=dialog >> role=button[name='Preview changes']"
+      side: top
+  alt: "The Configure sheet of the Windows pack: its parameters with the Primary channel first, and the Preview changes button"
+  caption: "Configure changes a pack's parameters, input switches and placement. Nothing changes until you apply the previewed plan."
+
+- file: atlas-data-pack-revisions.webp
+  route: /console/atlas/packs?tab=installed
+  wait_for: "table tbody tr:has-text('Windows')"
+  steps:
+    - click: "table tbody tr:has-text('Windows') >> td >> nth=1"
+    - wait_for: "role=dialog >> :text-is('Assets and readiness')"
+    - click: "role=dialog >> role=tab[name='Revisions']"
+    - wait_for: "role=dialog >> table[aria-label='Pack revisions'] >> tbody tr"
+    - wait_ms: 1500
+  callouts:
+    - target: "role=dialog >> role=button[name=/^Change: /]"
+      side: top
+    - target: "role=dialog >> table[aria-label='Pack revisions'] >> tbody tr >> nth=0 >> td >> nth=0"
+      side: left
+    - target: "role=dialog >> table[aria-label='Pack revisions'] >> tbody tr >> nth=0 >> td >> nth=4"
+      side: bottom
+    - target: "role=dialog >> table[aria-label='Pack revisions'] >> th:has-text('Applied')"
+      side: top
+  alt: "The Revisions tab of the Windows pack: the Change filter and each revision with its version, change, status, whether its archive is retained and its applied, skipped and failed counts"
+  caption: "Every install, upgrade, configuration and rollback is a revision you can return to."
+
+- file: atlas-data-pack-health.webp
+  route: /console/atlas/packs?tab=installed
+  wait_for: "table tbody tr:has-text('Windows')"
+  steps:
+    - click: "table tbody tr:has-text('Windows') >> td >> nth=1"
+    - wait_for: "role=dialog >> :text-is('Assets and readiness')"
+    - click: "role=dialog >> role=tab[name='Health']"
+    - wait_for: "role=dialog >> nav[aria-label='Pack health']"
+    - wait_ms: 2500
+  callouts:
+    - target: "role=dialog >> nav[aria-label='Pack health']"
+      side: left
+    - target: "role=dialog >> role=button[name=/^Health: /]"
+      side: top
+    - target: "role=dialog >> table[aria-label='Pack asset health'] >> tbody tr >> nth=0 >> td >> nth=0"
+      side: left
+  alt: "The Health tab of the Windows pack: the Content and Inputs sections, the Health filter and each asset with its health, the evidence for it and when it was last observed"
+  caption: "Health shows, asset by asset and input by input, whether the pack's content works."
+
+- file: atlas-data-pack-rollout-stage.webp
+  route: /console/atlas/packs?tab=installed
+  wait_for: "table tbody tr:has-text('Windows')"
+  steps:
+    - click: "table tbody tr:has-text('Windows') >> td >> nth=1"
+    - wait_for: "role=dialog >> :text-is('Assets and readiness')"
+    - click: "role=dialog >> role=tab[name='Rollout']"
+    - click: "role=dialog >> role=button[name='Stage rules']"
+    - wait_for: "role=dialog >> :text-is('Promotion gate')"
+    - wait_ms: 2000
+  callouts:
+    - target: "role=dialog >> role=button[name='Add ring']"
+      side: left
+    - target: "role=dialog >> #ring-name-0"
+      side: left
+    - target: "role=dialog >> role=button[name='Assign all to the last ring']"
+      side: top
+  alt: "The Stage rules sheet of the Windows pack: Add ring, the first ring's name, and the rule assignment with Assign all to the last ring and the ring of each Detection Rule"
+  caption: "Stage a pack's Detection Rules to enable them ring by ring, each ring only when the earlier ones pass the gate."
+
+- file: atlas-data-pack-trust.webp
+  route: /console/atlas/packs?tab=trust
+  wait_for: ":text-is('Example Detection Lab')"
+  mocks:
+    - match: "**/api/v1/packs/publishers"
+      file: .capture/atlas-data-pack-publishers.json
+  callouts:
+    - target: ":text-is('Require verified signatures')"
+      side: left
+      box: false
+    - target: ":text-is('Allow packs authored in this realm')"
+      side: left
+      box: false
+    - target: "table tbody tr >> nth=0 >> td >> nth=0"
+      side: left
+  alt: "The Trust tab of Packs: the Require verified signatures and Allow packs authored in this realm switches, and two trusted publishers with their algorithm, public key, status and the date they were added"
+  caption: "The Trust tab decides which pack archives your realm installs."
+
+- file: atlas-data-pack-import.webp
+  route: /console/atlas/packs?tab=installed
+  wait_for: "table tbody tr"
+  steps:
+    - click: "role=button[name='Import pack']"
+    - wait_for: "#pack-source"
+  callouts:
+    - target: "#pack-source"
+      side: left
+    - target: "role=dialog >> :text-is('Choose pack archive')"
+      side: bottom
+    - target: "role=dialog >> role=button[name='Review package']"
+      side: top
+  alt: "The Import pack sheet with the Source list set to a local .zip archive, the Choose pack archive control and the Review package button"
+  caption: "Import a pack archive that is not in the catalog. Atlas reviews it before anything installs."
+
+# Build a custom pack (data-ingest/build-a-custom-pack.md)
+- file: atlas-data-pack-builder-home.webp
+  route: /console/atlas/packs/builder
+  wait_for: ":text-is('Badge readers')"
+  mocks:
+    - match: "**/api/v1/packs/drafts?*"
+      file: .capture/atlas-data-pack-drafts.json
+  callouts:
+    - target: "[aria-label='Pack builder views'] >> role=button[name='Built packs']"
+      side: right
+    - target: ":text-is('New pack')"
+      side: left
+    - target: "table tbody tr >> nth=0 >> :text-is('Branch firewall')"
+      side: bottom
+    - target: "table tbody tr >> nth=0 >> td >> nth=3"
+      side: right
+  alt: "The Pack builder page: the Drafts and Built packs views, the New pack button and three drafts with their version, what they continue, problems to fix, versions kept and when they were saved"
+  caption: "The pack builder keeps every pack you are building as a draft."
+
+- file: atlas-data-pack-builder-draft.webp
+  route: /console/atlas/packs/builder?draft=5a5a0000-0000-4000-8000-00000000076d
+  wait_for: "role=heading[name='Branch firewall']"
+  mocks: &draft_mocks
+    - match: "**/api/v1/packs/drafts?*"
+      file: .capture/atlas-data-pack-drafts.json
+    - match: "**/api/v1/packs/drafts/5a5a0000-0000-4000-8000-00000000076d"
+      file: .capture/atlas-data-pack-draft.json
+    - match: "**/api/v1/packs/drafts/5a5a0000-0000-4000-8000-00000000076d/versions"
+      file: .capture/atlas-data-pack-draft-versions.json
+  steps:
+    - wait_ms: 2000
+  callouts:
+    - target: "nav[aria-label='Pack sections'] >> visible=true"
+      side: top
+    - target: ":text-is('1 to fix')"
+      side: right
+    - target: "role=button[name='More draft actions']"
+      side: left
+    - target: "role=button[name='Review and install']"
+      side: bottom
+    - target: ":text-is('Index name')"
+      side: right
+    - target: "role=button[name='Add input']"
+      side: top
+  alt: "A pack draft in the pack builder: the section list, the Problems count, More draft actions, Review and install, the Index name and Add input in the Data source section"
+  caption: "A draft holds everything the pack will install. It saves by itself as you work."
+
+- file: atlas-data-pack-builder-parsing.webp
+  route: /console/atlas/packs/builder?draft=5a5a0000-0000-4000-8000-00000000076d&section=parsing
+  wait_for: "role=heading[name='Branch firewall']"
+  mocks: *draft_mocks
+  steps:
+    - wait_ms: 2500
+  callouts:
+    - target: "role=button[name='Add parser']"
+      side: left
+    - target: "role=button[name='Open sample events']"
+      side: left
+    - target: "select[aria-label='When an event cannot be parsed']"
+      side: top
+    - target: "role=button[name='Add processor']"
+      side: bottom
+    - target: "table[aria-label='Parser'] tbody tr >> nth=1 >> :text-is('Dissect')"
+      side: left
+  alt: "The Parsing section of the Branch firewall draft: Add parser, the sample events notice, what happens to an event that cannot be parsed, Add processor and the five processors of the parser"
+  caption: "The parser runs each event through its processors in order."
+
+- file: atlas-data-pack-builder-review.webp
+  route: /console/atlas/packs/builder?draft=5a5a0000-0000-4000-8000-00000000076d&section=review
+  wait_for: "role=heading[name='Branch firewall']"
+  mocks: *draft_mocks
+  steps:
+    - wait_ms: 2500
+    - click: "nav[aria-label='Pack sections'] >> visible=true >> :text-is('Review')"
+    - wait_for: "table[aria-label='Problems to fix'] >> tbody tr"
+    - wait_ms: 1500
+  callouts:
+    - target: "table[aria-label='Problems to fix'] >> tbody tr >> nth=0 >> td >> nth=0"
+      side: bottom
+      box: false
+    - target: "table[aria-label='Problems to fix'] >> tbody tr >> nth=0 >> td >> nth=1"
+      side: bottom
+      box: false
+    - target: "table[aria-label='Problems to fix'] >> tbody tr >> nth=0 >> td >> nth=2"
+      side: top
+      box: false
+  alt: "The Review section of the Branch firewall draft: the problem left to fix, the section it is in and who found it"
+  caption: "Review lists what is left to fix. Once nothing is, it lists what the pack ships."
+
+# Manage Indexes (data-management/indexes.md)
+- file: atlas-data-indexes.webp
+  route: /console/atlas/data/indexes
+  wait_for: "table tbody tr >> :text-is('main')"
+  callouts:
+    - target: "role=button[name=/Request cryptographic erase/]"
+      side: left
+    - target: ":text-is('Default')"
+      side: right
+    - target: "table tbody tr:has-text('alerts') >> :text-is('System')"
+      side: right
+  alt: "The Indexes page: a search box, the Type filter, the Create index button and the Indexes with their description, retention, storage stages and last change"
+  caption: "Indexes lists every Index in the realm. Badges mark the default and system Indexes."
+
+- file: atlas-data-index-sheet.webp
+  route: /console/atlas/data/indexes
+  wait_for: "table tbody tr >> :text-is('main')"
+  steps:
+    - click: "table tbody tr >> td >> :text-is('main')"
+    - wait_for: "role=dialog >> :text-is('Stored data')"
+    - wait_ms: 1500
+  callouts:
+    - target: "role=dialog >> :text-is('Kept for')"
+      side: right
+    - target: "role=dialog >> [aria-label='Index sections']"
+      side: left
+    - target: "role=dialog >> ol[aria-label='Storage lifecycle']"
+      side: left
+    - target: "role=dialog >> :text-is('Stored data')"
+      side: left
+      box: false
+    - target: "role=dialog >> role=button[name='More actions']"
+      side: left
+  alt: "The sheet of the main Index: its type, stored size, events and retention, the section list, the storage lifecycle, the stored data the Indexers reported, More actions and the Edit button"
+  caption: "Open an Index to see how long it keeps data and what the Indexers store."
+
+- file: atlas-data-index-create.webp
+  route: /console/atlas/data/indexes
+  wait_for: "table tbody tr >> :text-is('main')"
+  steps:
+    - click: "role=button[name='Create index']"
+    - wait_for: "#idx-name"
+    - fill: ["#idx-name", "proxy_logs"]
+    - fill: ["textarea[name='idx-desc']", "Web proxy access logs from the branch offices"]
+    - click: "#idx-warm_after_days-on"
+    - wait_ms: 300
+  callouts:
+    - target: "#idx-name"
+      side: left
+    - target: "textarea[name='idx-desc']"
+      side: left
+    - target: "#idx-warm_after_days-on"
+      side: top
+    - target: "#idx-retention_days"
+      side: top
+    - target: "role=dialog >> role=group[name='Common retentions']"
+      side: left
+    - target: "role=dialog >> role=button[name='Create index']"
+      side: top
+  alt: "The Create index sheet with the name proxy_logs, a description, the Warm stage switched on, the Deleted after field, the Keep for presets and the Create index button"
+  caption: "A new Index needs a name and a storage lifecycle. The name cannot change later."
+
+- file: atlas-data-index-retention.webp
+  route: /console/atlas/data/indexes
+  wait_for: "table tbody tr >> :text-is('main')"
+  steps:
+    - click: "table tbody tr >> td >> :text-is('main')"
+    - wait_for: "role=dialog >> :text-is('Stored data')"
+    - click: "role=dialog >> role=button[name='Change retention']"
+    - wait_for: "#retention-retention_days"
+    - click: "role=dialog[name=/Change retention of/] >> role=group[name='Common retentions'] >> role=button[name='365 days']"
+    - wait_for: "role=dialog[name=/Change retention of/] >> :text-is('Records by day')"
+    - wait_ms: 1500
+  callouts:
+    - target: "#retention-retention_days"
+      side: top
+      box: false
+    - target: "role=dialog[name=/Change retention of/] >> role=group[name='Common retentions']"
+      side: left
+    - target: "role=dialog[name=/Change retention of/] >> :text-is('After the change')"
+      side: left
+    - target: "role=dialog[name=/Change retention of/] >> :text-is('What changes') >> nth=0"
+      side: left
+      box: false
+    - target: "role=dialog[name=/Change retention of/] >> role=button[name='Apply change']"
+      side: top
+  alt: "The Change retention sheet of the main Index with Keep for 365 days chosen, the lifecycle now and after the change, what changes for the stored records and the Apply change button"
+  caption: "Change retention works out what the new values do to the stored records before you apply them."
+
+- file: atlas-data-index-hold.webp
+  route: /console/atlas/data/indexes
+  wait_for: "table tbody tr >> :text-is('main')"
+  steps:
+    - click: "table tbody tr >> td >> :text-is('main')"
+    - wait_for: "role=dialog >> :text-is('Stored data')"
+    - click: "role=dialog >> [aria-label='Index sections'] >> role=button[name='Legal holds']"
+    - wait_for: "role=dialog >> role=button[name='Place hold']"
+    - click: "role=dialog >> role=button[name='Place hold']"
+    - wait_for: "#legal-hold-reference"
+    - fill: ["#legal-hold-reference", "MATTER-2026-0142"]
+    - fill: ["#legal-hold-authorized-by", "Office of the General Counsel"]
+    - fill: ["textarea[name='legal-hold-reason']", "Keep the records a pending contract dispute may need."]
+  callouts:
+    - target: "#legal-hold-scope"
+      side: left
+    - target: "#legal-hold-authority-kind"
+      side: left
+    - target: "#legal-hold-reference"
+      side: top
+    - target: "#legal-hold-authorized-by"
+      side: left
+    - target: "textarea[name='legal-hold-reason']"
+      side: left
+    - target: "role=dialog[name=/Place a legal hold/] >> role=button[name='Place hold']"
+      side: top
+  alt: "The Place a legal hold sheet: Hold covers set to the whole Index, the Authority, the reference MATTER-2026-0142, who authorised it, the reason and the Place hold button"
+  caption: "A legal hold keeps records past retention until it is released under the same reference."
+
+# Manage Data Views (data-management/data-views.md)
+- file: atlas-data-data-views.webp
+  route: /console/atlas/data/data-views
+  wait_for: "table tbody tr >> :text-is('Everything')"
+  callouts:
+    - target: "input[placeholder='Search data views']"
+      side: top
+    - target: "role=button[name='Type: all selected']"
+      side: top
+    - target: "role=button[name='Create data view']"
+      side: top
+    - target: "table tbody tr >> :text-is('Managed') >> nth=0"
+      side: left
+  alt: "The Data Views page: a search box, the Type filter, the Create data view button and the Data Views with their tags, Index patterns, fields, matched Indexes and last change"
+  caption: "Data Views lists every search scope people choose in Discover, dashboards and Detection Rules."
+
+- file: atlas-data-data-view-sheet.webp
+  route: /console/atlas/data/data-views
+  wait_for: "table tbody tr >> :text-is('Everything')"
+  steps:
+    - click: "table tbody tr >> :text-is('Everything')"
+    - wait_for: "role=dialog >> :text-is('What it searches')"
+    - wait_ms: 1500
+  callouts:
+    - target: "role=dialog >> [aria-label='Data view sections']"
+      side: top
+    - target: "role=dialog >> :text-is('Index patterns')"
+      side: left
+    - target: "role=dialog >> :text-is('Matched Indexes') >> nth=1"
+      side: left
+    - target: "role=dialog >> :text-is('Managed by')"
+      side: left
+    - target: "role=dialog >> role=button[name='More actions']"
+      side: left
+    - target: "role=dialog >> role=link[name='Open in Discover']"
+      side: top
+  alt: "The sheet of the Everything Data View: the section list, its Index patterns, the Indexes it matches, its time field, the pack that manages it, More actions and the Open in Discover button"
+  caption: "Open a Data View to see which Indexes it searches and who manages it."
+
+- file: atlas-data-data-view-create.webp
+  route: /console/atlas/data/data-views
+  wait_for: "table tbody tr >> :text-is('Everything')"
+  steps:
+    - click: "role=button[name='Create data view']"
+    - wait_for: "#dv-name"
+    - fill: ["#dv-name", "Windows hosts"]
+    - fill: ["#dv-desc", "Security, application and host events from the Windows hosts"]
+    - click: "#dv-patterns"
+    - wait_for: "input[placeholder='Search Indexes or enter a pattern']"
+    - fill: ["input[placeholder='Search Indexes or enter a pattern']", "win*"]
+    - click: "role=button[name=/^Use /]"
+    - press: Escape
+    - wait_ms: 800
+  callouts:
+    - target: "#dv-name"
+      side: left
+    - target: "#dv-desc"
+      side: left
+    - target: "#dv-patterns"
+      side: left
+    - target: "#dv-time"
+      side: top
+    - target: "role=dialog >> role=button[name='Create data view']"
+      side: top
+  alt: "The Create data view sheet with the name Windows hosts, a description, one pattern chosen in Indexes and patterns and the windows Index it matches, the Default time field and the Create data view button"
+  caption: "A Data View names the Indexes to search together and the time field to read them by."
+
+# Manage Indexers (data-management/indexers.md)
+- file: atlas-data-indexers.webp
+  route: /console/infrastructure/indexers
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/indexers"
+      file: .capture/atlas-data-indexers-list.json
+    - match: "**/api/v1/indexers?*"
+      file: .capture/atlas-data-indexers-list.json
+    - match: "**/api/v1/indexers/29f5c58e-6094-4911-b44a-8da597e4e6e2"
+      file: .capture/atlas-data-indexer-atlas.json
+    - match: "**/api/v1/indexers/ed38b03e-5e3a-4ca1-8348-a1c6e8b3d85b"
+      file: .capture/atlas-data-indexer-forecast.json
+  replace:
+    - ["localhost", "indexer.example.com"]
+  steps:
+    - wait_ms: 1500
+  callouts:
+    - target: "role=button[name='Product: all selected']"
+      side: top
+    - target: "role=button[name='Status: all selected']"
+      side: top
+    - target: "role=button[name='Decommissioned records']"
+      side: top
+    - target: "role=button[name=/^Add .*Indexer/]"
+      side: top
+    - target: "table tbody tr >> nth=1 >> td >> nth=2"
+      side: bottom
+    - target: "table tbody tr >> nth=1 >> td >> nth=4"
+      side: bottom
+  alt: "The Indexers tab under Infrastructure: the Product and Status filters, Decommissioned records, the Add Indexer button and two Indexers with their name, address, status, version, storage, Indexes and rates"
+  caption: "The Indexers tab lists every Indexer, the product it belongs to and whether it is online."
+
+- file: atlas-data-indexer-add.webp
+  route: /console/infrastructure/indexers?action=add&product=atlas
+  wait_for: "role=dialog"
+  mocks: &indexer_add_mocks
+    - match: "**/api/v1/indexers/enrollment-tokens"
+      file: .capture/atlas-data-indexer-token.json
+    - match: "**/api/v1/indexers/enrollment-tokens/*/status"
+      file: .capture/atlas-data-indexer-token-status.json
+    - match: "**/api/v1/indexers/enrollment-tokens/5a5a0000-0000-4000-8000-000000000709"
+      file: .capture/atlas-data-indexer-token-removed.json
+    - match: "**/api/v1/nodes/releases"
+      file: .capture/atlas-data-indexer-releases.json
+    - match: "**/api/v1/nodes/releases?*"
+      file: .capture/atlas-data-indexer-releases.json
+    - match: "**/api/v1/nodes/releases/5a5a0000-0000-4000-8000-00000000070a/installation"
+      file: .capture/atlas-data-indexer-installation.json
+  replace:
+    - ["http://127.0.0.1:8090", "https://polarstrike.example.com"]
+  steps:
+    - wait_for: "role=dialog >> :text-is('Waiting for Indexer to connect…')"
+    - wait_ms: 1500
+  callouts:
+    - target: "#add-indexer-os"
+      side: bottom
+    - target: "#add-indexer-format"
+      side: top
+    - target: "#add-indexer-version"
+      side: bottom
+    - target: "role=dialog >> pre >> nth=0"
+      side: left
+  alt: "The Add Atlas Indexer sheet: the operating system, package and version of the Indexer package and the join command with its one-time token"
+  caption: "The sheet creates a one-time token and builds the join command for the package you choose."
+
+- file: atlas-data-indexer-waiting.webp
+  route: /console/infrastructure/indexers?action=add&product=atlas
+  wait_for: "role=dialog"
+  mocks: *indexer_add_mocks
+  replace:
+    - ["http://127.0.0.1:8090", "https://polarstrike.example.com"]
+  steps:
+    - wait_for: "role=dialog >> :text-is('Waiting for Indexer to connect…')"
+    - scroll: "role=dialog >> :text-is('Run in a root shell')"
+    - wait_ms: 1500
+  callouts:
+    - target: "role=dialog >> role=button[name='Copy command']"
+      side: left
+    - target: "role=dialog >> :text-is('Waiting for Indexer to connect…')"
+      side: left
+    - target: "role=dialog >> role=button[name='Cancel']"
+      side: left
+  alt: "The Add Atlas Indexer sheet scrolled to the join command: Copy command, the sheet waiting for the Indexer to connect and the Cancel button"
+  caption: "Run the join command on the host. The Indexer is added only when it connects with this token."
+
+- file: atlas-data-indexer-page.webp
+  route: /console/infrastructure/indexers
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/indexers"
+      file: .capture/atlas-data-indexers-list.json
+    - match: "**/api/v1/indexers?*"
+      file: .capture/atlas-data-indexers-list.json
+    - match: "**/api/v1/indexers/29f5c58e-6094-4911-b44a-8da597e4e6e2"
+      file: .capture/atlas-data-indexer-atlas.json
+    - match: "**/api/v1/indexers/ed38b03e-5e3a-4ca1-8348-a1c6e8b3d85b"
+      file: .capture/atlas-data-indexer-forecast.json
+  replace:
+    - ["localhost", "indexer.example.com"]
+  steps:
+    - click: "table tbody tr:has-text('Atlas') >> td >> nth=2"
+    - wait_for: "h1"
+    - wait_ms: 2500
+  callouts:
+    - target: "role=button[name='Indexer actions']"
+      side: left
+    - target: ":text-is('Health')"
+      side: bottom
+    - target: "nav[aria-label='Indexer sections'] >> visible=true >> :text-is('Product indexes')"
+      side: right
+    - target: "nav[aria-label='Indexer sections'] >> visible=true >> :text-is('Policy')"
+      side: right
+    - target: "table tbody tr >> nth=1 >> td >> nth=0"
+      side: left
+  alt: "The page of the Atlas Indexer polarstrike-indexer-01: Actions, its health, ingest and query rates, storage and heartbeat, the section list and the Indexes placed on it"
+  caption: "An Indexer's page shows its health, the Indexes it holds, its policy and its identity."
+
+- file: atlas-data-indexer-policy.webp
+  route: /console/infrastructure/indexers?tab=policies
+  wait_for: "table tbody tr"
+  steps:
+    - click: "table tbody tr:has-text('Atlas') >> td >> nth=1"
+    - wait_for: "h1:has-text('Default Indexer Policy')"
+    - wait_ms: 1500
+    - click: "nav[aria-label='Policy sections'] >> visible=true >> :text-is('Query & Ingest')"
+    - wait_ms: 1500
+  callouts:
+    - target: "nav[aria-label='Policy sections'] >> visible=true >> :text-is('Query & Ingest')"
+      side: right
+    - target: ":text-is('Ingest admission') >> visible=true"
+      side: right
+    - target: "#indexer-policy-ingest-inflight"
+      side: bottom
+    - target: "#indexer-policy-realm-quota"
+      side: bottom
+    - target: "role=button[name='Publish to indexers']"
+      side: top
+    - target: "role=button[name='Save draft']"
+      side: bottom
+  alt: "The Query and Ingest section of an Indexer Policy: the section list, Ingest admission with Max in-flight, Min free disk, the per-tenant quota and rate, and the Publish to indexers and Save draft buttons"
+  caption: "Ingest limits live in the Indexer Policy, under Query & Ingest."
+
+# Track cost and capacity (data-management/cost-and-capacity.md)
+- file: atlas-data-cost-capacity.webp
+  route: /console/atlas/cost
+  wait_for: ":text-is('Monthly run rate')"
+  mocks: &cost_mocks
+    - match: "**/api/v1/cost/model"
+      file: .capture/atlas-data-cost-model.json
+    - match: "**/api/v1/cost/forecast"
+      file: .capture/atlas-data-cost-forecast.json
+    - match: "**/api/v1/cost/forecast?*"
+      file: .capture/atlas-data-cost-forecast.json
+    - match: "**/api/v1/cost/attribution"
+      file: .capture/atlas-data-cost-attribution.json
+    - match: "**/api/v1/cost/attribution?*"
+      file: .capture/atlas-data-cost-attribution.json
+    - match: "**/api/v1/cost/budgets"
+      file: .capture/atlas-data-cost-budgets.json
+  steps:
+    - wait_ms: 2500
+  callouts:
+    - target: "#cost-month"
+      side: bottom
+    - target: "role=button[name='How figures are computed']"
+      side: bottom
+    - target: "role=button[name='Change storage price']"
+      side: bottom
+    - target: "#cost-forecast-horizon"
+      side: left
+  alt: "The Capacity tab of Cost and Capacity: the Month list, How figures are computed, Change storage price, the stored size, growth, month-end projection, disk runway and cost figures, and the stored data chart with its forecast horizon"
+  caption: "Cost & Capacity shows what the Indexers store, how fast it grows, how long the disks last and what it costs."
+
+- file: atlas-data-cost-budgets.webp
+  route: /console/atlas/cost?tab=budgets
+  wait_for: ":text-is('Windows Event Log')"
+  mocks: *cost_mocks
+  steps:
+    - wait_ms: 1500
+  callouts:
+    - target: "role=button[name='New budget']"
+      side: top
+    - target: "table tbody tr:has-text('Windows Event Log') >> td >> nth=-1"
+      side: left
+  alt: "The Budgets tab of Cost and Capacity: the New budget button and three monthly budgets with what they cover, their amount, alert thresholds, what is used and projected, notifications and state"
+  caption: "A budget warns its owners when storage cost approaches a monthly amount."
+
+- file: atlas-data-cost-price.webp
+  route: /console/atlas/cost
+  wait_for: ":text-is('Monthly run rate')"
+  mocks: *cost_mocks
+  steps:
+    - click: "role=button[name='Change storage price']"
+    - wait_for: "#cost-price"
+    - wait_ms: 1500
+  callouts:
+    - target: "#cost-price"
+      side: left
+    - target: "#cost-currency"
+      side: bottom
+    - target: "role=dialog >> :text-is('What it comes to')"
+      side: left
+      box: false
+  alt: "The Storage price sheet: the price per GiB-month, the currency, what everything stored and one TiB cost for a month, the cost of each Index and the Save price button"
+  caption: "The storage price turns stored data into cost. Measurements never change with it."
+
+# Change Atlas Settings (data-management/settings.md)
+- file: atlas-data-settings.webp
+  route: /console/atlas/settings
+  wait_for: ":text-is('New rule interval')"
+  steps:
+    - wait_ms: 1500
+  callouts:
+    - target: ":text-is('Ingest limits and schema')"
+      side: right
+    - target: "role=button[name='Review changes']"
+      side: bottom
+    - target: "role=button[name='Start a draft']"
+      side: bottom
+    - target: "role=tablist[name='Detection views']"
+      side: left
+    - target: "#policy-field-default_interval_seconds"
+      side: left
+  alt: "Atlas Settings on the Detection section: the section list, the Configuration controls bar with Review changes and Start a draft, the Policy, Versions and Activity tabs and the values in force"
+  caption: "Every Atlas policy is a section. Its values change through a draft that is approved and published."
+
+- file: atlas-data-settings-draft.webp
+  route: /console/atlas/settings
+  wait_for: ":text-is('New rule interval')"
+  steps:
+    - click: "role=button[name='Start a draft']"
+    - wait_for: "textarea[name='policy-start-reason']"
+    - fill: ["textarea[name='policy-start-reason']", "Look back further by default so new rules cover the overnight collection gap."]
+    - wait_ms: 800
+  callouts:
+    - target: "textarea[name='policy-start-reason']"
+      side: bottom
+    - target: "role=dialog >> role=button[name='Start draft']"
+      side: top
+  alt: "The Start a draft of Detection sheet with a reason for the change and the Start draft button"
+  caption: "A draft starts from the values in force, with the reason reviewers will read."
+
+- file: atlas-data-settings-ingest.webp
+  route: /console/atlas/settings?domain=atlas.pipelines
+  wait_for: "role=tablist[name='Ingest limits and schema views']"
+  steps:
+    - wait_ms: 1500
+  callouts:
+    - target: "role=tablist[name='Ingest limits and schema views']"
+      side: left
+    - target: "#policy-field-field_limit_per_stream"
+      side: right
+    - target: "#policy-field-max_bulk_records"
+      side: right
+  alt: "The Ingest limits and schema section of Atlas Settings: the Policy, Versions, Activity, Rollout and Drift tabs, its status and the limits every Atlas Indexer applies"
+  caption: "Ingest limits and schema sets the limits every Atlas Indexer applies."

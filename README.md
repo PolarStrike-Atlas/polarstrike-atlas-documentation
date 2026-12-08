@@ -1,49 +1,53 @@
 ---
-description: "What Atlas does, who uses it, and the order in which to set it up: Indexer, collector Node, packs, search, Detection Rules and cases."
+description: "What Atlas does, how its areas are laid out, and where to start: what you need, the quickstart, Discover, dashboards and the triage queue."
 tags: [Atlas, SIEM, Overview]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Atlas overview
 
-Atlas is the security data platform and SIEM of PolarStrike. It collects Telemetry from your hosts, network sensors and cloud services, stores it in Indexes on Atlas Indexers, and lets you search it with StrikeQL, chart it on dashboards and run Detection Rules against it. Alerts from those rules feed the triage queue, cases and hunts. Security analysts, detection engineers and SOC leads work in Atlas every day; platform operators use it to manage ingest, Indexes and storage.
+Atlas is the security data platform and SIEM of PolarStrike. It collects Telemetry from your hosts, network sensors and cloud services, stores it in Indexes on Indexers, and lets you search it with StrikeQL, chart it on dashboards and watch it with Detection Rules. The alerts those rules open are worked in the triage queue, cases and hunts.
 
-Opening Atlas takes you to your default dashboard when your role can read dashboards: your personal default, or the realm's default. Otherwise it opens the first workspace your role can use, starting with Alerts, Cases and Discover.
-
-## Start here
-
-1. [Before you begin](get-started/before-you-begin.md): the license, roles, Indexer and Node that Atlas needs.
-2. [Quickstart](get-started/quickstart.md): install the Windows pack on a collector Node, search the events in Discover and switch on Detection Rules.
-3. [How Atlas works](concepts/how-atlas-works.md): how Telemetry travels from a source to an alert, and the terms the rest of this space uses.
-4. [Search events in Discover](analytics/discover.md): the daily search workspace.
-5. [Work the triage queue](security/alerts.md#work-the-triage-queue): pick up and close the alerts your Detection Rules raise.
-
-## Prerequisites at a glance
-
-| You need | Documented in |
+| You want to | Read |
 | --- | --- |
-| An Atlas license applied to the installation | [Import a license](/docs/platform/administration/import-a-license.md) |
-| A role that grants Atlas permissions, for example `security_admin` or `security_analyst` | [Permissions](reference/permissions.md), [Assign a role](/docs/platform/identity/assign-a-role.md) |
-| At least one enrolled Indexer | [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md), [Manage Indexers](data-management/indexers.md) |
-| A Node Policy that runs the `collector` role, and a Node enrolled into it | [Create and publish a Node Policy](/docs/platform/infrastructure/publish-a-node-policy.md), [Enroll a Node](/docs/platform/infrastructure/enroll-a-node.md) |
-| A pack for each data source, for example **Windows** | [Install a pack](data-ingest/packs.md) |
+| Check what Atlas needs first | [Before you begin](get-started/before-you-begin.md) |
+| Get from no data to your first alerts | [Quickstart](get-started/quickstart.md) |
+| Learn the parts and the terms | [How Atlas works](concepts/how-atlas-works.md) |
+| Search your data | [Search events in Discover](analytics/discover.md) |
+| Read and build dashboards | [Use dashboards](analytics/dashboards.md) |
+| Work the alerts your rules open | [Work the triage queue](security/alerts.md#work-the-triage-queue) |
 
-The full list, with the permission each task needs, is in [Before you begin](get-started/before-you-begin.md).
+## Find your way around
 
-## How the parts fit together
+<figure><picture><source srcset=".gitbook/assets/atlas-analytics-areas-dark.webp" media="(prefers-color-scheme: dark)"><img src=".gitbook/assets/atlas-analytics-areas.webp" alt="The Atlas area menu open over the Analytics pages, with the pages of the Analytics area beside it"></picture><figcaption><p>The Atlas areas</p></figcaption></figure>
 
-<figure><picture><source srcset=".gitbook/assets/atlas-overview-dark.svg" media="(prefers-color-scheme: dark)"><img src=".gitbook/assets/atlas-overview.svg" alt="Sources send Telemetry to a collector Node, which delivers it to an Indexer that parses it into an Index such as windows. A Data View over the Index feeds Discover, dashboards and Detection Rules. Detection Rules raise alerts, which Atlas proposes to group into cases; hunts run beside them."></picture><figcaption><p>Atlas from collection to response.</p></figcaption></figure>
+Atlas groups its pages in areas. Select the area name at the left of the bar under the top bar, such as **Analytics**, to switch.
 
-The Atlas navigation follows the same path. Each group has its own section in this space:
+1. **The pages of the area you are in.**
+2. **The area menu** lists every area. The one you are in has a tick.
 
-| Navigation group | What you do there | Section |
+| Area | Its pages | Read |
 | --- | --- | --- |
-| **Analytics** | Search with StrikeQL, build dashboards, save searches, schedule reports | [Search events in Discover](analytics/discover.md) |
-| **Security Operations** | Triage alerts, work cases, run hunts and monitor detection health | [Work the triage queue](security/alerts.md#work-the-triage-queue), [Manage cases](security/cases.md), [Monitor Detection Rules](security/monitor-detection-rules.md) |
-| **Intelligence & Response** | Assets and identities, SOAR playbooks, intelligence received from Forecast | [Run SOAR playbooks](response/soar.md) |
-| **Data Ingest** | Sources, HTTP push endpoints, failed events, packs and the pack builder | [Configure sources](data-ingest/sources.md) |
-| **Data Management** | Indexes, Data Views, cost and capacity, Atlas Settings. Indexers and their ingest limits are under **Infrastructure** | [Manage Indexes](data-management/indexes.md) |
+| **Analytics** | **Dashboards**, **Discover**, **Saved Searches**, **Query History** and **Reports** | [Search events in Discover](analytics/discover.md) |
+| **Security Operations** | **Alerts**, **Cases**, **Hunts**, **Detection Rules**, **Baselines** and **Risk** | [Work the triage queue](security/alerts.md#work-the-triage-queue), [Manage cases](security/cases.md) |
+| **Intelligence & Response** | **Assets & Identities**, **SOAR** and **Received Intelligence** | [Run SOAR playbooks](response/soar.md) |
+| **Data Ingest** | **Collection** and **Packs**: where Telemetry comes from | [Configure sources](data-ingest/sources.md), [Install a pack](data-ingest/packs.md) |
+| **Data Management** | **Indexes**, **Data Views** and **Cost & Capacity** | [Manage Indexes](data-management/indexes.md) |
+| **Settings** | Settings that apply to Atlas across the realm | [Change Atlas Settings](data-management/settings.md) |
+
+You see only the pages your role may open. Selecting the Atlas logo opens your default dashboard: the one you chose with **Set as my default**, or the realm's default. See [Set your default dashboard](analytics/dashboards.md#set-your-default-dashboard).
+
+Indexers, Nodes and Node Policies are managed in the platform's **Infrastructure** pages, outside Atlas. See [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md) and [Enroll a Node](/docs/platform/infrastructure/enroll-a-node.md).
+
+## Who uses Atlas
+
+| Role | Works mostly in |
+| --- | --- |
+| Security analyst | Alerts, Cases, Discover and dashboards |
+| Detection engineer | Detection Rules, Discover, Baselines and Risk |
+| SOC lead | Dashboards, Reports, Cases and Detection Rule health |
+| Platform operator | Collection, Packs, Indexes, Data Views and Cost & Capacity |
 
 ## Next steps
 

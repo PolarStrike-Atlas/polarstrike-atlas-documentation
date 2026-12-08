@@ -1,45 +1,73 @@
 ---
-description: "Register hosts and accounts with owner and criticality so every search is enriched and risk scoring is weighted, and track entities over time."
+description: "Register hosts and accounts with an owner and a business criticality, so every search is enriched and entity risk is weighted, and follow which entity held an address, name or account over time."
 tags: [Assets, Identities, Enrichment, Risk, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Manage assets and identities
 
-**Assets & Identities** is the inventory of your environment: hosts keyed by IP address and accounts keyed by username, each with an owner, a criticality and other context. Atlas uses the inventory in two places:
+**Assets & Identities** is the inventory of your environment: hosts known by their IP address and accounts known by their username, each with an owner, a business criticality and other context. Atlas adds this context to every search, and uses the criticality to weight entity risk.
 
-- **Search enrichment.** Indexers receive the inventory as lookup tables and add its columns to every matching event at search time.
-- **Risk weighting.** A detection against a high or critical entity scores higher in risk scoring (the **Risk** page under **Security Operations**). See [Alerts](../security/alerts.md).
+| You want to | Read |
+| --- | --- |
+| See the hosts you registered | [Find an asset](#find-an-asset) |
+| Register or update a host | [Add an asset](#add-an-asset) |
+| Register or update an account | [Add an identity](#add-an-identity) |
+| Load many hosts or accounts at once | [Import from a CSV file](#import-from-a-csv-file) |
+| Use the inventory in a search | [How enrichment appears in search](#how-enrichment-appears-in-search) |
+| See who held an address, name or account | [Track entities over time](#track-entities-over-time) |
 
-Open **Assets & Identities** under **Intelligence & Response** (`/atlas/assets`). The page has three tabs: **Assets**, **Identities** and **Entities over time**.
+Open **Intelligence & Response**, then **Assets & Identities**.
 
-## Before you begin
+## Find an asset
 
-- `assets:read` to view the inventory; `assets:manage` to add, edit, import, delete, and to change entity aliases. See [Permissions](../reference/permissions.md).
-- Events that carry `src_endpoint.ip` or `actor.user.name`, such as those from the Windows pack. See [Install a pack](../data-ingest/packs.md).
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-assets-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-assets-list.webp" alt="The Assets tab of Assets & Identities with the Criticality and Environment filters, Import CSV, Add asset, and hosts listed with their IP address, hostname, owner, criticality and environment"></picture><figcaption><p>The asset inventory</p></figcaption></figure>
+
+1. **Assets** lists the hosts, **Identities** the accounts and **Entities over time** the hosts and users whose addresses and names change. Each tab shows how many rows it holds.
+2. **Criticality** shows only hosts of one business criticality.
+3. **Environment** shows only hosts of one environment, such as **Production**.
+4. **Import CSV** loads many hosts from a file. See [Import from a CSV file](#import-from-a-csv-file).
+5. **Add asset** registers a host. See [Add an asset](#add-an-asset).
+6. **Criticality.** How much the host matters to the business: **Low**, **Medium**, **High** or **Critical**.
+
+**Search assets** finds a host by its address, hostname, owner, environment or tags. Select a row to open the host: its sheet shows its **Identity** and **Inventory context**, with **Edit** and, under **More actions**, **Delete**. To delete several hosts, select their check boxes and choose **Delete selected**.
 
 ## Add an asset
 
-1. On the **Assets** tab, select **Add asset**.
-2. Under **Host identity**, enter the **IP address** (for example `192.0.2.10`) and **Hostname** (up to 253 characters).
-3. Under **Operational context**, enter the **Owner** (for example `Payments team`), choose the **Criticality** (`low`, `medium`, `high`, `critical`; default `medium`) and enter the **Environment** (for example `Production`).
-4. Select **Add asset**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-assets-add-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-assets-add.webp" alt="The Add asset sheet with the IP address, hostname, owner, criticality and environment of a host"></picture><figcaption><p>Add an asset</p></figcaption></figure>
 
-Hosts are keyed by IP address, so saving an existing IP updates that asset.
+Select **Add asset**, then:
+
+1. **IP address.** The address the host uses, for example 198.51.100.10. A host is known by its address: saving an address that is already listed updates that host.
+2. **Hostname.** The host's name, up to 253 characters.
+3. **Owner.** The team that answers for the host, for example **Payments team**.
+4. **Criticality.** **Low**, **Medium**, **High** or **Critical**. It starts at **Medium**.
+5. **Environment.** Where the host runs, for example **Production**.
+6. **Add asset** saves the host.
+
+Saving a host also records its address and hostname on its entity. See [Track entities over time](#track-entities-over-time).
 
 ## Add an identity
 
-1. On the **Identities** tab, select **Add identity**.
-2. Under **Account identity**, enter the **Username** (up to 128 characters) and **Email**.
-3. Enter the **Department**, choose the **Criticality** and set **Privileged account** for administrators.
-4. Select **Add identity**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-identities-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-identities.webp" alt="The Identities tab of Assets & Identities with the Criticality and Access filters, Add identity, and accounts listed with their email, department, criticality and whether they are privileged"></picture><figcaption><p>The identity inventory</p></figcaption></figure>
 
-Accounts are keyed by username, so saving an existing username updates that identity.
+1. **Criticality** shows only accounts of one business criticality.
+2. **Access** shows only **Privileged** or only **Standard** accounts.
+3. **Add identity** registers an account.
+4. **Privileged.** **privileged** for an administrator account, **No** for any other.
 
-## Import from CSV
+To add an account, select **Add identity**, then:
 
-Select **Import CSV** on the **Assets** or **Identities** tab and choose a `.csv` file. The first row is a header; column order does not matter and unknown columns are ignored. An import holds at most 10,000 rows.
+1. Under **Account identity**, enter the **Username**, up to 128 characters, and the **Email**. An account is known by its username: saving a username that is already listed updates that account.
+2. Under **Operational context**, enter the **Department**, choose the **Criticality**, and select **Privileged account** for an administrator account.
+3. Select **Add identity**.
+
+**Privileged account** is context for the analyst. It does not change risk scores: only the criticality does. Accounts can also come from directory sync: they show **Directory sync** as their source.
+
+## Import from a CSV file
+
+Select **Import CSV** on **Assets** or **Identities**, and choose a CSV file. The first row names the columns, in any order. Unknown columns are ignored, and a file holds at most 10,000 rows. A row whose address or username is already listed updates it.
 
 | Tab | Required column | Optional columns |
 | --- | --- | --- |
@@ -49,83 +77,104 @@ Select **Import CSV** on the **Assets** or **Identities** tab and choose a `.csv
 {% code title="assets.csv" %}
 ```csv
 ip,hostname,owner,criticality,environment,tags
-192.0.2.10,pay-db-01,Payments team,critical,Production,pci;database
+198.51.100.10,pay-db-01,Payments team,critical,Production,pci;database
+198.51.100.21,hr-app-02,People team,high,Production,hr
 ```
 {% endcode %}
 
-Identities can also come from directory sync over the LDAP provider configured for sign-in. Those rows show the source **Directory sync**.
-
 ## How enrichment appears in search
 
-Indexers attach these columns automatically, on every Index:
+Every Indexer receives the inventory and adds its context to matching events when you search, on every Index. You need no change to your queries.
 
-| Matched on | Columns added |
+| Matched on | Fields added |
 | --- | --- |
-| `src_endpoint.ip` = asset IP | `asset_host`, `asset_owner`, `asset_criticality`, `asset_environment` |
-| `actor.user.name` = identity username | `identity_email`, `identity_department`, `identity_privileged`, `identity_criticality` |
+| `src_endpoint.ip` equals the asset's IP address | `asset_host`, `asset_owner`, `asset_criticality`, `asset_environment` |
+| `actor.user.name` equals the identity's username | `identity_email`, `identity_department`, `identity_privileged`, `identity_criticality` |
 
-{% code title="Failed logons against critical hosts" %}
+{% code title="Windows Data View | failed logons by host owner and criticality" %}
 ```strikeql
 winlog.channel = "Security" AND winlog.event_id = 4625
 | stats count by src_endpoint.ip, asset_owner, asset_criticality
 ```
 {% endcode %}
 
-The destination side is not enriched automatically. Add it with the `lookup` command:
+The destination side is not enriched on its own. Add it with the `lookup` command:
 
-{% code title="Enrich the destination address" %}
+{% code title="Windows Data View | successful sign-ins with the destination address enriched" %}
 ```strikeql
 winlog.channel = "Security" AND winlog.event_id = 4624
 | lookup assets dst_endpoint.ip
 ```
 {% endcode %}
 
-An inventory change reaches Indexers on their next configuration sync. An emptied inventory clears the tables on the next sync.
+A change to the inventory reaches the Indexers at their next configuration sync. See [Search events in Discover](../analytics/discover.md).
 
 ## How criticality weights risk
 
-| Criticality | Risk multiplier |
-| --- | --- |
-| `low` | × 0.5 |
-| `medium` | × 1.0 (neutral) |
-| `high` | × 1.5 |
-| `critical` | × 2.0 |
+When an alert names a host or an account that is in the inventory, its criticality weights the risk points the alert adds:
 
-Weighting uses the criticality of the asset (matched by IP address or hostname) or identity (matched by username). It starts as soon as the inventory holds a non-default criticality; there is no separate switch. **Privileged account** is enrichment context and does not change the multiplier.
+| Criticality | Risk points |
+| --- | --- |
+| **Low** | Halved |
+| **Medium** | Unchanged |
+| **High** | One and a half times |
+| **Critical** | Doubled |
+
+The host is matched by its IP address or hostname, the account by its username. Weighting starts as soon as an entry has a criticality other than **Medium**, with nothing to switch on. See [Triage entity risk](../security/risk.md).
 
 ## Track entities over time
 
-An entity is a host or user whose addresses, names and accounts change over time. Saving an asset or identity creates its entity and records each IP address, hostname, username and email address as an alias with a validity interval.
+An entity is a host or a user whose addresses, names and accounts change over time. Atlas records each one as an alias with the time it was held, so you can tell who held an address on the day of an incident.
 
-On **Entities over time**:
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-entities-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-entities.webp" alt="The Entities over time tab with the Kind and State filters, Find a past holder, and host and user entities with their state, current aliases and number of merge and split decisions"></picture><figcaption><p>Entities over time</p></figcaption></figure>
 
-- Use **Point-in-time lookup**: choose the **Alias type**, enter the **Value** (for example `192.0.2.10` or `pay-db-01`) and an optional time, then select **Look up** to see which entity held it then.
-- Open an entity to see **Aliases over time**. Select **Add alias** to record an alias with **Valid from**, **Valid to**, a **Source** (**Analyst knowledge** or **Observed in telemetry or evidence**) and a reason.
-- Select **Merge another entity in** when two entities are the same host or user. Confirm **I reviewed the aliases that move and the effective time**.
-- Select **Split aliases off** to move selected current aliases to a new entity.
-- Each merge and split is listed under **Merge and split decisions** and can be reverted with **Revert** as a new decision.
+1. **Kind** shows only **Hosts** or only **Users**.
+2. **State** shows only **Active** entities, or only those **Merged** into another entity.
+3. **Find a past holder** tells you which entity held an address, name or account at a given time. Choose the **Alias type**, enter the **Value** and, optionally, the time in **At (local time; empty = now)**, then select **Look up**. **Holders of this value over time** lists every holder.
+4. **Current aliases.** The addresses, names and accounts the entity holds now.
+5. **Decisions.** How many merges and splits name the entity.
 
-## Permissions
+**Search entities and aliases** finds an entity by its name or any of its current aliases. Select an entity to open its history.
 
-| Action | Permission |
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-entity-history-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-entity-history.webp" alt="The history of a host entity with its summary, every address and name it held and when, the merge that moved an address to it, and the Add alias button"></picture><figcaption><p>An entity's history</p></figcaption></figure>
+
+1. **Summary.** The entity's kind, state and current aliases.
+2. **Aliases over time.** Every address, name and account the entity held, from **Valid from** to **Valid to**.
+3. **Source.** Where Atlas learned the alias, for example **Manual**, **CSV import**, **Directory sync**, **Observed**, **Inventory link** or **Merge**.
+4. **Merge and split decisions.** Each merge, split or revert that named the entity, with its reason and effective time.
+5. **More actions** offers **Merge another entity in** and **Split aliases off**.
+6. **Add alias** records an address, name or account the entity held.
+
+To record an alias, select **Add alias**, choose the **Alias type**, enter the **Value**, and optionally **Valid from (empty = now)** and **Valid to (empty = still held)**. Choose the **Source**, **Analyst knowledge** or **Observed in telemetry or evidence**, enter the **Reason** and select **Record alias**. A past start may not overlap another holder of the value.
+
+When two entities are the same host or user, open the one to keep and select **More actions**, **Merge another entity in**. Choose the entity, check **I reviewed the aliases that move and the effective time**, enter the reason and confirm. To move some current aliases to a new entity, select **Split aliases off**, select the aliases, name the **New entity** and confirm. Each decision is listed under **Merge and split decisions**, where **Revert decision** undoes it as a new decision.
+
+## Who can do what
+
+An administrator grants these in roles. The names are the ones listed under **Identity & Access**, **Permissions**. See [Permissions](../reference/permissions.md).
+
+| To | You need |
 | --- | --- |
-| View assets, identities and entities | `assets:read` |
-| Add, edit, import, delete; add aliases; merge, split, revert | `assets:manage` |
+| See **Assets & Identities**, the inventory and entities | `assets:read` |
+| Add, edit, import or delete hosts and accounts | `assets:manage` |
+| Add aliases, merge, split or revert entities | `assets:manage` |
 
-## Troubleshooting
+A button you may not use stays visible and says **Requires assets:manage.** when you point at it.
 
-| Message | Cause | What to do |
+## If something goes wrong
+
+| You see | Why | What to do |
 | --- | --- | --- |
-| `criticality must be one of low/medium/high/critical` | The CSV or form has another value. | Use one of the four values. |
-| `the CSV needs an ip column` | The assets CSV has no `ip` header. | Add the `ip` column. |
-| `the CSV needs a username column` | The identities CSV has no `username` header. | Add the `username` column. |
-| `too many rows (max 10000)` | The CSV has more than 10,000 rows. | Split the file. |
-| `valid_from may not be in the future` | An alias starts in the future. | Use a past or current time. |
-| A merge is refused because of the merge chain | The absorbed entity already resolves a long chain of merges. | Merge the other entity into it instead. |
-| An event shows no `asset_*` columns | Its `src_endpoint.ip` matches no asset, or the Indexer has not synced yet. | Check the IP in the inventory and wait for the next sync. |
+| **No assets in inventory**, **No identities in inventory** | Nothing was registered or imported yet. | Select **Add asset**, **Add identity** or **Import CSV**. |
+| The import refuses the file | It has no `ip` column (**Assets**) or no `username` column (**Identities**), a criticality that is not `low`, `medium`, `high` or `critical`, or more than 10,000 rows. | Fix the file and import it again, splitting it if needed. |
+| **No other active entity of this kind** | There is no entity to merge in. | Check the **Kind** and **State** of the entity you expected. |
+| **A split needs at least two current aliases: one moves, one stays.** | The entity holds only one current alias. | Add the alias to the right entity instead. |
+| **This decision was already reverted.** | Someone reverted it before you. | Record a new merge or split if it is still needed. |
+| A search shows no `asset_owner` or `identity_email` | The event's address or username is not in the inventory, or the Indexer has not synced yet. | Check the inventory, then search again after the next sync. |
 
 ## Next steps
 
-- [Search in Discover](../analytics/discover.md)
-- [Alerts](../security/alerts.md)
+- [Search events in Discover](../analytics/discover.md)
+- [Triage entity risk](../security/risk.md)
+- [Investigate and close an alert](../security/alerts.md)
 - [Run SOAR playbooks](soar.md)

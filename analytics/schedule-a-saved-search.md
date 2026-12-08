@@ -1,129 +1,150 @@
 ---
-description: "Run a saved search on a recurrence, alert yourself when a threshold is met, keep result copies, deliver them to HTTPS integrations and replay a failed window."
+description: "Run a saved search on a schedule, be notified when it matches enough records, keep copies of its results, read every run, replay a failed window and deliver results to HTTPS integrations."
 tags: [Saved searches, Schedules, Delivery]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Schedule a saved search
 
-A schedule runs a saved search on a recurrence. Each run searches its own fixed window that ends at the scheduled boundary, records a run summary, can notify you when a threshold is met, and can keep a copy of the returned rows for later review or delivery. A schedule runs with the live access of the person who created it.
+A schedule runs a saved search again and again, each time over its own fixed window, such as the last hour. It can notify you when the search matches enough records, keep a copy of what it returned and send that copy to an HTTPS integration. A schedule runs with the live access of the person who created it.
+
+| You want to | Read |
+| --- | --- |
+| See the schedules of a saved search | [Open the schedules](#open-the-schedules) |
+| Run a saved search on a schedule | [Add a schedule](#add-a-schedule) |
+| Be told when it finds something | [Set the threshold and what is kept](#set-the-threshold-and-what-is-kept) |
+| Read what each run found | [Read the run history](#read-the-run-history) |
+| Send results to another system | [Deliver results automatically](#deliver-results-automatically) |
+| Stop a schedule | [Pause or remove a schedule](#pause-or-remove-a-schedule) |
 
 ## Before you begin
 
-- A saved search of type `discover` exists. See [Save and run searches](saved-searches.md).
-- Your role grants `logs:saved_searches:schedule` to add and change schedules, `logs:read` to read them, and `discover:read` to read retained results. See [Permissions reference](../reference/permissions.md).
-- For automatic delivery, an administrator has added an enabled HTTPS JSON integration. See [Add an integration](/docs/platform/administration/add-an-integration.md).
-- For threshold notifications, you read your Console notifications. See [Notification center](/docs/platform/notifications/notification-center.md).
+- The search is saved from Discover. See [Save and run searches](saved-searches.md).
+- You may change the saved search: you own it, or it is shared with you with **Edit definition**.
+- For automatic delivery, an administrator has added an HTTPS JSON integration. See [Add an integration](/docs/platform/administration/add-an-integration.md).
+
+## Open the schedules
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-schedules-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-schedules.webp" alt="The Saved-search schedules sheet with Add schedule and two schedules with their state, who they run as, recurrence, next run and last outcome"></picture><figcaption><p>Saved-search schedules</p></figcaption></figure>
+
+Open **Analytics**, then **Saved Searches**. Select the saved search, then **More actions** and **Schedules and runs**.
+
+1. **Add schedule** starts a new one. See [Add a schedule](#add-a-schedule).
+2. **A schedule.** Select it to read its settings. **Edit schedule** and **More actions** hold everything you can do with it.
+3. **State.** **Enabled**, **Paused**, or **Paused after failure** when Atlas paused it.
+4. **Runs as.** **You**, or **Another operator** for a schedule someone else created.
+5. **Next run** and **Last outcome**: when it runs next and how its last run ended.
+
+Only the person who created a schedule can change its settings or read its runs. The owner of the saved search can also pause it. A saved search holds up to 20 schedules, and sharing the saved search never shares their results.
 
 ## Add a schedule
 
-1. Open **Analytics**, then **Saved Searches**.
-2. On the saved search, select **Schedules and runs**. The sheet **Saved-search schedules** opens.
-3. Select **Add schedule**.
-4. Enter the **Schedule name** and leave **Enabled** selected.
-5. Choose the **Recurrence**:
-   - **Fixed interval**: set **Interval (seconds)**, from 300 (5 minutes) to 604800 (7 days).
-   - **Daily**, **Weekly** or **Monthly**: set the **Timezone** as an IANA name such as `Europe/London` or `UTC`, and the **Local time**.
-6. Set the **Search window (seconds)**: each window ends at the scheduled boundary, also after an outage.
-7. Set **Allowed late start (seconds)**. A run that first starts later than this records its window as missed.
-8. Set the **Execution budget (seconds)**, from 5 to 300 across all attempts.
-9. In **Definition**, choose **Pin a saved version** and its **Version**, or **Follow the current version**.
-10. Set the **Returned-record limit** (1 to 1000).
-11. Optional: choose a **Threshold comparison** (**Greater than**, **At least**, **Less than**, **At most**, **Equal to**, **Not equal to**) and a **Matching-record threshold**, and select **Notify me when the threshold is met**.
-12. Under **Run history retention**, set **Maximum finished summaries** (10 to 5000) and **Summary lifetime (seconds)** (3600 to 31536000).
-13. Under **Retained results**, set the **Result lifetime (seconds)**: `0` keeps no copies, otherwise 3600 (1 hour) to 2592000 (30 days).
-14. Select **Preview next runs** to see the next five boundaries and their windows, then select **Save schedule**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-schedule-editor-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-schedule-editor.webp" alt="The Schedule saved search sheet with the name, Enabled, the recurrence, the search window, the allowed late start, the execution budget, More actions and Save schedule"></picture><figcaption><p>Schedule saved search</p></figcaption></figure>
 
-{% hint style="info" %}
-A threshold notification is delivered to your Console notifications only after a complete, exact result. A result copy holds at most the returned-record limit and 8 MiB; a limited result stays labelled as a prefix.
-{% endhint %}
+Select **Add schedule**. The **Schedule saved search** sheet opens.
 
-### How a schedule behaves
+1. **Schedule name.** How the schedule is listed and named in notifications.
+2. **Enabled.** Clear it to save the schedule without running it.
+3. **Recurrence.** **Fixed interval** with an **Interval (seconds)** from 300 (5 minutes) to 604800 (7 days), or **Daily**, **Weekly** or **Monthly** at a **Local time** in a **Timezone**, such as `Europe/London` or `UTC`. **Weekdays** or **Days of the month** pick the days, separated by commas.
+4. **Search window (seconds).** How far back each run searches. Each window ends at the run's scheduled time, also after an outage.
+5. **Allowed late start (seconds).** A run that cannot start within this time is recorded as a missed window.
+6. **Execution budget (seconds).** How long a run may take, from 5 to 300.
+7. **More actions**, then **Preview next runs**, shows the next five run times and the window each one searches. Preview before you save.
+8. **Save schedule** saves it.
 
-| Situation | Behavior |
+| Situation | What happens |
 | --- | --- |
-| First run | Immediately for a new fixed interval, or at the next matching local time. An unchanged schedule keeps its next boundary. |
-| After an outage | Missed boundaries are skipped forward, not replayed. One overdue boundary may still run within the allowed late start. |
-| Concurrent runs | One run per schedule. A later firing waits for the active run to finish. |
-| Access lost | The run fails with `SAVED_SEARCH_SCHEDULE_OWNER_UNAUTHORIZED` and the schedule pauses until its owner enables it again. |
-| Failures | Invalid authority or parameters pause the schedule. Five consecutive failures also pause it. |
+| First run | At once for a new fixed interval, or at the next matching local time. |
+| After an outage | Missed run times are skipped, not run late. One overdue run may still start within the allowed late start. |
+| A run is still going | The next run waits for it. A schedule runs one search at a time. |
+| You lose access | The run fails and the schedule pauses until you enable it again. |
+| Five failures in a row | The schedule pauses. |
 
-A saved search can have up to 20 schedules. Sharing a saved search never shares its scheduled results.
+## Set the threshold and what is kept
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-schedule-threshold-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-schedule-threshold.webp" alt="Further down the Schedule saved search sheet: Definition, Returned-record limit, the threshold, Notify me when the threshold is met and the saved version with its host parameter"></picture><figcaption><p>Definition and threshold</p></figcaption></figure>
+
+Further down the same sheet:
+
+1. **Definition.** **Pin a saved version** keeps one **Version**, whatever changes later. **Follow the current version** runs the saved search as it is at each run.
+2. **Returned-record limit.** How many records a run keeps, from 1 to 1000.
+3. **Threshold comparison** and **Matching-record threshold**, for example **Greater than** `0`: when a run counts as a match.
+4. **Notify me when the threshold is met** sends you a Console notification. It is sent only after a complete, exact result.
+5. **Version 3**, or the version you chose: the query each run uses, with a field for each parameter, such as **host**. Required parameters need a value.
+
+Below these:
+
+- **Run history retention.** **Maximum finished summaries** (10 to 5000) and **Summary lifetime (seconds)**: how many runs are listed, and for how long.
+- **Retained results.** **Result lifetime (seconds)**: how long a copy of each run's records is kept. `0` keeps no copies; otherwise from 3600 (1 hour) to 2592000 (30 days).
+
+A copy holds at most the returned-record limit and 8 MiB. A copy cut short says so. Automatic delivery needs copies, so keep the result lifetime above `0` to deliver results.
 
 ## Read the run history
 
-1. In **Saved-search schedules**, select **Run history** on the schedule.
-2. Select a run to see its **Status**, **Scheduled** time, **Window start**, **Window end**, **Saved version**, **Schedule revision**, **Duration**, **Notification delivered**, **Result copy expires**, and **Failure code** with **Failure** for a failed run.
-3. Use **Open retained rows** or **Inspect captured result** to read the output, or **Link execution to hunt** to attach it to a hunt.
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-schedule-runs-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-schedule-runs.webp" alt="The Run history sheet of a schedule with Retained results and its runs with their status, matched records, coverage and whether the threshold was met"></picture><figcaption><p>Run history</p></figcaption></figure>
 
-| Run status | Meaning |
-| --- | --- |
-| `queued` | Claimed for its boundary and waiting to start. |
-| `running` | Searching its window. |
-| `succeeded` | Finished. The summary, and the copy if retention is on, are kept. |
-| `failed` | The search or its authority failed. The failure code says why. |
-| `cancelled` | Stopped before it finished. |
+Open the schedule, select **More actions**, then **Run history**.
+
+1. **Retained results** lists the kept copies of every run, until each one expires.
+2. **A run.** Select it to read its window, saved version, duration, whether you were notified and why it failed.
+3. **Status.** **succeeded**, **failed**, **queued** or **running**. **Missed window** and **Budget exceeded** say why a run did not finish.
+4. **Matched.** How many records the run matched.
+5. **Threshold met.** **Yes** when the run met the threshold.
+
+On a run, **More actions** holds **Open retained rows** to read its kept copy, **Inspect captured result**, **Link execution to hunt** and **Deliveries**. Opening a copy never runs the search again, and it checks your current data access first.
 
 ### Replay a failed window
 
-Open a `failed` run without a successor and use **Replay failed window**. The replay searches the same window with the original inputs. It needs retained original inputs and no other active execution.
-
-## Review retained results
-
-Select **Retained results** on the schedule. Result copies stay until their own expiry, even after run summaries are pruned, and opening one does not rerun the query. Each copy shows its **Run**, **Saved version**, **Window**, **Retained rows**, **Output**, **Expires** and **SHA-256**. Opening a copy checks your current data access again.
-
-Select **Export this result** to download the copy. **Retained-result storage** shows **Your stored copies**, **Your stored bytes**, the **Per-result limit**, the **Shared realm limits** and the **Next expiry**. While storage is full, new copies cannot be published; existing copies stay intact.
+Open a failed run and select **Replay failed window**. A new run searches the same window with the same saved version, inputs and threshold, with your current data access. The failed run stays in the history, and the schedule itself does not change.
 
 ## Deliver results automatically
 
-1. In **Saved-search schedules**, select **Configure automatic delivery** on the schedule.
-2. Select **Enable automatic delivery**.
-3. Optional: select **Deliver only when the run meets its threshold**. Otherwise every successful retained result is delivered, including an empty one.
-4. Under **Destinations**, add up to eight enabled HTTPS JSON integrations that accept the entire retained result.
-5. Select **Save delivery settings**.
+Open the schedule, select **More actions**, then **Configure automatic delivery**.
 
-Delivery sends the retained JSON output of successful runs, so the schedule needs a result lifetime above `0`. Retries resend the stored result and never run the search again. To send one result by hand, open it and select **Deliver this result**; each send keeps its own attempts with **Outcome**, **HTTP response** and **Destination receipt**.
+1. Tick **Enable automatic delivery**.
+2. Optional: tick **Deliver only when the run meets its threshold**. Otherwise every successful run is delivered, even one that found nothing.
+3. Under **Destinations**, choose up to eight HTTPS JSON integrations.
+4. Select **Save delivery settings**.
+
+Delivery sends the kept copy of each successful run. A retry sends the same copy again and never runs the search again. **Delivery history**, in the schedule's **More actions**, lists every send with its outcome.
 
 {% hint style="warning" %}
-A dispatched result cannot be recalled. Saving a changed delivery policy stops only the older sends that have not started.
+A delivered result cannot be recalled. Saving new delivery settings stops only the sends that have not started.
 {% endhint %}
 
 ## Pause or remove a schedule
 
-Select **Pause schedule**. The schedule's creator and the saved search owner can pause it. Select **Remove unused schedule** to delete a schedule that has never run. A schedule with run history cannot be deleted: pause it instead.
+Open the schedule and select **More actions**:
 
-If a change does not confirm, the sheet shows **Unconfirmed schedule change**. Select **Check outcome** before making another change. **Cancel unconfirmed operation** stops an unfinished request but does not undo a committed change.
+- **Pause schedule** stops future runs. Run history stays. Select **Edit schedule** and tick **Enabled** to start it again.
+- **Remove unused schedule** deletes a schedule that has never run. A schedule with run history cannot be deleted: pause it instead.
 
-## Permissions
+## Who can do what
 
-| Action | Permission |
+| To | You need |
 | --- | --- |
-| Add, edit, preview, pause or remove a schedule | `logs:saved_searches:schedule` |
-| Change automatic delivery, deliver or replay a result | `logs:saved_searches:schedule` |
-| Read schedules and run history | `logs:read` |
-| Read retained results and delivery attempts, export a result | `discover:read` |
-| Link a run to a hunt | `hunts:read` and `hunts:manage` |
+| See schedules and their runs | `logs:read` |
+| Add, change, preview, pause or remove a schedule, replay a run, change delivery | `logs:saved_searches:schedule`, and edit access to the saved search |
+| Open retained results and deliveries | `discover:read` |
+| **Link execution to hunt** | `hunts:read` and `hunts:manage` |
 
-Only the schedule's creator can change its settings or read its result history.
+## If something goes wrong
 
-## Troubleshooting
+Point at an unavailable action to read why.
 
-| Message or code | Cause | Fix |
+| You see | Why | What to do |
 | --- | --- | --- |
-| `SAVED_SEARCH_SCHEDULE_OWNER_UNAUTHORIZED` | The schedule owner lost the account, realm access, permission or share. The schedule paused. | Restore the access, then enable the schedule again. |
-| `SAVED_SEARCH_SCHEDULE_CHANGED` | The schedule was disabled, changed or removed after the run was queued. | Check the schedule settings. |
-| `SAVED_SEARCH_SCHEDULE_UNSUPPORTED` | No product in this deployment runs schedules for the search type. | Schedule a Discover saved search. |
-| `SAVED_SEARCH_OWNER_REQUIRED` | Only the schedule's creator can change it or read its history. | Ask the creator. |
-| `VALIDATION_001` with **schedule name must be 1 to 160 bytes** | The name is empty or too long. | Enter a shorter name. |
-| `VALIDATION_001` with **max_results must be between 1 and 1000** | The returned-record limit is out of range. | Enter 1 to 1000. |
-| `CONFLICT` with **this schedule has execution history; pause it instead of deleting it** | The schedule has run. | Pause it. |
-| `CONFLICT` with **only a failed run without a successor can be replayed** | The run succeeded or was already replayed. | Open its latest attempt. |
-| `CONFLICT` with **this older run did not retain its original inputs** | The run predates input retention. | Run the saved version as a new search. |
+| **Add schedule** is unavailable: **Requires scheduling permission and edit access.** | Your role cannot schedule searches, or you may only view this saved search. | Ask for `logs:saved_searches:schedule`, or for edit access to the saved search. |
+| **Save schedule** is unavailable: **Preview the next runs for these settings before saving.** | The settings changed since the last preview. | Select **More actions**, then **Preview next runs**, then save. |
+| **Run history** is unavailable: **Result history is private to the executing user.** | Someone else created the schedule. | Ask the person who created it. |
+| **Paused after failure** | The run failed five times in a row, or its creator lost access. | Open a run to read why, fix it, then enable the schedule again. |
+| **Remove unused schedule** is unavailable | The schedule has run. | Pause it instead. |
+| **Replay failed window** is unavailable | The run did not keep its original inputs, or another run is active. | Wait for the active run to finish, or run the saved search again in Discover. |
 
 ## Next steps
 
 - [Save and run searches](saved-searches.md)
-- [Schedule a dashboard report](scheduled-reports.md)
+- [Generate and schedule reports](scheduled-reports.md)
 - [Run a hunt](../security/hunts.md)
 - [Add an integration](/docs/platform/administration/add-an-integration.md)

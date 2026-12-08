@@ -1,16 +1,19 @@
 ---
-description: "Find the Atlas workspaces for case work, detection health and collection."
+description: "Find the Atlas pages for case work, alert triage, detection health, collection problems and delivery receipts."
 tags: [Atlas, Navigation]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Find your Atlas work area
 
-The operations covered by this older bookmark now live in their own workspaces.
+The work this older page covered now lives on its own pages in Atlas.
 
-- Work the case list and track response targets. [Manage cases](cases.md)
-- Work open alerts in priority order. [Work the triage queue](alerts.md#work-the-triage-queue)
-- Investigate detection failures, quality findings and data readiness. [Monitor and manage Detection Rules](monitor-detection-rules.md)
-- Inspect collection or parsing problems. [Configure sources](../data-ingest/sources.md)
-- Follow delivery receipts for a case handoff or a generated report. [Follow a handoff or response](cases.md#follow-a-handoff-or-response) | [Review report deliveries](../analytics/scheduled-reports.md#review-runs-and-deliveries)
+| You want to | Read |
+| --- | --- |
+| Work the case list and track response targets | [Manage cases](cases.md) |
+| Work open alerts in priority order | [Work the triage queue](alerts.md#work-the-triage-queue) |
+| Investigate detection failures, data problems and quality findings | [Monitor and manage Detection Rules](monitor-detection-rules.md) |
+| Look into collection or parsing problems | [Configure sources](../data-ingest/sources.md) |
+| Follow the delivery of a case handoff or response | [Follow a handoff or response](cases.md#follow-a-handoff-or-response) |
+| Follow the delivery of a generated report | [Read runs and deliveries](../analytics/scheduled-reports.md#read-runs-and-deliveries) |

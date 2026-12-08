@@ -1,90 +1,112 @@
 ---
-description: "Export the records a Discover search matches as a verified CSV, NDJSON or JSON file on the server, or download the returned rows as CSV in your browser."
+description: "Export every record a Discover search matches as a CSV, NDJSON or JSON file made on the server, follow the export and download it, or download the rows on the page as CSV."
 tags: [Discover, Export]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Export search results
 
-Discover exports search results in two ways. **Export** queues a job on the Control Plane that reads every matching record, up to 100,000, in the search's fixed order and writes one file with a SHA-256 digest. **CSV** downloads the rows Discover has already returned, up to 10,000, in your browser.
+Discover exports results in two ways. **Export** makes one file on the server with every record the search matches, up to 100,000, and keeps it for 24 hours. **CSV** downloads the rows Discover already shows, straight to your browser.
 
-## Before you begin
-
-- Your role grants `discover:read`. See [Permissions reference](../reference/permissions.md).
-- You have run a filter search in Discover. Exports read records, so a pipeline search cannot be exported on the server. See [Search events in Discover](discover.md).
+| You want to | Read |
+| --- | --- |
+| Export every matching record | [Export on the server](#export-on-the-server) |
+| Follow an export and download it | [Follow and download an export](#follow-and-download-an-export) |
+| Download only the rows on the page | [Download the rows as CSV](#download-the-rows-as-csv) |
+| Know how much one export holds | [Limits](#limits) |
 
 ## Export on the server
 
-1. Run a filter search in Discover, for example over the `Windows` Data View.
-2. On the **Documents** tab, select **Export**. The sheet **Export search results** opens.
-3. Under **New export**, check the **Query**, **Window** and **Columns**.
-4. Choose the **Format**: **CSV (spreadsheet safe)**, **NDJSON (one record per line)** or **JSON array**. For NDJSON and JSON, you can select **Export full records instead of the table columns**.
-5. Choose the **Row limit**: 1,000, 10,000, 50,000 or 100,000 rows.
-6. Select **Queue export**.
-7. Follow the export under **Your exports**. When it is **Ready**, select **Download**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-export-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-export.webp" alt="The Export search results sheet with the query, Window, Columns, Format, Row limit, Queue export and Your exports"></picture><figcaption><p>Export search results</p></figcaption></figure>
 
-The export runs in the search's fixed record order, newest first. Its file keeps a SHA-256 digest and expires after 24 hours. To stop an export, select **Cancel export**: it stops after its current page, and no file is kept.
+Run a filter search in Discover, then select **Export** above the results. The **Export search results** sheet opens.
 
-{% code title="A filter search to export: Windows account lockouts" %}
+1. **The query** the export runs. It is the search you last ran.
+2. **Window.** The time range of the search.
+3. **Columns.** The columns of your results table. Choose them in Discover before you export.
+4. **Format.** **CSV (spreadsheet safe)**, **NDJSON (one record per line)** or **JSON array**. For NDJSON and JSON, tick **Export full records instead of the table columns** to keep every field.
+5. **Row limit.** 1,000, 10,000, 50,000 or 100,000 rows.
+6. **Queue export** starts the export.
+7. **Your exports** lists your exports of the last 24 hours, newest first.
+
+The export reads the records newest first, in a fixed order, so no record is repeated or missed. Searches people run on the page keep priority, so a queued export starts when there is room.
+
+{% code title="Windows Data View | account lockouts, a filter search to export" %}
 ```strikeql
 winlog.channel = "Security" AND winlog.event_id = 4740
 ```
 {% endcode %}
 
-### Export status
+A pipeline cannot be exported on the server: download its table with **CSV** instead. See [Download the rows as CSV](#download-the-rows-as-csv).
 
-| Status | Meaning |
+## Follow and download an export
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-export-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-export-list.webp" alt="Your exports with a queued export waiting for the running one, an export in progress, a ready export and a limited one"></picture><figcaption><p>Your exports</p></figcaption></figure>
+
+1. **A waiting export.** It says why it waits, for example that your other export is still running.
+2. **An export in progress.** The bar and the line under it count the records written so far.
+3. **A ready export.** Its format, its size and when the file expires.
+4. **Limited.** The row limit stopped the export before every matching record was written. Export again with a higher limit for the rest.
+
+| Status | Means |
 | --- | --- |
-| **Queued** | Waiting to start. A waiting reason shows its code, for example `EXPORT_WAITING_USER_LIMIT`. |
-| **Exporting** | Reading pages from the Indexers. A progress bar shows the share done. |
+| **Queued** | Waiting to start. **Waiting for capacity** or **Waiting for an Indexer** says why. |
+| **Exporting** | Reading the records and writing the file. |
 | **Ready** | The file can be downloaded until it expires. |
-| **Partial coverage** | Some data was not covered, for example an Indexer did not answer. |
-| **Limited** | The row limit cut the output. |
-| **Failed**, **Cancelled**, **Expired** | No file is available. Queue the export again. |
+| **Partial coverage** | An Indexer could not be read for part of the export. The file holds the rest, and the export names what is missing. |
+| **Limited** | The row limit cut the file short. |
+| **Failed**, **Cancelled**, **Expired** | There is no file. Queue the export again. |
 
-### Limits
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-export-file-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-export-file.webp" alt="One export open in its sheet with Search, File and Download"></picture><figcaption><p>One export</p></figcaption></figure>
+
+Select an export to open it.
+
+1. **Search.** The query the export ran.
+2. **File.** Its **Format**, **Columns** and **Rows**.
+3. **Download** saves the file. Atlas checks the file against its recorded digest before it releases it.
+
+## Download the rows as CSV
+
+Select **CSV** above the results to download the rows Discover shows, with your columns. It is quick, but it holds only what the page loaded, up to 10,000 rows. Use **Export** for every matching record.
+
+For a pipeline, select **CSV** above its output table to download the rows it returned. See [Search events in Discover](discover.md#read-a-pipeline-result).
+
+## Limits
 
 | Limit | Value |
 | --- | --- |
-| Rows per export | 100,000 (10,000 by default) |
-| Columns per export | 64 |
-| File size | 64 MiB |
-| Exports in progress per user | 3 |
-| Exports running at once | 1 per user, 2 per realm |
-| Retained export files per user | 512 MiB |
-| File lifetime | 24 hours |
+| Rows in one export | 100,000, or 10,000 unless you choose |
+| Columns in one export | 64 |
+| Size of one file | 64 MiB |
+| Your exports queued or running | 3 |
+| Exports running at once | 1 of yours, 2 in the realm |
+| Your export files kept at once | 512 MiB |
+| How long a file is kept | 24 hours |
 
-Interactive searches keep priority over exports. A queued export starts when capacity frees up.
+## Who can do what
 
-## Download the returned rows as CSV
-
-Select **CSV** on the **Documents** tab to download the rows Discover has returned so far, up to 10,000, with the columns you chose. Coverage may be limited to what the page loaded. Use **Export** for a complete, verified file.
-
-For a pipeline search, select **CSV** above the output table to download its rows.
-
-## Permissions
-
-| Action | Permission |
+| To | You need |
 | --- | --- |
-| **Export**, **Queue export**, **Download**, **Cancel export** | `discover:read` |
+| **Export**, **Queue export**, **Download** | `discover:read` |
 | **CSV** | `discover:read` |
 
-## Troubleshooting
+You see and download only your own exports. Each export reads only what your data access allows.
 
-| Message or code | Cause | Fix |
+## If something goes wrong
+
+Point at an unavailable **Queue export** or **Download** to read why.
+
+| You see | Why | What to do |
 | --- | --- | --- |
-| `CONFLICT` with **the Indexer query semantics changed since you validated this search** | The Indexers changed between the search and the export. | Run the search again, then queue the export. |
-| `CONFLICT` with **you already have 3 exports in progress** | The per-user limit is reached. | Wait for an export to finish, or cancel one. |
-| `CONFLICT` with **your retained exports use 512 MiB** | Your export files fill the per-user budget. | Download what you need and let older exports expire. |
-| `VALIDATION_001` with **exports run filter searches** | The query is a pipeline. | Use **CSV** above the pipeline result, or remove the pipeline stages. |
-| `VALIDATION_001` with **export at most 64 columns** | Too many columns are selected. | Remove columns in Discover. |
-| `EXPORT_WAITING_USER_LIMIT` | You already have an export running. | Wait, or cancel the running export. |
-| `EXPORT_WAITING_REALM_LIMIT`, `EXPORT_WAITING_CAPACITY` | Two exports already run in the realm, or interactive searches use the capacity. | Wait. The export starts when capacity frees up. |
-| `EXPORT_WAITING_INDEXER_CAPACITY`, `EXPORT_WAITING_INDEXER_UNAVAILABLE` | An Indexer that holds the data is busy or unavailable. | Wait, or check the Indexer. See [Manage Indexers](../data-management/indexers.md). |
-| `EXPORT_NOT_READY` | The export is still running. | Wait until it is **Ready**. |
-| `EXPORT_EXPIRED` | The file passed its 24 hours and was deleted. | Queue the export again. |
-| `EXPORT_NOT_PRODUCED` | The export failed or was cancelled before it wrote a file. | Queue the export again. |
+| **Choose the table columns to export as CSV.** | Your results table has no columns. | Add columns in Discover, or choose NDJSON or JSON with full records. |
+| **Run the search first so the export uses the same Indexer semantics.** | The search was not run, or it ran before the Indexers changed. | Select **Search**, then export. |
+| A message that exports run filter searches | The query is a pipeline. | Use **CSV** above the pipeline output, or remove the pipeline stages. |
+| A message that you already have 3 exports in progress | You reached the number of exports you may have at once. | Wait for one to finish. |
+| A message that your retained exports use 512 MiB | Your export files fill your space. | Download what you need and let older exports expire. |
+| **Waiting for capacity** | Another export of yours, or two in the realm, are running, or searches need the capacity. | Wait. The export starts on its own. |
+| **Waiting for an Indexer** | An Indexer that holds the records cannot be reached. | Wait. If it stays unreachable, the export goes on without it and shows **Partial coverage**. See [Manage Indexers](../data-management/indexers.md). |
+| **This export expired and its artifact was deleted. Queue it again.** | The file was kept for 24 hours. | Run the search and export again. |
 
 ## Next steps
 

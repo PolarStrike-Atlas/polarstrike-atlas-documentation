@@ -1,109 +1,117 @@
 ---
-description: "Search, filter and sort the searches you completed, open an execution's result receipt, rerun it or open it in Discover, link it to a hunt and compare two executions."
-tags: [Query history, Discover, Evidence]
+description: "Find a search you ran, read what it searched and answered, run it again, link it to a hunt, compare two runs and see the realm's heaviest searches."
+tags: [Query history, Discover]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Review your query history
 
-**Query History** lists the searches and pipelines you completed, newest first. Each entry is a record of an actual returned page: the exact request, the declared purpose, the match count, the number of returned records, the coverage status and a SHA-256 of the result. It is not a browser cache, and opening an entry never reruns the search. The history is personal: other people cannot see your entries.
+**Query History** lists the searches you ran, newest first. Each entry is a receipt of a result you really received: what was searched, over which time, what came back and how complete it was. Opening an entry never runs the search again. Your history is yours: nobody else sees it.
 
-## Before you begin
+| You want to | Read |
+| --- | --- |
+| Find a search you ran | [Find a past search](#find-a-past-search) |
+| See what a search read and answered | [Open an entry](#open-an-entry) |
+| Run it again, or link it to a hunt | [Run it again or link it to a hunt](#run-it-again-or-link-it-to-a-hunt) |
+| See what changed between two runs | [Compare two entries](#compare-two-entries) |
+| Find the searches that load the Indexers | [See the realm's workload](#see-the-realms-workload) |
 
-- Your role grants `discover:read`. See [Permissions reference](../reference/permissions.md).
-- You have run searches in Discover. See [Search events in Discover](discover.md).
-- To link an entry to a hunt, your role grants `hunts:read` and `hunts:manage`, and an active hunt exists. See [Run a hunt](../security/hunts.md).
+Open **Analytics**, then **Query History**.
 
 ## Find a past search
 
-1. Open **Analytics**, then **Query History**.
-2. Type in **Search queries** to find entries whose query text contains what you type.
-3. Open **Purpose** and tick the purposes to show: **Discover**, **Saved search**, **Dashboard**, **Detection rule** and **Investigation**. At least one stays ticked.
-4. Select the **Completed** or **Duration** column header to sort by it. The server sorts the whole history, not only the page you see.
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-history-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-history.webp" alt="Query History with the Search queries box, the Purpose filter, Realm workload, Running jobs, the list of searches and the pager"></picture><figcaption><p>Query History</p></figcaption></figure>
 
-| Column | Meaning |
+1. **Search queries** finds entries whose query contains what you type.
+2. **Purpose** shows only searches made for the purposes you tick: **Discover**, **Saved search**, **Dashboard**, **Detection rule** or **Investigation**. One stays ticked.
+3. **Realm workload** shows the heaviest searches of everyone in the realm. See [See the realm's workload](#see-the-realms-workload).
+4. **Running jobs** lists your background searches while they run. See [Run a search as a background job](discover-actions.md#run-a-search-as-a-background-job).
+5. Select a row to open the entry.
+6. **Table options** chooses the columns and saves the layout as a view.
+7. **Rows per page** and the arrows move through the whole history.
+
+Select **Completed** or **Duration** to sort by it. Search, filter and sort cover your whole history, not only the page on screen.
+
+| Column | Shows |
 | --- | --- |
-| **Completed** | When the result page was returned. |
-| **Query** | The StrikeQL query of the request, or **No query filter**. |
-| **Purpose** | The purpose the search declared, or **Not declared**. |
-| **Matched / returned** | The number of matching records reported for the search, and the number of records on that page. |
-| **Duration** | How long the search took. |
-| **Status** | The coverage of the result: `complete`, `partial` or `unknown`. |
+| **Completed** | When the result came back. |
+| **Query** | The StrikeQL query, or **No query filter**. |
+| **Purpose** | What the search was for, or **Not declared**. |
+| **Matched / returned** | How many records matched, and how many came back on that page. |
+| **Duration** | How long it took. |
+| **Status** | Whether the answer was complete. |
 
-The pager shows **Rows per page** (50, 100, 250 or 500), the range of entries out of the exact total, and **First page**, **Previous page**, **Page** X of Y, **Next page** and **Last page**. A new search or purpose set starts again at the first page. **Table options** holds the saved views of the table.
+An entry shows only while you may still read the data it searched. When your access changes, entries you can no longer read are held back. A page can then read **No accessible executions on this page**: go back to the first page.
 
-An entry appears only while your original data access to it remains valid. When access changes, the entry is withheld, so a page can read **No accessible executions on this page**: go to the first page to see the executions you can still access.
+## Open an entry
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-query-history-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-query-history.png" alt="Query History listing completed searches with their query, purpose, match and returned counts, durations and complete status, under the Search queries field and the Purpose filter"></picture><figcaption><p>Your personal query history.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-execution-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-execution.webp" alt="One query history entry with its status, counts and duration, the Query, What it read, What it answered and Rerun"></picture><figcaption><p>A query history entry</p></figcaption></figure>
 
-## Open an execution
+1. **The result at a glance.** Status, how many records matched and came back, and how long it took.
+2. **Query.** The exact query, and a scope filter when the search had one.
+3. **What it read.** The source, the time range and whether time meant the event time or the time the Indexer received the record.
+4. **What it answered.** When it finished, the counts and **Complete**: whether every Indexer answered.
+5. **Rerun** opens Discover with the same search. **More actions** holds **Link to hunt** and **Open in Discover**.
 
-Select a row. The **Query execution** sheet shows:
+Lower in the sheet, **What it cost** shows the rows scanned, data read from disk, segments scanned and Index parts searched, as the Indexers reported them.
 
-| Section | What it shows |
+When part of the answer was missing, the entry says **This result is not the whole answer**, with what was left out.
+
+Opening an entry checks your access again. It is a fresh decision, not a copy of the earlier page.
+
+## Run it again or link it to a hunt
+
+- **Rerun** opens Discover with the same query, source and time range. It searches the data as it is now, so the result can differ from the receipt.
+- **Open in Discover**, in **More actions**, opens Discover with the same query and source over the last 15 minutes.
+- **Link to hunt**, in **More actions**, adds this exact result to a hunt. Choose the **Hunt** and, if you like, the step the result belongs to, keep or change the title, add a note and select **Link search**. See [Run a hunt](../security/hunts.md).
+
+**Rerun** and **Open in Discover** are unavailable for a search that read a pipeline or a rule source, which Discover cannot open.
+
+## Compare two entries
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-compare-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-compare.webp" alt="Compare query executions with the earlier and the later execution side by side and the lines that differ marked"></picture><figcaption><p>Compare two entries</p></figcaption></figure>
+
+Tick two rows, then select **Compare** above the table.
+
+1. **Earlier execution.** The run that finished first.
+2. **Later execution.** The other run, line by line beside it, from the query to the cost figures.
+3. **Differs** marks each line that is not the same in both.
+
+**Compare** stays unavailable until exactly two rows are ticked. Your ticks stay when you change pages.
+
+## See the realm's workload
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-workload-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-workload.webp" alt="The Realm query workload sheet with the window, the ranking, the Source and Person filters, the heaviest completed executions and the Active background jobs section"></picture><figcaption><p>Realm workload</p></figcaption></figure>
+
+Select **Realm workload**. It is there when you may manage Indexers.
+
+1. **Window** and **Rank by.** The last hour, 6 hours or 24 hours, ranked by duration, rows scanned or bytes read.
+2. **Source** and **Person** narrow the list to one kind of search or one person.
+3. **Completed executions.** The 50 heaviest searches of everyone in the realm: search pages, dashboard panels, saved searches and Detection Rules. Open your own to read its receipt with **Open my execution**.
+4. **Active background jobs.** The background searches running now. **Cancel my job** stops one of yours.
+
+Use it to find the dashboard panel or Detection Rule that keeps the Indexers busy.
+
+## Who can do what
+
+| To | You need |
 | --- | --- |
-| **Query** | The query text. **Copy query** copies it. |
-| **Scope** | **Source** (Data View, Index or Indexes), **Time range**, **Time basis**, **Purpose**, **Evaluated at** and **Retained checkpoint**. |
-| **Result** | **Status**, **Completed**, **Matched**, **Returned**, **Duration**, **Completeness** and **Result SHA-256**. |
-| **Execution metrics** | **Rows scanned**, **Bytes read**, **Segments scanned**, **Shards searched** and **Failed shards**, or **Not reported** when the Indexers reported no measurement. |
-| **Captured request** | The exact request as JSON, expanded on demand. |
-
-Opening the sheet checks your access again. The receipt is a fresh access decision, not an offline copy of the earlier response.
-
-## Rerun or reopen a search
-
-The sheet footer has **Close**, **Rerun**, and a **More actions** menu:
-
-- **Rerun** opens Discover with the captured query, source, time range and evaluation clock. The new run searches the data as it is now, so its results can differ from the receipt.
-- **Open in Discover** (in **More actions**) opens Discover with the same query and source over the last 15 minutes.
-
-Both are unavailable for an execution that read a pipeline or rule source, which Discover cannot open.
-
-## Link an execution to a hunt
-
-1. Open the entry.
-2. Open **More actions** and select **Link to hunt**.
-3. In **Link search to hunt**, choose the **Hunt** and, optionally, the **Step** whose results the search becomes. Keep or change the **Search title**, add an **Investigation note**, and select **Link search**.
-
-The hunt keeps a reference to that exact execution. **Link to hunt** is disabled for an entry without a captured execution (**This entry has no captured execution to link.**) and without the hunt permissions (**Linking to a hunt requires hunts:read and hunts:manage.**).
-
-## Compare two executions
-
-1. Tick the checkboxes of two rows. The selection is kept when you change pages.
-2. Select **Compare** in the bar above the table. It is disabled until exactly two rows are selected (**Select exactly two executions to compare.**).
-
-**Compare query executions** shows the earlier and the later execution side by side, from **Completed** and **Query** to **Result SHA-256**. Each line that differs is marked **Differs**.
-
-## Watch running jobs and realm workload
-
-The toolbar has two more actions:
-
-- **Running jobs** lists your background searches and pipelines while they run. Open one to inspect or cancel it. See [Act on search results](discover-actions.md).
-- **Realm workload**, shown with `indexers:manage`, lists the 50 heaviest completed executions across people in the realm over the **Last hour**, **Last 6 hours** or **Last 24 hours**, ranked by duration, rows scanned or reader bytes, and the active background jobs. **Open my execution** opens the receipt of one of your own entries, and **Cancel my job** stops one of your jobs.
-
-## Permissions
-
-| Action | Permission |
-| --- | --- |
-| Open **Query History**, read entries and receipts, **Compare** | `discover:read` |
+| Open **Query History**, read entries, compare | `discover:read` |
 | **Rerun**, **Open in Discover** | `discover:read` |
 | **Link to hunt** | `hunts:read` and `hunts:manage` |
 | **Realm workload** | `indexers:manage` |
+| See people's names in **Realm workload** | `users:read` |
 
-## Troubleshooting
+## If something goes wrong
 
-| Message or code | Cause | Fix |
+| You see | Why | What to do |
 | --- | --- | --- |
-| **No query history** | You have not completed a search in this realm, or none is still accessible to you. | Select **Open Discover** and run a search. |
-| **No matching executions** | No entry matches the search text and purposes. | Change the search or tick more purposes. |
-| **No accessible executions on this page** | The entries on this page are withheld because your access changed. | Go to the first page. |
-| `NOT_FOUND` when you open an entry | Your access to the original data no longer covers the entry. | Run the search again with your current access. |
-| `QUERY_HISTORY_LIMIT_INVALID` | A page size outside 1 to 500 was requested. | Choose 50, 100, 250 or 500 rows. |
-| `QUERY_HISTORY_SEARCH_INVALID` | The search text is longer than 200 bytes or contains a control character. | Shorten the search text. |
-| `QUERY_HISTORY_PURPOSE_INVALID` | The request named an unknown purpose. | Choose purposes from the **Purpose** filter. |
-| `LIST_CURSOR_INVALID`, `LIST_DIRECTION_INVALID`, `LIST_ORDER_INVALID` | A page link or sort no longer matches the list. | Go to the first page and sort again. |
-| **This result receipt does not belong to the selected execution.** | The receipt returned does not match the execution. | Reopen the entry from the history. |
+| **No query history** | You have not run a search in this realm, or none you can still read. | Select **Open Discover** and run a search. |
+| **No matching executions** | Nothing matches the search text and purposes. | Change the search or tick more purposes. |
+| **No accessible executions on this page** | Your access changed, so these entries are held back. | Go to the first page. |
+| An entry no longer opens | You can no longer read the data it searched. | Run the search again with your current access. |
+| **Link to hunt** is unavailable | The entry has no captured result, or you lack the hunt permissions. Point at it to read which. | Run the search again, or ask for `hunts:read` and `hunts:manage`. |
 
 ## Next steps
 

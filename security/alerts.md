@@ -1,243 +1,251 @@
 ---
-description: "Find an alert, work the triage queue, read the alert's evidence and ATT&CK mapping, open the matching records in Discover, add it to a case and close it with a disposition."
+description: "Find an alert, work the triage queue, read what the alert matched and why, add it to a case and close it with a disposition."
 tags: [Alerts, Triage, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Investigate and close an alert
 
-An alert is the record a Detection Rule creates when a scheduled run of its StrikeQL query matches. The alert keeps the evidence of that run: the matched records or output rows, the rule's ATT&CK mapping and a risk score. **Alerts** lists every alert in your realm, including closed ones, with their full triage history. Its **Triage queue** view lists only the alerts that still need work, most urgent first.
+A Detection Rule runs its search on a schedule. When the search matches, the rule opens an alert. The alert keeps everything that run found, so you can see what happened even after the rule changes. You take the alert, investigate it with its evidence, and close it with a disposition.
 
-Open **Alerts** under **Security Operations** (`/atlas/security/alerts`).
+| You want to | Read |
+| --- | --- |
+| Find one alert or narrow the list | [Find an alert](#find-an-alert) |
+| Work the alerts that still need someone | [Work the triage queue](#work-the-triage-queue) |
+| Change many alerts at once | [Act on several alerts](#act-on-several-alerts) |
+| Understand what an alert matched and why | [Read an alert](#read-an-alert) |
+| Group alerts into an investigation | [Add the alert to a case](#add-the-alert-to-a-case) |
+| Finish the work | [Close the alert](#close-the-alert) |
+| Ask threat intelligence about a value | [Ask Forecast about a value](#ask-forecast-about-a-value) |
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-detection-flow-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-detection-flow.svg" alt="A Detection Rule run creates an open alert, which is triaged, closed with a disposition, added to a case, adds entity risk and, for Forecast rules, sends a verdict to Forecast"></picture><figcaption><p>Where an alert comes from and where its triage leads.</p></figcaption></figure>
-
-## Before you begin
-
-- Atlas licensed and enabled for your realm. See [Before you begin](../get-started/before-you-begin.md).
-- `alerts:read` to list and open alerts. `alerts:ack` to acknowledge and assign, `alerts:close` to close, `alerts:manage` to reopen. `alerts:manage` also grants acknowledge and close. See [Permissions](../reference/permissions.md).
-- `discover:read` for **Open in Discover** and for intelligence requests. See [Search events in Discover](../analytics/discover.md).
-- `cases:read`, plus `cases:update` to link alerts to an existing case or `cases:create` to open a new case from them. See [Manage cases](cases.md).
-- An enabled Detection Rule that creates alerts, for example a rule from the Windows pack. See [Create a Detection Rule](detection-rules.md) and [Install a pack](../data-ingest/packs.md).
-- `users:read` to see owner names instead of **Assigned**.
+Open **Security Operations**, then **Alerts**.
 
 ## Find an alert
 
-The table lists every alert, newest first, one server page at a time. It refreshes every 15 seconds; the live indicator in the toolbar shows when it last refreshed.
+<figure><picture><source srcset="../.gitbook/assets/atlas-alerts-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alerts-list.webp" alt="The Alerts page with the search box, the Status, Severity and Queue filters, the alert table and the pager"></picture><figcaption><p>Alerts</p></figcaption></figure>
+
+1. **Search titles, rules and entities.** Finds alerts by their title or summary, by the name of the Detection Rule that opened them, or by a user, host or address they are about.
+2. **Status** shows only alerts in the states you pick.
+3. **Severity** shows only alerts of the severities you pick.
+4. **Queue** switches between the alerts that still need work and the closed ones. See [Work the triage queue](#work-the-triage-queue).
+5. The alert title opens the alert.
+6. **Table options** chooses the columns and saves the current layout as a view.
+7. **Rows per page** shows 10, 25, 50 or 100 alerts. The arrows move between pages.
+
+The newest alerts come first. The search and the filters cover every alert, not only the page on screen. The list updates by itself while it is open. Select **Alert**, **Severity**, **Risk** or **Created** to sort by that column.
 
 | Column | Shows |
 | --- | --- |
-| **Alert** | The alert title. |
-| **Summary** | The alert summary, or the Detection Rule ID when the alert has none. |
-| **Severity** | `critical`, `high`, `medium` or `low`, copied from the rule. |
-| **Status** | `open`, `acknowledged`, `closed` or `suppressed`. |
-| **Assignee** | The owner, **Assigned** when you cannot read user names, or **Unassigned**. |
-| **Risk** | The alert's risk score, 0 to 100, copied from the rule. |
-| **Matched** | The match count. Hover it to see what was counted. |
-| **Created** | When the run created the alert. The column reads **Age** in the **Triage queue** view. |
+| **Alert** | The title the rule gave the alert. |
+| **Summary** | What the rule found, in one line. |
+| **Severity** | **Critical**, **High**, **Medium** or **Low**, set by the rule. |
+| **Status** | Where the alert stands. See [Statuses](#statuses). |
+| **Assignee** | Who owns the alert, or **Unassigned**. It reads **Assigned** when you may not see people's names. |
+| **Risk** | How risky the rule rates this activity, from 0 to 100. |
+| **Matched** | How many events or result rows the run matched. Point at the number to see what was counted. |
+| **Created** | When the run opened the alert. It reads **Age** in the triage queue. |
 
-Narrow the list with the toolbar. The server answers every control, so a filter always covers every alert, not only the page on screen.
+To act on alerts without opening them, tick them. See [Act on several alerts](#act-on-several-alerts). Closing from the list records no disposition; to record one, [close the alert](#close-the-alert) from its page.
 
-| Control | Effect |
-| --- | --- |
-| **Search titles, rules and entities** | Matches the alert title and summary, the name of the Detection Rule that raised it, and the entity values (user, host, address) it added risk to. Up to 200 characters. |
-| **View** | **Triage queue**. See [Work the triage queue](#work-the-triage-queue). |
-| **Status** | **Open**, **Acknowledged**, **Closed** or **Suppressed**. |
-| **Severity** | **Critical**, **High**, **Medium** or **Low**. |
+### Save a layout as a view
 
-Select a column heading to sort by it: **Alert**, **Severity**, **Risk** or **Created**. Select **Clear filters** in the empty state to reset the search and filters. The pager at the foot of the table offers **First page**, **Previous page**, **Page X of Y**, **Next page** and **Last page**, with 10, 25, 50 or 100 rows per page. Each row is a link to the alert.
-
-To keep a layout, open **Table options** and save the current view. A saved view keeps the **View**, status, severity and sort, and is **Private**, shared with **Selected readers** or shared with the **Realm**. Open **Saved views** from the same menu to apply, rename, share, favorite or delete a view, or to make it your default.
-
-### Act on rows
-
-Each row offers **Assign to me**, **Acknowledge** and **Close**:
-
-- **Assign to me** is hidden when you already own the alert or when it is closed.
-- **Acknowledge** is shown only for open alerts. The status changes to `acknowledged`.
-- **Close** asks **Close this alert and record it as resolved?** and closes with **Close alert**. It records no disposition; to record one, close the alert from its page.
-
-Select the check boxes of several alerts for the bulk actions:
-
-| Bulk action | What it does | Limit |
-| --- | --- | --- |
-| **Acknowledge N** | Acknowledges the selected open alerts. | 500 alerts |
-| **Close N** | Closes the selected alerts that are not closed, after a confirmation. | 500 alerts |
-| **Add to case** | Opens a new case with the alerts, or links them to an existing case. See [Add the alert to a case](#add-the-alert-to-a-case). | 100 alerts |
-
-With more than 500 selected, **Acknowledge N** and **Close N** are disabled with **Select at most 500 alerts per action.** A search, filter or page-size change clears the selection.
-
-{% hint style="info" %}
-A bulk acknowledge or close is all or nothing. If another analyst changed one of the selected alerts after your page loaded, Atlas changes none of them and reports a conflict. Select again from the refreshed list.
-{% endhint %}
+Open **Table options**, then **Views**, to save the current filters, sort and queue as a view. Keep it to yourself, share it with chosen people or share it with everyone in the realm. From the same menu, apply a saved view, rename it, mark it as a favorite, make it your default or delete it.
 
 ## Work the triage queue
 
-The **Triage queue** view lists the alerts that still need work: status `open` (unacknowledged) or `acknowledged` (in progress). Closed and suppressed alerts leave it. The old **Triage Queue** address (`/atlas/security/triage`) opens this view.
+<figure><picture><source srcset="../.gitbook/assets/atlas-alerts-queue-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alerts-queue.webp" alt="The Queue filter open on the Alerts page, offering Triage queue and Closed"></picture><figcaption><p>The Queue filter</p></figcaption></figure>
 
-1. In **Alerts**, open **View** and choose **Triage queue**. The address becomes `/atlas/security/alerts?queue=triage`, so you can bookmark or share it.
-2. Start at the top row. The queue is ordered by severity (`critical` first), then risk score (highest first), then age (newest first). Every critical alert sorts above every high alert; the risk score orders alerts of one severity.
-3. Select **Assign to me** to take ownership, then **Acknowledge** to tell the team you are working on it.
-4. Open the row to investigate. See [Read the alert](#read-the-alert).
-5. Close the alert from its page to record a disposition, or with **Close** on the row. The alert leaves the queue.
+1. **Triage queue** keeps the alerts that still need work: open ones nobody has taken yet, and acknowledged ones someone is working on.
+2. **Closed** keeps the alerts that are finished.
+3. **Show all** brings both back.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-alerts-triage-queue-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alerts-triage-queue.png" alt="The Alerts page with the Triage queue view applied, listing open and acknowledged alerts highest severity first"></picture><figcaption><p>The Triage queue view of Alerts.</p></figcaption></figure>
+In the triage queue the most urgent alert is on top: every critical alert comes before every high one, and within one severity the highest risk comes first, then the newest. To work it:
 
-While the view is on, **Status** offers only **Open** and **Acknowledged**. **Clear filters** keeps the view. When nothing needs triage, the table shows **Queue clear**; select **Show every alert** to leave the view. Sorting by a column replaces the queue order and leaves the view; choose the view again to return to it.
+1. Choose **Triage queue**.
+2. Start at the top row. Select **Assign to me**, then **Acknowledge**, so the team knows you have it.
+3. Open the alert and investigate. See [Read an alert](#read-an-alert).
+4. [Close the alert](#close-the-alert). It leaves the queue.
 
-## Read the alert
+When nothing needs work, the table says **Queue clear**. Select **Show every alert** to see the rest. Sorting by a column replaces the urgency order; choose **Triage queue** again to get it back.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-alert-detail-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-detail.png" alt="An alert page with the severity and status badges, the KPI band, the section rail and the action buttons"></picture><figcaption><p>An alert from a Windows pack Detection Rule.</p></figcaption></figure>
+## Act on several alerts
 
-The alert page opens with the title and the summary, the action buttons, and a band showing **Severity**, **Status**, **Risk score**, the match count, **Owner** and **Acknowledged**. The breadcrumb returns to **Alerts**. **Alert sections** on the left jumps to each section.
+<figure><picture><source srcset="../.gitbook/assets/atlas-alerts-bulk-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alerts-bulk.webp" alt="Two alerts selected on the Alerts page, with Acknowledge 2, Close 2, Add to case and Clear above the table"></picture><figcaption><p>Two alerts selected</p></figcaption></figure>
 
-| Section | Contents |
+1. Tick the alerts you want. The box in the heading ticks every alert on the page.
+2. **Acknowledge** takes the selected open alerts. The number says how many it changes.
+3. **Close** closes the selected alerts that are not closed yet, after you confirm.
+4. **Add to case** puts up to 100 alerts into a new or an existing case. See [Add the alert to a case](#add-the-alert-to-a-case).
+5. **Clear** removes the ticks. A new search, filter or page size clears them too.
+
+{% hint style="info" %}
+Acknowledging or closing several alerts is all or nothing. If a colleague changed one of them after your page loaded, Atlas changes none of them and tells you so. Tick them again in the updated list.
+{% endhint %}
+
+## Read an alert
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-alert-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-page.webp" alt="An alert page with its action buttons, the summary of severity, status, risk, matches and owner, the section list and the Details section"></picture><figcaption><p>An alert</p></figcaption></figure>
+
+1. **What you can do.** Acknowledge, take ownership, open the matched events in Discover, add the alert to a case, close it and, with Forecast, promote its values to indicators. A button you may not use stays visible and says why when you point at it.
+2. **The alert at a glance.** Severity, status, risk, how many events matched, who owns it and whether someone acknowledged it.
+3. **Parts of the alert.** Select a part to jump to it.
+4. **Details.** The Detection Rule that opened the alert, with a link to it, and when the alert was opened and last changed.
+
+| Part | What it holds |
 | --- | --- |
-| **Details** | Status, severity, risk score, match count, **Policy** (the Detection Rule ID), **Alert ID**, **Dedup key**, **Execution ID**, and the created, updated, acknowledged and closed times. Copy buttons sit next to the IDs. |
-| **MITRE ATT&CK** | The tactics and techniques of the rule that raised the alert. Empty when the rule has no mapping. |
-| Match section | What the run matched. Its title depends on the rule (see the next table). |
-| **Evidence** | Every evidence field the run captured, then **Raw evidence (JSON)**. |
-| **Threat intelligence** | Shown only when Forecast is part of your deployment. Published Forecast indicators that match observables in the alert. See [Check the alert against Forecast intelligence](#check-the-alert-against-forecast-intelligence). |
-| **AI Triage** | An on-demand summary of the alert. See [Summarize an alert with AI](#summarize-an-alert-with-ai). |
-| **Intelligence requests** | Questions to Forecast about values in the alert. See [Ask Forecast about an indicator](#ask-forecast-about-an-indicator). |
-| **History** | Every acknowledgement, assignment, closure and reopening, with who did it and the previous status. |
+| **Details** | The rule behind the alert and when the alert changed. |
+| **MITRE ATT&CK** | The tactics and techniques the rule is mapped to. Empty when the rule has no mapping. |
+| **Matched events** | The records the run matched. See [What it matched](#what-it-matched). |
+| **Evidence** | Why it fired: the time window, the rule version and the exact query. See [Why it fired](#why-it-fired). |
+| **Threat intelligence** | Forecast indicators that match values in the alert. Only when Forecast is part of your deployment. |
+| **Intelligence requests** | Questions about the alert's values that you asked Forecast, with the answers. |
+| **History** | Every acknowledgement, assignment, closure and reopening, with who did it. |
 
-The match section's title tells you what the count measures:
+### What it matched
 
-| Title | Meaning |
+<figure><picture><source srcset="../.gitbook/assets/atlas-alert-matches-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-matches.webp" alt="The Matched events section of an alert listing the time, event and Index of each matched record, with the Evidence section below"></picture><figcaption><p>Matched events</p></figcaption></figure>
+
+1. **Event** and **Time** narrow the list.
+2. Select a row to open that record's details beside the alert. See [Open a record and trace its lineage](../analytics/event-details.md).
+3. **Evidence** follows, with why the rule fired.
+
+The part's title says what was counted. **Matched events** counts records. **Matched output rows** counts the rows a summarizing query returned, for example one row per source address for a password spray rule. **Matched count** with **Unverified** means the kept evidence does not prove the number.
+
+To see the matched records with everything around them, select **Open in Discover**. Discover opens with the query and the time window of the run that opened the alert, not the rule as it is today, so a later change to the rule does not change what you see. When those sources have changed since, the button is unavailable and says why; use **Evidence** instead. See [Search events in Discover](../analytics/discover.md).
+
+### Why it fired
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-alert-evidence-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-evidence.webp" alt="The Evidence section of an alert with the time window the rule searched, the rule version and the query the alert fired on"></picture><figcaption><p>Why it fired</p></figcaption></figure>
+
+1. **From**, **To** and **Window.** The stretch of time the run searched.
+2. **Rule version** and **Rule revision.** Which version of the rule ran, so you can compare it with the rule today.
+3. **The query the alert fired on.** The exact search the run used.
+
+Depending on the kind of rule, Evidence shows more:
+
+| Block | Shows |
 | --- | --- |
-| **Matched events** | Records matched by a filter query. |
-| **Matched output rows** | Rows returned by a pipeline query. For example, the Windows rule **Password spray from one source** produces one row per source address. |
-| **Pipeline count** | The value of the pipeline's numeric `count` column. |
-| **Matched count** with the value **Unverified** | The retained evidence does not establish the count. |
+| **Threshold** | The count the rule had to reach. |
+| **First seen in** | For a rule that looks for new values: how far back it checked that the value was new. |
+| **Events without** | For a rule that looks for missing activity: what stopped arriving. |
+| **Fired on** | The values the alert is about, such as the user, host or address. |
+| **Sequence** | For a rule that matches steps in order: when the sequence started and how long it took. |
+| **Result row** | For a rule that summarizes: every column of the row that fired, such as the source address and the number of failures. |
+| **Suppression** | The values that later matches are grouped under while this alert holds them back. |
+| **Staged rollout** | When the alert came from a rule version that was still being tried out. |
 
-When the run captured record identities, the match section lists up to 10 of them as `<Index> · <record ID>` with the record time. Each one opens Discover with that record's **Document details** sheet. See [Document details](../analytics/event-details.md). Older alerts that grouped a field value (threshold and new-term rules) list the value with **Open in Discover**.
+**No evidence was captured** means the alert holds nothing beyond its matched events.
 
-For a pipeline rule, the evidence holds every column of the output row. An alert from **Password spray from one source** carries `src_endpoint.ip`, `accounts`, `failures` and `targeted_accounts`.
+## Take the alert
 
-## Investigate the matching records
+1. Select **Assign to me**. You become the owner.
+2. Select **Acknowledge**. The status becomes **Acknowledged** and **History** records it.
 
-Select **Open in Discover** in the action bar. Discover opens with the query and the time window of the run that created the alert, restored from the retained evidence. Atlas uses the evidence, not the rule's current definition, so a later edit to the rule does not change what you see. Discover shows the **Evaluation clock** banner over the search. See [Search events in Discover](../analytics/discover.md).
-
-When the context cannot be restored, for example because the original sources changed, **Open in Discover** is disabled and its tooltip gives the reason. Inspect the **Evidence** section instead.
-
-## Assign and acknowledge
-
-1. Select **Assign to me** to take ownership.
-2. Select **Acknowledge**. The status changes to `acknowledged` and **History** records the change.
-
-**Acknowledge** appears only while the alert is `open`. **Assign to me** is hidden when you already own the alert or when it is closed.
+**Acknowledge** shows only while the alert is open. **Assign to me** hides when you already own the alert or when it is closed.
 
 ## Add the alert to a case
 
-1. Select **Add to case** on the alert page, or select alerts in the list and choose **Add to case**.
-2. Choose the **New case** or **Existing case** tab.
-3. For a new case, keep or edit the **Title**, enter an optional **Description** and choose the **Priority** (`low`, `medium`, `high` or `critical`). The priority starts from the alert's severity. The case takes the alert's severity, or the highest severity of several alerts. Select **Open case and link alert** (**Open case and link alerts** for several).
-4. For an existing case, choose it in **Select a case** (search by case number, such as `case-12`, or by title). Archived and merged cases are not offered. Select **Link alert** (**Link N alerts** for several).
+<figure><picture><source srcset="../.gitbook/assets/atlas-alert-add-to-case-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-add-to-case.webp" alt="The Add alert to a case sheet with the New case and Existing case tabs, the title, description and priority, and Open case and link alert"></picture><figcaption><p>Add an alert to a case</p></figcaption></figure>
 
-A message confirms **Alert added to CASE-N** with a **View case** link. When you link several alerts, each is linked in turn. If one is refused, the rest are not attempted, and the sheet lists each alert as **Linked**, **Not linked** or **Not attempted** with its code and reason.
+1. **New case** opens a case for this alert. **Existing case** links it to a case you already have.
+2. **Title** and **Description** start from the alert. Change them as you like.
+3. **Priority** starts from the alert's severity. With several alerts, the case takes the highest severity among them.
+4. **Open case and link alert** opens the case. On **Existing case**, find the case by its number or title, then select **Link alert**. Archived and merged cases are not offered.
 
-## Close the alert with a disposition
+A message confirms the case with a **View case** link. When you add several alerts, they are linked one at a time. If one is refused, the rest wait, and the sheet shows each alert as **Linked**, **Not linked** or **Not attempted**, with the reason. See [Manage cases](cases.md).
 
-1. Select **Close alert**.
-2. In **Disposition**, choose one of the realm's alert dispositions or leave **Not recorded**.
-3. Select **Close**.
+## Close the alert
 
-The built-in dispositions are:
+<figure><picture><source srcset="../.gitbook/assets/atlas-alert-close-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-close.webp" alt="The Close alert dialog with the Disposition list and the Close button"></picture><figcaption><p>Close an alert</p></figcaption></figure>
 
-| Disposition | Use when |
+1. **Disposition.** Say what the alert turned out to be, or leave **Not recorded**.
+2. **Close.** The alert leaves the triage queue. Its evidence and history stay.
+
+| Disposition | Choose it when |
 | --- | --- |
-| **True positive** | The activity is confirmed malicious or violates policy. |
-| **False positive** | The rule fired on activity it should not match. |
-| **Benign (authorized activity)** | The activity is real but authorized or expected. |
+| **True positive** | The activity is malicious or breaks policy. |
+| **False positive** | The rule matched something it should not have. |
+| **Benign (authorized activity)** | The activity is real but allowed or expected. |
 
-Your realm can add its own dispositions under [Settings](../data-management/settings.md). Dispositions feed the rule's **Quality** tab. See [Tune a Detection Rule](detection-rule-tuning.md).
+Your realm can add its own dispositions in [Atlas settings](../data-management/settings.md). Dispositions show up in the rule's quality figures, which tell you which rules need tuning. See [Tune a Detection Rule](detection-rule-tuning.md).
 
 {% hint style="info" %}
-For an alert raised by a rule that Forecast authored (tag `forecast-intel`), Atlas also sends the disposition to Forecast as a verdict on that intelligence. See [Working with other products](../working-with-other-products.md).
+When a rule that Forecast wrote opened the alert, the disposition also goes back to Forecast as a verdict on that intelligence. See [Working with other products](../working-with-other-products.md).
 {% endhint %}
 
-To return a closed or suppressed alert to the active queue, select **Reopen alert** and confirm with **Reopen**. Its evidence and history stay.
+To bring a closed alert back, select **Reopen alert**, then **Reopen**. It returns to the triage queue with its evidence and history.
 
-## Summarize an alert with AI
+## Work with Forecast
 
-In **AI Triage**, select **Summarize with AI**. The summary describes what happened, why it matters and suggested next steps, grounded on the alert, its Detection Rule and the attributed entity's risk score. Select **Regenerate** for a new summary. Verify the summary before you act on it.
+When Forecast runs in the same deployment, the alert page can check the alert's values against Forecast's intelligence and ask Forecast questions about them.
 
-If the section shows **Assistant not configured**, an administrator must set `assistant.base_url` and `assistant.model` in the platform settings. See the [Platform documentation](/docs/platform/README.md).
+### Check the alert against Forecast intelligence
 
-## Ask Forecast about an indicator
+**Threat intelligence** finds the addresses, domains, links, file hashes and email addresses in the alert and lists every published Forecast indicator that matches one of them, with its severity, confidence, verdict and sharing label. **Open in Forecast** shows the indicator. **No intelligence matches** means none of the values is known to Forecast. **No observables to match** means the alert holds no such values.
 
-When Forecast is part of your deployment, **Intelligence requests** offers up to four buttons such as **Ask Forecast about 203.0.113.45** for values found in the alert, and **Ask about another value**. When the alert holds no suggested value, the single button reads **Ask Forecast**. Only the person who asked sees the answer.
+### Promote values to Forecast indicators
 
-1. Select a suggestion or **Ask about another value**.
-2. Under **Ask about**, choose **An indicator** or **An entity (actor, malware, user, host, process)**.
-3. For an indicator, optionally choose the **Indicator type**, or leave **Let Forecast decide**. Enter the **Value** and an optional **Question (optional)**.
-4. Select **Ask**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-alert-promote-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-promote.webp" alt="The Promote to threat-intel indicators sheet listing a URL and its domain found in an event the alert matched, with TLP marking, Review state, Expiry and Confidence"></picture><figcaption><p>Promote values to Forecast indicators</p></figcaption></figure>
 
-The request and its answer stay on the alert. Select a request to see the answer, then **Check for an update** while it is pending, or **Send again** if it was not delivered. If no product answers intelligence requests, the section says so and the buttons are disabled.
+1. The values found in the alert and in the events it matched, such as a web address inside a script and its domain, each with the field it was found in. Untick the ones you do not want. Values that can never be indicators, such as private or loopback addresses, are left out.
+2. **TLP marking** says who may see the indicators. It cannot be higher than what your Forecast access allows.
+3. **Review state.** **Staged (review only)** waits for a reviewer in Forecast. **Published (matchable)** starts matching at once.
+4. **Expiry (days)** and **Confidence.** How long the indicators live and how sure you are.
+5. **Promote** creates the indicators. The message says how many were created, merged into existing ones or skipped.
 
-## Check the alert against Forecast intelligence
+### Ask Forecast about a value
 
-When Atlas and Forecast run in the same deployment, the alert page gains a **Threat intelligence** section after **Evidence** and a **Promote to indicators** button in the action bar. Forecast extracts the IP addresses, domains, URLs, hashes and email addresses from the alert's evidence and matches them against its published, unrevoked indicators.
+<figure><picture><source srcset="../.gitbook/assets/atlas-alert-ask-forecast-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-ask-forecast.webp" alt="The Ask Forecast sheet with values found in the alert to choose from, the Value and Type fields, an optional question and the Ask Forecast button"></picture><figcaption><p>Ask Forecast about a value</p></figcaption></figure>
 
-**Threat intelligence** lists each match with **Indicator**, **Severity**, **Confidence**, **Verdict** and the TLP marking, and **Open in Forecast**. When the evidence holds no such values, it shows **No observables to match**. When none of them matches, it shows **No intelligence matches**.
+Open **Intelligence requests** and select **Ask Forecast**.
 
-To turn the alert's observables into Forecast indicators:
+1. Choose a value found in the alert, such as a domain, an account or a host.
+2. **Value.** Or search the alert, or type any other value.
+3. **Type.** Leave **Let Forecast decide**, or say what the value is.
+4. **Question.** Optional. What you want to know, for the person who answers in Forecast.
+5. **Ask Forecast** sends it.
 
-1. Select **Promote to indicators**. The sheet **Promote to threat-intel indicators** opens with the promotable observables.
-2. Clear the observables you do not want.
-3. Set **TLP marking** (it cannot exceed your Forecast clearance), **Review state**, **Expiry (days)** and **Confidence**.
-4. Select **Promote N indicators**. The message reports how many indicators were created, merged into existing ones, or skipped.
+Only you see the answer. The request stays on the alert: select it to read the answer, **Check for an update** while it waits, or **Send again** if it was not delivered. When no product answers intelligence requests, the section says so.
 
-**Review state** offers **Staged (review only)** and **Published (matchable)**. A staged indicator waits for review in Forecast; a published one is matched at once.
-
-## Status and history
+## Statuses
 
 | Status | Meaning |
 | --- | --- |
-| `open` | Awaiting triage. Listed in the **Triage queue** view. |
-| `acknowledged` | Triage is in progress. Listed in the **Triage queue** view. |
-| `closed` | Closed. Evidence and triage history are retained. |
-| `suppressed` | Retained without triage. **Reopen alert** returns it to `open`. |
+| **Open** | Nobody has taken it yet. In the triage queue. |
+| **Acknowledged** | Someone is working on it. In the triage queue. |
+| **Closed** | Finished. Evidence and history stay. |
+| **Suppressed** | Kept without anyone working on it. **Reopen alert** makes it open again. |
 
-**History** names the actor of each change: a user, **Service identity** (a machine change, such as a status written back by the Polaris SIEM connector) or **Detection engine**.
+**History** names who made each change: a person, **Service identity** for a change another product made, such as Polaris writing back a status, or **Detection engine** for the run that opened the alert.
 
-## Permissions
+## Who can do what
 
-| Action | Permission |
+An administrator grants these in roles. The names are the ones listed under **Identity & Access**, **Permissions**. See [Permissions](../reference/permissions.md).
+
+| To | You need |
 | --- | --- |
-| List and open alerts, read history | `alerts:read` |
-| **Acknowledge**, **Acknowledge N**, **Assign to me** | `alerts:ack` or `alerts:manage` |
-| **Close**, **Close N**, **Close alert** | `alerts:close` or `alerts:manage` |
-| **Reopen alert** | `alerts:manage` |
-| **Add to case**, existing case | `cases:read` and `cases:update` |
-| **Add to case**, new case | `cases:read` and `cases:create` |
-| **Open in Discover** | `discover:read` |
-| **Summarize with AI** | `detection_alerts:read` |
-| Intelligence requests | `discover:read`, plus read access to the alert |
-| **Threat intelligence** matches | `forecast:read` |
-| **Promote to indicators** | `forecast:manage`; **Published (matchable)** also needs `forecast:publish` |
-| Show user names in **Assignee**, **Owner** and **History** | `users:read` |
+| See alerts and their history | `alerts:read` |
+| Acknowledge and take ownership | `alerts:ack` or `alerts:manage` |
+| Close | `alerts:close` or `alerts:manage` |
+| Reopen | `alerts:manage` |
+| Add to a new case | `cases:read` and `cases:create` |
+| Add to an existing case | `cases:read` and `cases:update` |
+| Open in Discover, ask Forecast | `discover:read` |
+| See Forecast matches | `forecast:read` |
+| Promote values to indicators | `forecast:manage`, and `forecast:publish` to publish them at once |
+| See people's names instead of **Assigned** | `users:read` |
 
-A disabled action shows the reason in its tooltip, for example **You do not have permission to acknowledge alerts.** On the alert page the reason comes from the Control Plane for this alert and your access.
+## If something goes wrong
 
-## Troubleshooting
-
-| Code or message | Cause | Fix |
+| You see | Why | What to do |
 | --- | --- | --- |
-| **Alert not found** | The alert does not exist in the selected tenant. | Check the realm you are signed in to. |
-| **Queue clear** | No open or acknowledged alerts exist. | No action needed. New alerts arrive highest severity first. |
-| `CONFLICT`: The alert changed. Refresh its triage state before applying this transition. | Someone changed the alert after the page loaded. | Reload the page and repeat the action. |
-| `CONFLICT`: Only an open alert can be acknowledged. Refresh its current state. | The alert is no longer open. | Reload the page. |
-| `CONFLICT`: Reopen the alert before changing its owner. | The alert is closed. | Select **Reopen alert**, then assign it. |
-| `CONFLICT`: The alert's ownership or status changed. Refresh before assigning it. | A concurrent assignment or status change. | Reload and assign again. |
-| `CONFLICT`: The selected alerts changed. No alerts were changed by this request. Refresh the selection. | One alert in a bulk selection changed. | Select again from the refreshed list. |
-| `CONFLICT`: the original alert source context is unavailable or changed | The sources the run read changed after the alert was created. | Use the **Evidence** section. |
-| `CONFLICT`: The write-back belongs to another Atlas feed. Reconcile the source before continuing. | A Polaris SIEM connector wrote back a status with a feed that does not own the alert. | Reconcile the connector in Polaris. |
-| `VALIDATION_001`: at most 500 alerts per bulk operation | More than 500 alerts were sent in one bulk request. | Select at most 500 alerts. |
-| **Assistant not configured** | No language model endpoint is set. | Set `assistant.base_url` and `assistant.model`. |
-| The **Assignee** column shows **Assigned** | You lack `users:read`, so names cannot be resolved. | Ask for `users:read`, or open the alert to see its history. |
+| **Alert not found** | The alert is not in the realm you are working in. | Check the realm in the top bar. |
+| The alert changed and your action was refused | A colleague changed it after your page loaded. | Look at the updated alert, then repeat the action if it still makes sense. |
+| **Acknowledge** is missing | The alert is no longer open. | Nothing to do: someone already has it, or it is closed. |
+| You cannot take a closed alert | Closed alerts have no owner. | Select **Reopen alert** first. |
+| **Open in Discover** is unavailable | The sources the run searched have changed since. | Read **Evidence** instead. |
+| **Assignee** reads **Assigned** | You may not see people's names. | Ask for `users:read`, or read the alert's **History**. |
 
 ## Next steps
 

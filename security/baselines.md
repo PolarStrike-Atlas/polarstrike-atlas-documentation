@@ -1,138 +1,154 @@
 ---
-description: "Create a behavioural baseline profile that learns each entity's normal event rate, flags statistical deviations and adds risk to the entity."
+description: "Create a behavioural baseline profile that learns each entity's normal event rate, flags statistical deviations as findings and adds risk to the entity."
 tags: [Baselines, UEBA, Risk, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Create a behavioural baseline
 
-A baseline profile learns how many matching events each entity normally produces, such as failed logons per user, and flags an entity whose count in the current window deviates far from its own history. A deviation is a finding. Each finding adds risk points to the entity on the [Risk](risk.md) page, next to the risk that Detection Rule alerts add.
+A baseline profile learns how many matching events each entity normally produces, such as failed logons per account, and flags an entity whose count in the current window is far above its own history. Each such deviation is a finding, and adds risk points to the entity on [Risk](risk.md), next to the risk that Detection Rule alerts add.
 
-Open **Baselines** under **Security Operations** (`/atlas/baselines`). The page title is **Behavioural Baselines**.
+| You want to | Read |
+| --- | --- |
+| See your profiles and how they last ran | [Read the profiles](#read-the-profiles) |
+| Learn how a profile decides | [How a profile evaluates](#how-a-profile-evaluates) |
+| Create a profile | [Create a profile](#create-a-profile) |
+| Set how a profile learns and what a finding adds | [Set the cadence and the finding policy](#set-the-cadence-and-the-finding-policy) |
+| Let a profile run | [Assign the execution account and enable](#assign-the-execution-account-and-enable) |
+| See which entities deviated | [Read findings](#read-findings) |
+| Move a profile to a Detection Rule | [Migrate a profile to an anomaly Detection Rule](#migrate-a-profile-to-an-anomaly-detection-rule) |
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-baselines-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-baselines.png" alt="The Behavioural Baselines page with the Profiles and Findings tabs and the Create profile button"></picture><figcaption><p>Baseline profiles and their last run.</p></figcaption></figure>
+Open **Security Operations**, then **Baselines**. The page is called **Behavioural Baselines**.
 
-## Before you begin
+## Read the profiles
 
-- `baselines:read` to view profiles and findings, `baselines:manage` to create, edit, enable, disable and delete them, `baselines:run` to run one now. See [Permissions](../reference/permissions.md).
-- Telemetry in an Index, for example the `windows` Index of the Windows pack. See [Install a pack](../data-ingest/packs.md).
-- An active service account with `discover:read`, and `service_accounts:read` and `service_accounts:delegate` to assign it. See the [Platform documentation](/docs/platform/README.md).
-- Working knowledge of StrikeQL filters. See [Search](/docs/strikeql/reference/syntax/search.md).
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-baselines-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-baselines-list.webp" alt="The Profiles tab of Behavioural Baselines with Create profile, the Severity and Last run filters, and profiles with their entity, filter, threshold, severity, state and last run"></picture><figcaption><p>Baseline profiles</p></figcaption></figure>
+
+1. **Profiles** lists the profiles. **Findings** lists what they found. See [Read findings](#read-findings).
+2. **Create profile** opens the profile sheet. See [Create a profile](#create-a-profile).
+3. **Severity** shows only the profiles of the severities you choose.
+4. **Last run** shows only the profiles whose last evaluation ended the way you choose.
+5. **Threshold.** How far above its mean an entity's count must be to make a finding, in standard deviations.
+6. **Last run.** How the last evaluation ended: **Pending** before the first one, then for example **Ok: 38 Entities, 2 Findings**. A failed evaluation reads **Error**: point at it to read the cause.
+
+In **State**, **Enabled** profiles are evaluated on their schedule. **Disabled** profiles are not, and only they can be edited or deleted. **Search profiles** finds a profile by its name, entity field or filter. To delete several disabled profiles, select them and choose **Delete selected**.
 
 ## How a profile evaluates
 
 On every evaluation, Atlas:
 
-1. Counts matching events per entity value in each window of the training period (**Training days**), which ends where the current window starts.
-2. Computes each entity's mean and standard deviation per window.
-3. Counts the entity's events in the current window (**Window minutes**).
-4. Skips entities with fewer events than **Minimum events**.
-5. Computes the z-score: how many standard deviations the current count lies above the entity's mean.
-6. Records a finding when the z-score reaches the **Z-score threshold**, and adds the profile's **Risk points** to the entity.
+1. Counts the matching events of each entity in each window of the training period, which ends where the current window starts.
+2. Works out each entity's mean and standard deviation per window.
+3. Counts the entity's events in the current window.
+4. Skips an entity with fewer events than **Minimum events**.
+5. Works out how many standard deviations the current count lies above the entity's mean.
+6. Records a finding when that reaches the **Z-score threshold**, and adds the profile's **Risk points** to the entity.
 
-An entity with no training history is skipped unless **Evaluate entities with no training history** is on. The entity type on the Risk page is derived from the **Entity field**: a field containing `user` or `account` becomes `user`, `ip` becomes `ip`, `host` or `device` becomes `host`.
+An entity with no training history is skipped, unless **Evaluate entities with no training history** is on. The entity type on Risk follows from the **Entity field**: a field with `user` or `account` in its name gives a user, `ip` an address, and `host` or `device` a host.
 
 ## Create a profile
 
-1. Select **Create profile**. The **Create baseline profile** sheet opens.
-2. Under **Profile identity**, enter the **Name** (up to 160 characters) and the **Entity field** in StrikeQL field syntax, for example `actor.user.name`. Add an optional **Description**.
-3. Enter the **Index pattern**, for example `windows`.
-4. Write the **StrikeQL filter** that selects the events to count. The editor validates it against the Index.
-5. Under **Learning cadence**, set **Training days** (1 to 90, default 14), **Window minutes** (5 to 10,080, default 1440) and **Evaluate every** in minutes (5 to 1,440, default 60). The current window must fit inside the training period.
-6. Under **Finding policy**, set the **Z-score threshold** (above 0, up to 100, default 3), **Minimum events** (default 5), **Risk points** (1 to 100, default 40) and the **Severity** (default **Medium**). Turn on **Evaluate entities with no training history** if a first appearance should count.
-7. Select **Create profile**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-baselines-create-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-baselines-create.webp" alt="The Create baseline profile sheet with the name, entity field, Index pattern and StrikeQL filter of a new profile"></picture><figcaption><p>Create a baseline profile</p></figcaption></figure>
 
-{% code title="Example | failed Windows logons per account" %}
+Select **Create profile**, then:
+
+1. **Name.** What the profile learns, up to 160 characters. Add a **Description** of why a deviation matters.
+2. **Entity field.** The field whose values are the entities, for example `actor.user.name`.
+3. **Index pattern.** The Indexes the profile reads, for example `windows`.
+4. **StrikeQL filter.** The events to count. It starts as `*`, every event. The editor checks the filter as you type and marks what it cannot read.
+
+## Set the cadence and the finding policy
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-baselines-policy-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-baselines-policy.webp" alt="The Learning cadence and Finding policy of a new baseline profile with the training days, the z-score threshold, the risk points, the option for entities with no history and Create profile"></picture><figcaption><p>Learning cadence and finding policy</p></figcaption></figure>
+
+Lower in the same sheet:
+
+1. **Training days.** How much history sets the normal rate, from 1 to 90 days. It starts at 14. Beside it, **Window minutes** is the current window, from 5 minutes to 7 days (1,440 by default), and **Evaluate every** is how often the profile runs, from 5 minutes to 24 hours (60 by default). The current window must fit inside the training period.
+2. **Z-score threshold.** How many standard deviations above the mean make a finding, up to 100. It starts at 3. **Minimum events** skips quieter entities, 5 by default.
+3. **Risk points.** What each finding adds to the entity's risk, from 1 to 100. It starts at 40. Choose the **Severity** beside it.
+4. **Evaluate entities with no training history.** Off by default, so an entity with no events in the training period is skipped. Turn it on to evaluate those entities too.
+5. **Create profile** saves the profile, disabled.
+
+{% code title="Windows Data View | failed logons per account" %}
 ```strikeql
 winlog.channel = "Security" AND winlog.event_id = 4625
 ```
 {% endcode %}
 
-With **Entity field** `actor.user.name`, **Index pattern** `windows` and the defaults, this profile flags an account whose failed logons in the last 24 hours are three or more standard deviations above its 14-day daily average.
+With **Entity field** `actor.user.name`, **Index pattern** `windows` and the defaults, this profile flags an account whose failed logons in the last 24 hours are three or more standard deviations above its daily average of the last 14 days.
 
 ## Assign the execution account and enable
 
-A profile is created disabled. It needs an execution service account before it can run.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-baselines-profile-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-baselines-profile.webp" alt="A baseline profile open in its sheet with its learning cadence, finding policy and execution service account, and the Run and More actions buttons"></picture><figcaption><p>A baseline profile</p></figcaption></figure>
 
-1. Select the profile to open it.
-2. In **Execution service account**, select **Choose service account**.
-3. Pick the account in **Service account**. Disabled or expired accounts cannot be selected.
-4. Select **Save execution account**.
-5. Select **Enable** (the power icon) on the row or in the sheet footer.
+Select a profile to open it. Its **Definition** at the top holds the status, entity field, Index pattern, severity, last run and revision, with its **Filter** below. Further down:
 
-Scheduled and manual evaluations use the account's current Discover permissions. Atlas checks the account's state, expiry, realm membership and data access again before it publishes results. To change the account, disable the profile first. **Clear execution account** removes it.
+1. **Learning cadence.** The training window, the observation window and the evaluation interval.
+2. **Finding policy.** The threshold, the minimum events, the risk added and how entities with no history are treated.
+3. **Execution service account.** The service account whose Discover access every evaluation uses. A profile needs one before it can run.
+4. **Run** evaluates the profile now.
+5. **More actions** offers **Enable** or **Disable**, **Edit** and **Delete**.
 
-## Run, edit and delete
+To assign the account, select **Choose service account**, pick the account in **Service account** and select **Save execution account**. Disabled and expired accounts cannot be picked. Then open **More actions** and select **Enable**. To change the account later, disable the profile first.
 
-| Action | Effect |
-| --- | --- |
-| **Run** | Evaluates the profile now. Disabled until an execution account is assigned. |
-| **Enable** or **Disable** | Starts or stops scheduled evaluation. |
-| **Edit** | Opens **Edit baseline profile**. Disable the profile first. |
-| **Delete** | Deletes the profile and its findings history after confirmation. Disable the profile first. |
-
-Select several disabled profiles and **Delete selected** to delete them together.
+Every evaluation reads with the account's current Discover access. Atlas checks the account, its expiry, its realm and its access again before it records any finding.
 
 ## Read findings
 
-The **Findings** tab lists recent findings, newest first.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-baselines-findings-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-baselines-findings.webp" alt="The Findings tab of Behavioural Baselines with the Profile and Severity filters and findings with the entity, the events observed, its baseline, the deviation and the risk added"></picture><figcaption><p>Baseline findings</p></figcaption></figure>
 
-| Column | Shows |
-| --- | --- |
-| **When** | When the finding was recorded. |
-| **Profile** | The profile that found it. |
-| **Entity** | The entity type and value, for example `ip:203.0.113.45` for a profile on `src_endpoint.ip`. |
-| **Observed** | Events in the current window. |
-| **Baseline** | The entity's mean ± standard deviation per window. |
-| **z-score** | The deviation in standard deviations, for example **4.2σ**. |
-| **Risk** | The risk points added, for example **+40**. |
+The newest findings come first.
 
-Filter by **Profile** and **Severity**. Select a finding to see **Expected mean**, **Standard deviation**, **Deviation** and **Risk contribution**. The added risk appears on the entity in [Risk](risk.md), weighted by the asset's business criticality when the entity is in the inventory. See [Assets and identities](../response/assets-and-identities.md).
+1. **Profile** shows only the findings of one profile. **Severity** filters by the profile's severity.
+2. **Entity.** The entity type and value, for example `ip:203.0.113.45` for a profile on `src_endpoint.ip`.
+3. **Observed.** The entity's events in the current window.
+4. **Baseline.** The entity's mean and standard deviation per window. Point at it to read both.
+5. **Deviation.** How many standard deviations above the mean the count was, for example **4.2σ**.
+6. **Risk.** The risk points the finding added, for example **+40**.
 
-## States
-
-| Column | Value | Meaning |
-| --- | --- | --- |
-| **State** | `enabled` | Evaluated on its schedule. |
-| **State** | `disabled` | Not evaluated. Edit and delete are allowed. |
-| **Last run** | `ok: N entities, M findings` | The last evaluation completed. |
-| **Last run** | `error` | The last evaluation failed. Hover the badge for the error. |
-
-## Permissions
-
-| Action | Permission |
-| --- | --- |
-| View profiles and findings | `baselines:read` |
-| **Create profile**, **Edit**, **Delete**, **Enable**, **Disable** | `baselines:manage` |
-| **Run** | `baselines:run` |
-| Assign or clear the execution account | `baselines:manage`, `service_accounts:read` to list accounts, `service_accounts:delegate` on the account |
-
-## Troubleshooting
-
-| Code or message | Cause | Fix |
-| --- | --- | --- |
-| **Assign an execution service account first.** | The profile has no execution account. | Assign one in the profile sheet. |
-| **Disable the profile before editing it.** | Enabled profiles cannot be edited or deleted. | Select **Disable**, then edit. |
-| **Fix the StrikeQL errors before saving the profile.** | The filter has errors. | Correct the marked errors. |
-| `VALIDATION_001`: the current window must fit inside the training window | **Window minutes** exceeds the training period. | Shorten the window or add training days. |
-| `VALIDATION_001`: entity_field must use canonical StrikeQL catalog syntax | The entity field is not a valid field path. | Use a field such as `actor.user.name`. |
-| `CONFLICT`: baseline profile changed; reload before editing | Someone changed the profile. | Reload the page. |
-| `CONFLICT`: reload and disable the baseline profile before changing its execution identity | The profile is enabled or changed. | Disable it and reload. |
-| **Reading service accounts requires service_accounts:read.** | You cannot list accounts. | Ask for `service_accounts:read`. |
-| **No findings yet** | No entity has deviated past a threshold. | No action needed, or lower the threshold. |
+The added risk shows on the entity in [Risk](risk.md), weighted by the business criticality of the host or account when it is in the inventory. See [Manage assets and identities](../response/assets-and-identities.md).
 
 ## Migrate a profile to an anomaly Detection Rule
 
-Open the profile and select **Preview migration**. Review the index selection, query, grouping field, training window and sensitivity. The preview identifies training windows or fields that the anomaly engine cannot represent.
+An **Anomaly** Detection Rule does what a profile does, with versions, review and the rest of the Detection Rule tools.
 
-An older profile may lack a compiler fingerprint or point to a rule with unverified provenance. Review the current interpretation and earlier rule reference, select the acknowledgement, then select **Create draft rule**. The resulting draft records the profile revision, the compiler binding and the earlier reference. Historical findings and risk contributions stay with the profile.
+1. Open the profile and select **Preview migration** under **Anomaly detection rule**.
+2. Read what the rule would use: **Draft rule**, **Indexes**, **Group by**, **Schedule**, **Sensitivity** and the query. The preview names anything the anomaly rule cannot represent.
+3. Select **Create draft rule**. When the preview asks for it, first check **I reviewed this compiler interpretation and prior rule linkage for a new draft.**
+4. Open the new Detection Rule, submit its version for review and deploy the approved version. See [Review and deploy a Detection Rule version](detection-rule-details.md).
 
-Open the new Detection Rule, submit its version for review and deploy the approved version through the normal Detection Rules workflow. A separate reviewer must approve it. A running profile retires after the equivalent approved anomaly version completes a scheduled evaluation in live mode under its execution identity. Staged signals and manual or backfill executions do not establish cutover. The profile's recorded status identifies the replacement rule and version.
+The profile keeps running until the deployed anomaly version completes a scheduled evaluation, then disables itself. Its findings and the risk they added stay with the profile.
+
+## Who can do what
+
+An administrator grants these in roles. The names are the ones listed under **Identity & Access**, **Permissions**. See [Permissions](../reference/permissions.md).
+
+| To | You need |
+| --- | --- |
+| See profiles and findings | `baselines:read` |
+| **Create profile**, **Edit**, **Delete**, **Enable**, **Disable** | `baselines:manage` |
+| **Run** | `baselines:run` |
+| Choose the execution account | `baselines:manage`, `service_accounts:read` to list the accounts, and the right to delegate the account |
+| **Create draft rule** | `baselines:manage`, `detection_rules:read` and `detection_rules:manage` |
+
+A button you may not use stays visible and says why when you point at it, for example **Requires baselines:manage.**
+
+## If something goes wrong
+
+| You see | Why | What to do |
+| --- | --- | --- |
+| **Assign an execution service account first.** | The profile has no execution account. | Open the profile and select **Choose service account**. |
+| **Disable the profile before editing it.** | An enabled profile cannot be edited or deleted. | Select **Disable** in **More actions**, then edit. |
+| **Fix the StrikeQL errors before saving the profile.** | The filter has errors. | Correct the marked errors. |
+| **The observation window must fit inside the training window** | **Window minutes** is longer than the training period. | Shorten the window, or add training days. |
+| **Reading service accounts requires service_accounts:read.** | You cannot list the service accounts. | Ask an administrator for `service_accounts:read`. |
+| **Last run** reads **Error** | The last evaluation failed. | Point at it to read the cause, fix it, then select **Run**. |
+| The profile changed while you edited it | Someone else saved it first. | Reload the page and edit again. |
 
 ## Next steps
 
 - [Triage entity risk](risk.md)
 - [Create a Detection Rule](detection-rules.md)
-- [Assets and identities](../response/assets-and-identities.md)
+- [Manage assets and identities](../response/assets-and-identities.md)
 - [Search events in Discover](../analytics/discover.md)

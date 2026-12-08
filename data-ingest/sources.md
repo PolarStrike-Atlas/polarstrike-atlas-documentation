@@ -1,252 +1,224 @@
 ---
-description: "Read what is sending data on the Collection page, take a governed source from draft to proven collection, send events to an HTTP collector, and operate a source with pause, quarantine, move and recovery."
+description: "See what sends data to Atlas on the Collection page, take a governed source from draft to its first stored event, receive events over HTTP, and pause, move, quarantine or retire a source."
 tags: [Sources, Data Ingest, Collector, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-29"
+updatedAt: "2026-12-05"
 ---
 
 # Configure sources
 
-A source is one stream of Telemetry that Atlas collects: a Windows Event Log channel on a host, a syslog listener, a log file, an API Atlas polls, an object storage bucket, a Kafka topic or an outside system that pushes events over HTTP. Every source names the runtime that collects it, the parsing pipeline that parses it and the Index it lands in.
+A source is one stream of Telemetry that Atlas collects: a log file, a syslog listener, a Windows event log, an API that Atlas polls, an object store, a Kafka topic, or an outside system that pushes events over HTTP. A governed source records what it is and why it matters first, then proves each step (connection, sample, activation, first stored event) before it counts as collecting.
 
-Open **Collection** under **Data Ingest** (`/atlas/collector-sources`). The page has five tabs, each with one list:
-
-| Tab | What it holds |
+| You want to | Read |
 | --- | --- |
-| **Sources** | Every governed source, with its readiness, health and destination Index. |
-| **Inputs** | What packs and Node Policies collect. See [Add a telemetry input](collector-inputs.md). |
-| **HTTP collectors** | The endpoints outside systems send events to. |
-| **Failed events** | Records a parsing pipeline could not parse, with replay. See [Fix failed events](fix-failed-events.md). |
-| **Parser rollouts** | Each parser version being rolled out to the Indexers. |
+| See every source and how far it is from collecting | [Find a source](#find-a-source) |
+| Start a new source | [Create a source draft](#create-a-source-draft) |
+| Follow a source from draft to its first event | [Follow a source on its page](#follow-a-source-on-its-page) |
+| Choose where a source writes and which parser reads it | [Configure a source](#configure-a-source) |
+| Prove the connection and the parsing | [Test the connection and a sample](#test-the-connection-and-a-sample) |
+| Start collecting | [Activate a source](#activate-a-source) |
+| Pause, move, quarantine or retire a source | [Pause, move, quarantine or retire a source](#pause-move-quarantine-or-retire-a-source) |
+| Let an outside system push events to Atlas | [Receive events over HTTP](#receive-events-over-http) |
 
-Parsing pipelines and event schemas are authored in packs, not on this page. A pack ships its pipeline, and the pack builder authors the pipeline and field model of a custom pack. Every pack parser carries its pack's event schema, built from that field model (an open schema when the pack declares no fields), so a source bound to a pack parser passes the schema activation gate. A parser installed before parsers carried a schema gets one on the pack's next upgrade, or on its own shortly after: bind the parser's current version with **Configure source**. See [Install a pack](packs.md) and [Build a custom pack](build-a-custom-pack.md).
+**Collection** sits under **Data Ingest**. Its tabs are **Sources** (this page), **Inputs** and **Collectors** (see [Add and manage telemetry inputs](collector-inputs.md)), **HTTP collectors** (below), and **Failed events** and **Parser rollouts** (see [Fix failed events](fix-failed-events.md)). You see only the tabs your permissions allow.
 
 {% hint style="info" %}
-Older links keep working. A **Recovery** link opens **Failed events**, a **Pipelines** link opens the **Installed** tab of **Packs** and an **Event schemas** link opens the pack builder. The old **HTTP Collectors** page (`/atlas/collectors`) opens the **HTTP collectors** tab.
+The quickest way to collect a known data source is to install its pack: the pack brings the inputs, the parser, the Index, Data Views, dashboards and Detection Rules in one step. A governed source is for a stream you want to prove and track step by step. See [Install a pack](packs.md).
 {% endhint %}
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-collection-flow-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-collection-flow.svg" alt="A source sends records to a collector Node or to the Control Plane; the Indexer applies the ingest pipeline and writes to an Index that Data Views read"></picture><figcaption><p>The collection path. Node-hosted inputs relay through a collector Node; HTTP push and platform pulls run on the Control Plane.</p></figcaption></figure>
+## Find a source
 
-## Before you begin
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-sources-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-sources.webp" alt="The Sources tab of Collection: a search box, Lifecycle, Readiness and Type filters, the New source draft button and five sources with their lifecycle, readiness and health"></picture><figcaption><p>The Sources tab lists every governed source and how far it is from collecting.</p></figcaption></figure>
 
-- Atlas is licensed and enabled. See [Before you begin](../get-started/before-you-begin.md).
-- `collector_sources:read` to view the source inventory and collection inputs; `collector_sources:manage` to create, configure, test, activate, pause, quarantine, move, recover or retire a source. Platform pull inputs also need `pullers:manage`. `collectors:read` shows the **HTTP collectors** tab and `collectors:manage` changes it. `pipelines:read` shows **Failed events** and **Parser rollouts**. See [Permissions](../reference/permissions.md).
-- For Node-hosted inputs: an enrolled Node assigned to a Node Policy that runs the `collector` role. See the [platform Node documentation](/docs/platform/README.md).
-- An Index to write to and an Indexer that hosts it. See [Manage Indexes](../data-management/indexes.md) and [Manage Indexers](../data-management/indexers.md).
-- For a governed source: a parsing pipeline version for its destination Index. Installing a pack provides it. See [Install a pack](packs.md).
-- For credentials (API tokens, bucket keys, Kafka TLS/SASL): a stored secret and `secrets:manage` to create it.
+1. **Sources**: the first tab of **Collection**, with every governed source in the realm. **Search sources** above the list finds a source by its name or its destination Index.
+2. **Lifecycle**: narrows the list. **Readiness** and **Type** work the same way. Each filter is a checklist; choose one or more values.
+3. **New source draft**: starts a new source. See [Create a source draft](#create-a-source-draft).
+4. **Proxy access logs**: a source, with its **Type**, where it **Receives at**, its **Lifecycle**, **Readiness** and **Health**. Select a source's name to open its page, where you configure, test and activate it.
 
-{% hint style="info" %}
-The fastest way to collect a known source is to install its pack. The Windows pack (`windows-security-ingest`) creates one input per Event Log channel, the `windows` Index, the **Windows** Data View, the parsing pipeline and its Detection Rules in one step. For a source no pack covers, build your own pack. See [Install a pack](packs.md) and [Build a custom pack](build-a-custom-pack.md).
-{% endhint %}
-
-## Read the tabs
-
-The page shows the tabs you have access to. If you can read none of them, it shows **Source access required**.
-
-### Sources
-
-Each governed source with its readiness, health and destination Index.
-
-| Column | Meaning |
+| Column | What it shows |
 | --- | --- |
-| **Source** | The source name. Select it to open the source operations page (`/atlas/sources/<id>`). |
-| **Type** | The input kind, for example **HTTP push**, **Windows event log** or **Syslog (TCP)**. |
-| **Receives at** | For HTTP push, the Control Plane endpoint `POST <control-plane>/api/v1/source-ingest`, marked **(no credential issued)**, **(credential revoked)** or **(switched off)** when it cannot receive. For other kinds, the runtimes that collect it, or **Not placed on a runtime yet**. |
-| **Lifecycle** | Draft, testing, ready, active, paused, quarantined or retired. |
-| **Readiness** | The evidence state. See [Readiness states](#readiness-states). |
-| **Health** | Healthy, degraded, inactive or unknown. |
-| **Instances** | The number of runtime instances. |
-| **Destination** | The bound Index, or **Not bound**. |
-| **Observed** | When health was last observed. |
+| **Readiness** | How far the source is from proven collection. The states are listed below. |
+| **Type** | The kind of input: **HTTP push**, **File**, **Syslog (UDP)**, **Syslog (TCP)**, **Windows event log**, **journald**, **macOS unified log**, **HTTP pull**, **Object store** or **Kafka**. |
+| **Receives at** | For an HTTP push source, the address senders post to, marked **(no credential issued)**, **(credential revoked)** or **(switched off)** when it cannot receive. For other sources, the collector that runs it, or **Not placed on a runtime yet**. |
+| **Lifecycle** | **Draft**, **Testing**, **Ready**, **Active**, **Paused**, **Quarantined** or **Retired**. |
+| **Health** | **Healthy**, **Degraded**, **Inactive** (paused or retired) or **Unknown**. |
+| **Instances** | How many collectors run the source. |
+| **Destination** | The Index the source writes to, or **Not bound**. |
+| **Observed** | When the source's health was last observed. |
 
-Type in **Search sources** to match a name or destination Index. Narrow the list with the **Lifecycle**, **Readiness** and **Type** checklists. The Control Plane searches, filters, sorts and pages the list; select a sortable header to sort it.
+The **Readiness** column shows each state with every word capitalized; the **Readiness** filter lists the same states in sentence case.
 
-### Inputs
-
-What packs and Node Policies collect: Windows Event Log channels, files, syslog listeners and journald on Nodes, and APIs pulled on a schedule. You add inputs by installing a pack or building one in the pack builder, and you change existing inputs here. See [Add a telemetry input](collector-inputs.md).
-
-### HTTP collectors
-
-Endpoints an outside system sends events to, with the token in the `Authorization` header. Nothing is pulled from the sender. A pack with an HTTP push input creates the collector and shows its token once.
-
-| Column | Meaning |
+| Readiness | What it means |
 | --- | --- |
-| **HTTP collector** | The name the pack gave it. |
-| **URL** | The address every HTTP collector receives at, `POST <control-plane>/api/v1/source-ingest`. The token never appears in it: the sender presents it as `Authorization: Bearer <token>`. |
-| **Destination Index** | The Index every accepted event goes to. |
-| **Status** | **Receiving** or **Switched off**. |
-| **Last event** | When the last event arrived, or **Nothing received yet**. |
+| **Draft** | The source is described, but nothing is configured yet. |
+| **Testing** | The connection, sample, parser and destination are still being proven. |
+| **Ready For Activation** | Every check passed. The source waits for someone to activate it. |
+| **Activating**, **Activation Failed** | The collector is applying the source, or it refused the configuration. |
+| **Awaiting First Event** | The source runs, but no Indexer has confirmed a stored event yet. |
+| **Awaiting Pipeline Observation** | Events are stored, but fresh proof that they match the event schema is not in yet. The filter calls this state **Awaiting schema evidence**. |
+| **Ready** | An Indexer confirmed that it stored events from this source. |
+| **Degraded** | The collector is offline, its credential is revoked, or failed events or schema drift need action. |
+| **Reassigning**, **Reassignment Failed** | A move to another collector is in progress, or a collector refused it. |
+| **Pausing**, **Paused**, **Pause Failed** | A pause is being applied, is in force, or the collector refused it. |
+| **Quarantining**, **Quarantined**, **Quarantine Failed** | A quarantine is being applied, is in force, or the collector refused it. |
+| **Retiring**, **Retired**, **Retirement Failed** | Collection is ending, has ended, or the collector refused it. |
 
-Search with **Search HTTP collectors**, and filter by **Status** and **Index**.
+## Create a source draft
 
-- To create a collector, select **Build a pack**. The pack builder opens with an HTTP push input ready to configure. See [Build a custom pack](build-a-custom-pack.md).
-- Select **Switch off** to stop accepting events without removing the endpoint, and **Switch on** to accept them again.
-- Select **Delete** to remove an endpoint. Its token stops working immediately and senders using it can no longer send events. A pack that created it keeps it removed on later upgrades. Select several rows and **Delete selected** to remove them together.
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-draft-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-draft.webp" alt="The New source draft sheet with the Integration list, Source name, Input kind, Environment, Operational purpose, Criticality and Sensitivity fields"></picture><figcaption><p>A draft records what the source is and why it matters, before anything collects.</p></figcaption></figure>
 
-## Send events to an HTTP collector
+On the **Sources** tab, select **New source draft**.
 
-The install result of a pack with an HTTP push input shows the endpoint's token under **Collector token** with the warning **shown once, copy it now**, and a setup snippet. Copy both before you close the sheet; Atlas keeps only a hash of the token.
+1. **Integration**: choose a catalog pack that collects this kind of data, or keep **Custom source**. Choosing a pack opens that pack's install sheet instead, because installing it does the whole job.
+2. **Source name**: a name people recognize, 2 to 120 characters.
+3. **Input kind**: how the data arrives, for example **File** or **HTTP push**.
+4. **Environment**: **Production**, **Staging**, **Development**, **Test** or **Lab**.
+5. **Operational purpose**: which security decisions depend on this data and who is affected if it stops, 8 to 500 characters.
+6. **Criticality**: **Low**, **Standard**, **High** or **Critical**. It says how much a gap in this data matters.
+7. **Sensitivity**: **Public**, **Internal**, **Confidential** or **Restricted**. It sets how the data must be handled.
 
-{% code title="Push records with the token in a header" %}
-```bash
-curl -X POST "https://<control-plane-host>/api/v1/source-ingest" \
-  -H "Authorization: Bearer <collector-token>" \
-  -H "Content-Type: application/json" \
-  --data-binary @records.json
-```
-{% endcode %}
+Under **Operating expectations**, below the fields shown, you can set **Expected cadence** (seconds between deliveries) and **Expected volume per cadence** (events each time). Atlas uses them to notice a source that goes quiet or floods.
 
-The header form also accepts a gzip body with `Content-Encoding: gzip`. The PolarStrike log forwarder (`polarstrike collect`) sends the token this way and compresses every batch.
+Select **Create draft** to save the draft and open the source's page.
 
-{% hint style="warning" %}
-Senders set up before this release may still put the token in the URL path (`/api/v1/collect/<token>`). That form is still accepted, but a URL is kept by access logs, proxies and shell history, and it accepts no gzip body. Each use records a **Token in URL** warning on the source's **Health** tab: "Token sent in the URL; send it in the header". Move the sender to the header form above, and replace the token if the URL reached logs you do not control. Batches sent with the header start the warning's recovery.
-{% endhint %}
+A draft creates no collection, exposes no secret and sends nothing to an Indexer.
 
-| Body | Result |
+## Follow a source on its page
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-page.webp" alt="A source page: Configure, Activate and More source actions in the header, the Lifecycle, Readiness, Runs on and First events facts, the section menu, the Next step guide and the Readiness checks"></picture><figcaption><p>The source page guides a source from draft to its first stored event.</p></figcaption></figure>
+
+1. **Configure**: chooses the destination Index, the parser and the collector. See [Configure a source](#configure-a-source).
+2. **Activate**: starts collection once every check passed. A paused source shows **Reactivate** instead.
+3. **More source actions**: pause, move, quarantine, recover or retire the source. See [Pause, move, quarantine or retire a source](#pause-move-quarantine-or-retire-a-source).
+4. **Lifecycle**, **Readiness**, **Runs on** and **First events**: where the source stands, which collector runs it, and how many of its collectors have a confirmed stored event.
+5. **Source sections**: jumps to a part of the page. The page holds **Overview**, **Configuration**, **Dependencies** and **History**; **Health issues**, **Where it runs**, **Connection tests**, **Activations**, **Moves** and **Pauses and retirement**; and **Sample evaluations**, **First events** and **Replay**.
+6. **Next step**: the five steps **Configure source**, **Test connection**, **Evaluate sample**, **Activate** and **Review first event**. Finished steps carry a check mark; the next one is a button.
+7. **Readiness**: every check the source must pass, each with a sentence that says what is proven or what is missing. **Checked** says when Atlas last evaluated them.
+
+| Readiness check | What it proves |
 | --- | --- |
-| JSON array | Each element is one record. |
-| JSON object | One record. |
-| Newline-delimited text | Each non-empty line is one record. A line that is a JSON object is read as an object; any other line becomes `message`. |
+| **Source intent** | The owner, environment, purpose, sensitivity and expectations are recorded. |
+| **Destination index** | An active Index is chosen for the version under test. |
+| **Pipeline version** | A fixed parser version is chosen. |
+| **Schema version** | The parser carries an event schema. A pack parser carries its pack's schema. |
+| **Deployment target** | An enrolled collector Node runs the source, or the Control Plane receives it (HTTP push). |
+| **Connection evidence** | A connection test on the collector passed. For HTTP push this check is **Receiver contract**: the first stored event proves the sender can reach Atlas. |
+| **Representative sample** | Sample records passed through the parser and schema. |
+| **Runtime activation** | The collector applied the activated configuration. |
+| **Pipeline health** | No unresolved failed events and no schema drift. |
+| **First accepted event** | An Indexer confirmed that it stored an event from this source. |
 
-Atlas adds `@timestamp` when a record has none, keeps `message` and `severity`, and folds other top-level keys into the record's fields. The Index's parsing pipeline then parses each record. The response returns `accepted` with the number of records taken into custody. A batch is accepted once it is durable, which can be before it is indexed.
+**Health issues** lists problems Atlas detected, such as a silent or delayed collector. Select **Raise issue** to record one it did not catch. Open an issue to acknowledge it, waive it for a set time, or verify that it recovered. **Replay** collects a bounded window of history the collector still holds again: select **Inspect retained scope**, review what was found, enter an **Operational reason** and select **Start bounded replay**. To reprocess events a parser could not read, use **Failed events** instead.
 
-| Limit | Value |
+## Configure a source
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-configure-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-configure.webp" alt="The Configure sheet of a source: the destination Index and pipeline version, and the Create testing version button"></picture><figcaption><p>Configuring a source creates a testing version; nothing collects yet.</p></figcaption></figure>
+
+On the source's page, select **Configure**.
+
+1. **Destination index**: the Index the source writes to.
+2. **Pipeline version**: the parser version that reads the events. The list offers the versions that write to the chosen Index. Parsers come from packs: install the source's pack, or build one. See [Build a custom pack](build-a-custom-pack.md).
+3. **Create testing version**: saves the configuration as a new testing version. Nothing collects for production yet.
+
+Further down the sheet:
+
+- **Collection runtime**: choose the **Collector node** that runs the source. For an HTTP push source the sheet shows **Control-plane receiver** instead: the Control Plane hosts the address, and no Node or Indexer is needed.
+- **Input policy**: the settings of the input kind (for example the file path, the listening port, the event log channels or the polled address) and the **Initial collection position**: only new records, or everything still kept at the source.
+- **Health thresholds**: the longest gap between deliveries and the volume range Atlas treats as normal.
+- **Reason**: a **Change reason** kept with the version and in the audit trail.
+
+## Test the connection and a sample
+
+From **Next step**, or from **Connection tests** and **Sample evaluations** on the page:
+
+- **Test connection** runs a short test on the assigned collector. Choose the **Network policy** (public addresses only, or also the realm's own networks) and the **Probe timeout**, give a **Reason** and select **Run connection test**. The result appears under **Connection tests**.
+- **Evaluate sample** runs 1 to 100 sample records, pasted as JSON objects, through the chosen parser and schema. Enter a **Reason** and select **Evaluate sample**. The result shows how many records Atlas **Would store**, **Would drop** or **Would quarantine**, and lets you open each record to see what the parser made of it. Nothing is stored, and the sample values are not kept.
+
+An HTTP push source needs no connection test: its first stored event proves the connection.
+
+## Activate a source
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-activate-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-activate.webp" alt="The Activate sheet of a source: the deployment preview, the activation gates all passed, the estimated usage and More actions"></picture><figcaption><p>Activation shows what will run where, and what it will cost, before it starts.</p></figcaption></figure>
+
+On the source's page, select **Activate**.
+
+1. **Deployment preview**: the collector that will run the source, its Node configuration version, how many inputs it adds, and when the preview expires.
+2. **All pre-deployment gates passed**: under **Activation gates**, every condition is checked again. This line means you can go on; otherwise each blocker is listed.
+3. **Estimated usage**: expected events and input per day, the stored volume after 30 days and its monthly cost at the storage price. The estimate uses your declared cadence and volume and the evaluated sample.
+4. **More actions**: **Preview again** builds a fresh preview, for example after the old one expired.
+
+Further down the sheet, **Runtime contribution** lists the inputs the collector will run, with their type and destination Index. The footer reads **Ready to activate** when every gate passed, or **Activation is blocked**. Enter the **Activation reason** further down the sheet, then select **Activate source**.
+
+The source then shows **Activating** until the collector applies it, and **Awaiting first event** until an Indexer confirms a stored event. Only then does it become **Ready**.
+
+For an HTTP push source, the sheet shows **Store this sender credential now** with the **Endpoint** and the **Bearer token**. Copy both before you close the sheet: the token is shown once and cannot be shown again.
+
+## Pause, move, quarantine or retire a source
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-actions-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-actions.webp" alt="The More source actions menu of an active source: Recover source collection, Move to another collector, Pause collection, Quarantine source and Retire source"></picture><figcaption><p>Pause, move, quarantine or retire a source from its page.</p></figcaption></figure>
+
+On the source's page, select **More source actions** (the button with three dots next to **Activate**).
+
+1. **More source actions**: the menu of what you can do with the source in its current state.
+
+| Action | What it does |
 | --- | --- |
-| Records per request | 10,000 |
-| Request size | 25 MiB, including placement metadata, before and after gzip decoding |
+| **Recover source collection** | Inspects the collector's saved position or saved delivery and recovers it, without discarding anything already collected. |
+| **Move to another collector** | Moves an active source to another collector Node in one step. Choose the destination collector, review the impact, give a reason and select **Move source**. |
+| **Pause collection** | Stops collecting but keeps the configuration, position and evidence. Resume with **Reactivate**. |
+| **Quarantine source** | Withdraws a suspect source from collection and switches off its HTTP receiver. Nothing already collected is deleted. Review the rules, findings and reports that used the source before you release it. A quarantined source shows **Release from quarantine** here; release returns it to **Paused**. |
+| **Retire source** | Ends collection for good. Its history and evidence stay. |
+
+An HTTP push source also has **Rotate sender credential**: it stops the old token at once and shows a new one a single time.
+
+Each of these opens a sheet with a preview of the change and an expiry, and asks for a reason. A greyed-out action shows why when you point at it.
+
+## Receive events over HTTP
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-http-collectors-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-http-collectors.webp" alt="The HTTP collectors tab: three HTTP collectors with the URL senders post to, their destination Index, status and last event, a Status filter and the Build a pack button"></picture><figcaption><p>HTTP collectors receive events that outside systems push to Atlas.</p></figcaption></figure>
+
+An HTTP collector is an address an outside system sends events to. Atlas pulls nothing; the sender pushes batches with a token. A pack with an HTTP push input creates the collector and shows its token once, when it installs.
+
+Open the **HTTP collectors** tab of **Collection**.
+
+1. **Status**: narrows the list to collectors that are **Receiving** or **Switched off**. **Index** narrows it to collectors that write to one Index.
+2. **Build a pack**: opens the pack builder with an HTTP push input ready to configure. This is how you create a collector. See [Build a custom pack](build-a-custom-pack.md).
+3. **URL**: the address every HTTP collector receives at. The token is never part of it.
+4. **Switched off**: this collector refuses events until someone switches it on again.
+
+Select a row to open its actions. **Switch off** stops accepting events without removing the collector; a switched-off collector offers **Switch on** instead. **Delete** removes it: its token stops working at once, and a pack that created it does not bring it back on later upgrades. Tick several rows and select **Delete selected** to remove them together.
+
+The sender posts each batch to the **URL** with the token as a bearer token in the request's authorization header, and may compress the batch with gzip. A batch is a JSON array (one record per element), one JSON object, or text with one record per line. One batch holds at most 10,000 records and 25 MiB. Atlas accepts a batch once it is stored durably, which can be before it is searchable.
 
 {% hint style="danger" %}
-The token authorizes writes to the Index. Treat it as a secret. If it is exposed, delete the endpoint: its token stops working immediately. A governed HTTP push source instead rotates its token with **Rotate sender credential**.
+The token lets anyone write to the collector's Index. Keep it secret. If it leaks, delete the collector (or, for a governed HTTP push source, use **Rotate sender credential**).
 {% endhint %}
 
-## Take a governed source to production
-
-A governed source records its intent first and proves every step before it collects for production.
-
-### Create a draft
-
-1. In **Source inventory**, select **New source draft**.
-2. Optional: choose an **Integration**. Choosing a pack opens that pack's install sheet instead of a draft; **Custom source** keeps the draft.
-3. Under **Identity**, enter the **Source name** (2 to 120 characters) and choose the **Input kind** and **Environment** (**Production**, **Staging**, **Development**, **Test** or **Lab**).
-4. Enter the **Operational purpose** (8 to 500 characters): which security decisions depend on this Telemetry.
-5. Under **Governance**, choose **Criticality** (**Low**, **Standard**, **High**, **Critical**) and **Sensitivity** (**Public**, **Internal**, **Confidential**, **Restricted**).
-6. Optional: under **Operating expectations**, set **Expected cadence** (seconds, 1 to 31,536,000) and **Expected volume per cadence**.
-7. Select **Create draft**. The source operations page opens.
-
-A draft is an intent record only. It does not schedule collection, expose secrets or send data to an Indexer.
-
-### Configure and test
-
-1. On the source operations page, select **Configure**.
-2. Under **Destination**, choose the **Destination index** and the **Pipeline version**. The list offers the pipeline versions that write to that Index. To author a parsing pipeline, select **Author parsing in the pack builder** on the **Pipeline** tab.
-3. Under **Collection runtime**, choose the **Collector node**. For HTTP push, the **Control-plane receiver** is used instead; no Node or Indexer hosts the endpoint.
-4. Fill in the **Input policy** for the input kind and the **Initial collection position**: **New records from collector start** or **Earliest retained history**.
-5. Enter the **Change reason** and select **Create testing version**. Nothing collects for production yet.
-6. Select **Run connection test**. The collector proves it can reach the source.
-7. Select **Evaluate sample**, paste **Sample records** and submit. The result shows how many records **Would store**, **Would drop** or **Would quarantine** under the bound pipeline and schema.
-
-### Activate
-
-1. Select **Activate**. The sheet shows a **Deployment preview** and the **Activation gates**: destination, pipeline, schema, runtime, connection test and sample.
-2. When **All pre-deployment gates passed** appears, enter the **Activation reason** and confirm.
-3. For HTTP push, copy the **Endpoint** and **Bearer token** now. **Store this sender credential now**: only its digest remains after the sheet closes.
-
-The source becomes **Ready** only after an Indexer returns a durable receipt for the first event. Until then it shows **Awaiting first event**.
-
-<figure><picture><source srcset="../.gitbook/assets/atlas-source-operations-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-source-operations.png" alt="A source operations page showing lifecycle, readiness, runtime instances and first-event proofs"></picture><figcaption><p>A source operations page for an active Windows source.</p></figcaption></figure>
-
-## Readiness states
-
-| Readiness | Meaning |
-| --- | --- |
-| Draft | The intent exists with no configured runtime. |
-| Testing | Connection, sample, parser, schema and destination evidence are still being evaluated. |
-| Ready for activation | Every gate passed. Activation waits for operator review. |
-| Activating | The configuration is assigned and waits for collector acknowledgement. |
-| Activation failed | The assigned collector rejected the configuration. |
-| Reassigning, Reassignment failed | A move to another collector is waiting, or was rejected. |
-| Awaiting first event | Configuration and liveness are present; no durable Indexer receipt yet. |
-| Awaiting schema evidence | Ingestion is proven; fresh schema conformance evidence is not available yet. |
-| Ready | A completed Indexer write proves the source delivered data. |
-| Degraded | The collector is offline or its credential is revoked, or unresolved failed events or schema drift need action. |
-| Pausing, Paused, Pause failed | The pause is waiting, done, or rejected by the collector. |
-| Quarantining, Quarantined, Quarantine failed | Collection and downstream publication are being withdrawn, are withdrawn, or the collector rejected it. |
-| Retiring, Retired, Retirement failed | Collection is ending, has ended, or the collector rejected it. |
-
-**Health** is separate: **healthy**, **degraded** (open issues, parser failures, a blocked, delayed or silent collector), **inactive** (paused or retired) or **unknown**.
-
-## Operate a source
-
-The source operations page has the tabs **Overview**, **Health**, **Data sample**, **Pipeline**, **Dependencies**, **Policy**, **Replay** and **History**. **Configure** and **Activate** (or **Reactivate** for a paused source) sit in the header; **More source actions** holds the rest:
-
-| Action | Effect |
-| --- | --- |
-| **Rotate sender credential** | For HTTP push: invalidates the old bearer token and shows a new one once. |
-| **Recover source collection** | Inspects the saved checkpoint or delivery and recovers it without discarding collected records. |
-| **Move to another collector** | Reassigns an active source to another **Destination collector** in one operation. |
-| **Pause collection** | Withdraws the source from its collector, keeping configuration, checkpoints and evidence. Resume with **Reactivate**. |
-| **Quarantine source** | Withdraws a suspect source from collection and downstream publication. Every record it delivered stays. |
-| **Release from quarantine** | Ends the quarantine. The source returns to **Paused**; reactivate it to resume. |
-| **Retire source** | Ends collection permanently. History and receipts stay. You confirm by typing the source name. |
-
-A disabled action shows why when you hover it. Each lifecycle sheet shows a preview with an expiry. If the preview expires, refresh it and confirm again.
-
-### Raise and resolve health issues
-
-On the **Health** tab, select **Raise issue** to record a problem health evaluation did not catch. Choose the **Issue kind** (Data quality, Parsing, Schema drift, Timestamp, Duplication, Volume, Silence, Collection or Integrity), the **Severity** (Info, Warning, High, Critical), a **Root-cause key** such as `parser.timestamp_offset`, and a summary of 10 to 2,000 characters. Open an issue to **Acknowledge issue**, **Waive issue** for a bounded period with a compensating control, or verify recovery.
-
-### Replay retained history
-
-The **Replay** tab replays a bounded window of retained history from the collector. Select **Inspect retained scope**, review the preview (for a Windows source: complete bytes, accessible files, history before the current files), choose **Replay to**, enter the **Operational reason** and select **Start bounded replay**. Replay jobs survive page reloads; **Pause**, **Resume** and **Cancel replay** need a reason of 3 to 500 bytes. Inspection needs an active, paused or degraded source.
-
-To reprocess records a parsing pipeline could not parse, use **Failed events** instead. See [Fix failed events](fix-failed-events.md).
-
-## Permissions
+## Who can do what
 
 | Action | Permission |
 | --- | --- |
-| View the source inventory, health and history | `collector_sources:read` |
-| View collection inputs | `collector_sources:read` or `pullers:read` |
-| Create, configure, test, evaluate, activate, pause, quarantine, release, retire, move, recover, replay a source | `collector_sources:manage` |
-| Change a platform pull input | `pullers:manage` |
-| View HTTP collectors | `collectors:read` |
-| Switch an HTTP collector off or on, delete it | `collectors:manage` |
-| View **Failed events** and **Parser rollouts** | `pipelines:read` |
-| Select an Index | `indexes:read` |
-| Store a credential | `secrets:manage` |
-| Send events to an HTTP collector | The endpoint token (no user session) |
+| See sources, their pages and history | `collector_sources:read` |
+| Create, configure, test, activate, pause, quarantine, release, move, recover, replay or retire a source | `collector_sources:manage` |
+| See the HTTP collectors tab | `collectors:read` |
+| Switch an HTTP collector off or on, or delete it | `collectors:manage` |
+| Choose a destination Index | `indexes:read` |
+| Store a credential a source needs | `secrets:manage` |
 
-Without `collectors:manage`, the endpoint actions stay visible with the tooltip **Requires collectors:manage.**
+Without the permission, an action stays visible with a tooltip that names it, for example **Requires collector_sources:manage.**
 
-## Troubleshooting
+## If something goes wrong
 
-| Code | Cause | What to do |
+| You see | Why | What to do |
 | --- | --- | --- |
-| `ATLAS_SOURCE_NAME_CONFLICT` | A source with this name exists. | Choose another name. |
-| `ATLAS_SOURCE_ACTIVATION_STATE_CONFLICT` | Only a tested or paused source can be activated. | Finish testing first. |
-| `ATLAS_SOURCE_ACTIVATION_DESTINATION_REQUIRED` | No active destination Index is bound. | Select **Configure** and bind an Index. |
-| `ATLAS_SOURCE_ACTIVATION_RUNTIME_UNAVAILABLE` | No eligible collector Node is assigned. | Assign an online collector Node. |
-| `ATLAS_SOURCE_ACTIVATION_CONNECTION_EVIDENCE_REQUIRED` | No passing connection test for this version. | Select **Run connection test**. |
-| `ATLAS_SOURCE_ACTIVATION_SAMPLE_EVIDENCE_REQUIRED` | No passing sample for this version. | Select **Evaluate sample**. |
-| `ATLAS_SOURCE_ACTIVATION_INPUT_COLLISION` | An input with this identity already runs on the Node. | Remove the duplicate on the **Inputs** tab. |
-| `ATLAS_SOURCE_ACTIVATION_PREVIEW_STALE`, `ATLAS_SOURCE_LIFECYCLE_PREVIEW_STALE` | The source changed after the preview. | Refresh the preview and confirm again. |
-| `ATLAS_SOURCE_PIPELINE_DESTINATION_MISMATCH` | The pipeline version writes to a different Index. | Bind a pipeline version for the destination Index. |
-| `ATLAS_SOURCE_SAMPLE_TOO_LARGE` | The sample exceeds the evaluation bound. | Submit fewer records. |
-| `ATLAS_SOURCE_REASSIGNMENT_IN_PROGRESS` | A move is already pending. | Wait for both collectors to acknowledge. |
-| `ATLAS_SOURCE_VERSION_CONFLICT` | Someone changed the source meanwhile. | Reload and repeat the change. |
-| `ATLAS_SOURCE_INGEST_CREDENTIAL_REQUIRED`, `ATLAS_SOURCE_INGEST_CREDENTIAL_INVALID` | A push to `/api/v1/source-ingest` has no `Authorization: Bearer` header, or the token is not a 48-character token. | Send the token in the header. |
-| `COLLECTOR_TOKEN_INVALID` | The token is wrong, or its endpoint was deleted. | Use the token the install result showed. A deleted endpoint stays removed on later upgrades of its pack. |
-| `COLLECTOR_NO_RECORDS` | The body contained no records. | Send at least one record. |
-| `COLLECTOR_BODY_INVALID` | The body is neither JSON nor UTF-8 text. | Send JSON or UTF-8 lines. |
-| `COLLECTOR_RECORD_INVALID` | A record has an ambiguous shape that would overwrite a value, for example a `fields` key that is not an object. | Rename the conflicting key. |
-| `COLLECTOR_BODY_TOO_LARGE` | More than 10,000 records or more than 25 MiB. Nothing was accepted. | Split the batch. |
-| `COLLECTOR_ENCODING_UNSUPPORTED`, `COLLECTOR_GZIP_INVALID` | The `Content-Encoding` is not `identity` or `gzip`, names more than one encoding, or the gzip body does not decode. | Send one supported encoding with a valid body. |
-| `COLLECTOR_DECODER_BUSY` | Too many gzip bodies are being decoded at once. | Keep the batch and retry. |
-| `ATLAS_SOURCE_HTTP_PUSH_RECEIVER_UNAVAILABLE` | The endpoint's destination is no longer assigned. | Check that the Index still exists. |
-| (HTTP 503) | Durable intake is unavailable or full. | Keep the batch and retry later. |
+| **Sources are not available to you** | Your roles do not include `collector_sources:read`. | Ask an administrator for the permission. |
+| A Readiness check stays red | That step is not proven yet. Its sentence says what is missing. | Follow **Next step**, or do what the check's sentence says. |
+| **Resolve every activation blocker before continuing.** | A gate failed when the activation preview was built. | Read the blockers under **Activation gates**, fix them, then use **Preview again**. |
+| The source stays **Awaiting first event** | The collector applied the source, but nothing reached an Indexer yet. | Check that the data source is producing events and that the collector Node is online on the **Collectors** tab. |
+| Readiness shows **Degraded** after it was **Ready** | The collector is offline, or failed events or schema drift need action. | Read **Pipeline health** and **Health issues**. For failed events, see [Fix failed events](fix-failed-events.md). |
+| A sender's batches are refused | The token is wrong or the collector was deleted or switched off, or the batch is too large. | Check the collector's **Status**, use the token from the install result, and split batches above 10,000 records or 25 MiB. |
 
-A Windows channel the collector cannot read shows `Access is denied (0x80070005)` in input health. Run the collector as Local System or add its account to the local Event Log Readers group.
+To look up a code from **Copy error details**, see [Error codes](../reference/error-codes.md).
 
 ## Next steps
 

@@ -1,53 +1,56 @@
 ---
-description: "Understand how Telemetry travels from a source to an Index, how a search and a Detection Rule run, and how alerts become cases."
-tags: [Atlas, Concepts, Architecture]
+description: "How Telemetry travels from a source to an Index, how a search and a Detection Rule read it, how alerts become cases, and the words the rest of this space uses."
+tags: [Atlas, Concepts]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # How Atlas works
 
-Atlas has three stages: it collects Telemetry into Indexes, it searches and detects over those Indexes, and it organizes what it finds into alerts and cases. This page explains each stage and defines the terms the other pages use.
+Atlas collects Telemetry into Indexes, lets people search it and Detection Rules watch it, and turns what the rules find into alerts that analysts work in cases and hunts. This page explains each stage once, so the other pages can use the words without explaining them again.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-overview-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-overview.svg" alt="Sources send Telemetry to a collector Node, which delivers it to an Indexer that parses it into an Index. A Data View over the Index feeds Discover, dashboards and Detection Rules. Detection Rules raise alerts, which Atlas proposes to group into cases; hunts run beside them."></picture><figcaption><p>The three stages of Atlas.</p></figcaption></figure>
+1. **Collect.** A pack or a source you add tells Atlas what to read. A Node with the `collector` role reads files, event logs and network listeners on its host. HTTP push and API pull sources need no Node.
+2. **Store.** An Indexer receives each record, parses it into fields and stores it in an Index.
+3. **Search.** A Data View names the Indexes to read. Discover, dashboards, saved searches and reports search through it with StrikeQL.
+4. **Detect.** A Detection Rule runs its search on a schedule. Each match opens an alert.
+5. **Respond.** Analysts take alerts from the triage queue, group them into cases and follow ideas in hunts.
 
-## Terms
+## Words used in this space
 
-| Term | Meaning in Atlas |
+| Word | Meaning |
 | --- | --- |
-| Telemetry | Records collected from hosts, network devices and services, for example Windows event log entries or Suricata EVE records. |
-| Security Event | A Telemetry record or alert with security meaning, such as a failed logon or a Detection Rule match. |
-| Node | A host that runs the PolarStrike Node software. A Node with the `collector` role reads local and network sources for Atlas. |
-| Node Policy | The configuration that assigns roles and inputs to a group of Nodes. Atlas adds its inputs to the `collector` role of a Node Policy. |
-| Indexer | The storage and search server that holds Indexes. Atlas owns its Indexers. |
-| Index | A named store of records, for example `windows`. Each Index has a retention period and a placement on one or more Indexers. |
-| Backing Index | The internal storage unit of an Index on one Indexer. You see Backing Indexes when you inspect placement and storage. |
-| Data View | A named set of Index patterns with a time field, for example **Windows** over `windows`. Discover, dashboards and Detection Rules read through Data Views. |
-| Pipeline | The ordered routing conditions and processors that parse a raw record into fields before it is stored. |
-| Pack | A versioned bundle of inputs, pipeline, Index, Data View, Detection Rules, dashboards and reports for one data source. |
-| Detection Rule | A scheduled StrikeQL query whose matches become alerts. |
-| Control Plane | The PolarStrike server that runs the Console, the API, scheduling and the Atlas services. |
+| Telemetry | Records collected from hosts, network devices and services, for example Windows event log entries. |
+| Security Event | A record or an alert that matters for security, such as a failed sign-in or a Detection Rule match. |
+| Node | A host that runs the PolarStrike Node software. A Node with the `collector` role reads sources for Atlas. |
+| Node Policy | The settings a group of Nodes runs: their roles and their inputs. Atlas adds its inputs to the `collector` role of a Node Policy. |
+| Indexer | The server that stores Indexes and answers searches over them. |
+| Index | A named store of records, for example `windows`. Each Index keeps records for its retention period on one or more Indexers. |
+| Backing Index | The part of an Index that one Indexer holds. You see it when you look at where an Index is stored. |
+| Data View | A named set of Indexes with a time field, for example **Windows** over `windows`. Discover, dashboards and Detection Rules read through Data Views. |
+| Pipeline | The steps that turn a raw record into fields before it is stored. |
+| Pack | A versioned bundle for one data source: inputs, pipeline, Index, Data View, Detection Rules, dashboards, saved searches and reports. |
+| Detection Rule | A StrikeQL search that runs on a schedule and opens an alert for what it matches. |
+| Control Plane | The PolarStrike server behind the Console. It checks permissions, plans searches and runs schedules. |
 
-## Stage 1: Collect
+## Collect
 
 A source reaches an Index in one of three ways:
 
-| Path | Where it runs | Example |
+| Way | Where it runs | Example |
 | --- | --- | --- |
-| Collector input | On a Node with the `collector` role. The Node keeps a checkpoint per input and spools records it cannot deliver yet. | `windows_event_log` inputs of the Windows pack, syslog listeners |
-| HTTP push | On the Control Plane. A sender posts records with the endpoint's token. | An application posting JSON to an HTTP push endpoint |
-| API pull | On the Control Plane. Atlas polls a provider API with a stored secret. | Okta System Log, AWS CloudTrail |
+| Collector input | On a Node with the `collector` role. The Node remembers how far it has read and keeps records it cannot deliver yet until the Indexer is reachable. | The event log inputs of the Windows pack, a syslog listener |
+| HTTP push | On the Control Plane. A sender posts records to an endpoint with its token. | An application that posts JSON |
+| API pull | On the Control Plane. Atlas reads a provider's API with a stored secret. | A cloud audit log |
 
-The Indexer applies the source's pipeline to each record: routing, processors such as `json`, `grok`, `kv` and `winevent`, then mapping to normalized fields such as `actor.user.name`, `src_endpoint.ip` and `auth.outcome`, the `success` or `failure` result of a sign-in (see [Packs](../data-ingest/packs.md#the-sign-in-outcome-field)). A record that fails processing follows the pipeline's failure policy: it is kept as a failed event, to replay after you fix the pipeline, or it is dropped.
+The Indexer parses each record with the source's pipeline and maps it to common field names such as `actor.user.name`, `src_endpoint.ip` and `auth.outcome`, so one search can cover sources from different vendors. A record that cannot be parsed is kept as a failed event, to replay after the pipeline is fixed, or dropped, as the pipeline says.
 
-- [Configure sources](../data-ingest/sources.md), [Fix failed events](../data-ingest/fix-failed-events.md)
-- [Install a pack](../data-ingest/packs.md), [Build a custom pack](../data-ingest/build-a-custom-pack.md)
+See [Configure sources](../data-ingest/sources.md), [Fix failed events](../data-ingest/fix-failed-events.md) and [Install a pack](../data-ingest/packs.md).
 
-## Stage 2: Search and detect
+## Search and detect
 
-A search names a Data View, a time range and a StrikeQL query. The Control Plane validates the query, resolves the Data View to Indexes, sends the query to every Indexer that holds a Backing Index of those Indexes, and merges the answers. A query that is only a filter returns records; a query with pipeline stages after `|` returns a table.
+A search names a source (a Data View or an Index), a time range and a StrikeQL query. The Control Plane checks the query and your permissions, asks every Indexer that holds the data, and puts the answers together. A query that is only a filter returns records. A query with stages after `|` returns a table.
 
-{% code title="Failed Windows logons per account, from the Windows Data View" %}
+{% code title="Windows Data View | failed sign-ins per account" %}
 ```strikeql
 winlog.channel = "Security" AND winlog.event_id IN (4625, 4771)
 | stats count AS failures, dc(src_endpoint.ip) AS sources by actor.user.name
@@ -55,36 +58,34 @@ winlog.channel = "Security" AND winlog.event_id IN (4625, 4771)
 ```
 {% endcode %}
 
-A Detection Rule runs the same kind of query on a schedule over a lookback window. Each run executes as the rule's execution identity, a service account, so a rule reads exactly what that account may read. A rule changes through immutable versions: a draft is submitted for review, approved, and deployed. The deployed version keeps running until another version is deployed.
+An Indexer that does not answer is reported on the result, never counted as zero matches. Every search runs with the permissions of the person who runs it, so two people can see different results for the same query.
 
-- [Search events in Discover](../analytics/discover.md), [Use dashboards](../analytics/dashboards.md)
-- [Create a Detection Rule](../security/detection-rules.md), [Review and deploy a Detection Rule version](../security/detection-rule-details.md)
-- [StrikeQL](/docs/strikeql/README.md)
+A Detection Rule runs the same kind of search on a schedule, over a window that looks back from each run. It belongs to no person: the platform runs it. Deploying or enabling a rule approves its data access with yours, so nobody can make a rule read data they cannot read themselves. A rule changes through versions: a draft is reviewed, approved and deployed, and the deployed version keeps running until another one replaces it.
 
-## Stage 3: Respond
+See [Search events in Discover](../analytics/discover.md), [Use dashboards](../analytics/dashboards.md), [Create a Detection Rule](../security/detection-rules.md) and [StrikeQL](/docs/strikeql/README.md).
 
-A run that matches creates alerts. Alerts appear on **Alerts**, where the **Triage queue** view lists those that still need work. They add risk to the entities they name, and can be closed with a disposition.
+## Respond
 
-| Object | What it groups | Where to work it |
+| Thing | What it is | Where to work it |
 | --- | --- | --- |
-| Alert | One Detection Rule match | [Work the triage queue](../security/alerts.md#work-the-triage-queue), [Investigate and close an alert](../security/alerts.md) |
-| Case | The investigation record: linked alerts, evidence, tasks, response requests, a response target and the closing disposition | [Manage cases](../security/cases.md) |
-| Hunt | A hypothesis-driven investigation whose findings can be handed to a case or a Detection Rule | [Run a hunt](../security/hunts.md) |
+| Alert | One match of a Detection Rule, with what it matched and why. | [Investigate and close an alert](../security/alerts.md) |
+| Case | An investigation: linked alerts, evidence, tasks, a response target and the closing decision. | [Manage cases](../security/cases.md) |
+| Hunt | An investigation that starts from an idea instead of an alert. Its findings can become a case or a Detection Rule. | [Run a hunt](../security/hunts.md) |
 
-SOAR playbooks automate responses on alerts and cases, and baselines and risk scoring add behavioural context. See [Run SOAR playbooks](../response/soar.md), [Create a behavioural baseline](../security/baselines.md) and [Triage entity risk](../security/risk.md).
+Alerts also add risk to the users, hosts and addresses they name. SOAR playbooks act on alerts and cases automatically. See [Triage entity risk](../security/risk.md) and [Run SOAR playbooks](../response/soar.md).
 
-## Who owns what
+## Who changes what
 
-| Area | Owned by | Changed through |
+| Thing | Owned by | Changed through |
 | --- | --- | --- |
-| Inputs, Index, Data View, rules and dashboards a pack installed | The pack | Pack **Configure**, upgrade, roll back or remove. A direct edit is refused with `PACK_MANAGED_ASSET`. |
-| Detection Rules, dashboards and Data Views you create | Your realm | Their own pages |
-| Atlas behaviour such as case grouping, response targets and AI assistance | Atlas Settings | [Change Atlas Settings](../data-management/settings.md) |
+| Inputs, Index, Data View, rules, dashboards, saved searches and reports a pack installed | The pack | The pack's **Configure**, upgrade, roll back or remove. Duplicate a pack dashboard or report to change your own copy. |
+| Detection Rules, dashboards, saved searches and Data Views you create | Your realm | Their own pages |
+| Atlas behaviour such as case grouping and response targets | Atlas **Settings** | [Change Atlas Settings](../data-management/settings.md) |
 | Indexers, Node Policies, users and roles | The platform | [Platform documentation](/docs/platform/README.md) |
 
 ## Next steps
 
 - [Quickstart](../get-started/quickstart.md)
-- [Configure sources](../data-ingest/sources.md)
 - [Search events in Discover](../analytics/discover.md)
+- [Configure sources](../data-ingest/sources.md)
 - [Working with other products](../working-with-other-products.md)

@@ -1,59 +1,60 @@
 ---
-description: "Reduce false positives with exceptions, re-run a rule over a past range with a backfill, recover failed windows, watch the rule's data requirements and tune it from analyst outcomes."
+description: "Leave known activity out of a Detection Rule with exceptions, run it again over a past range with a backfill, recover failed windows, watch its data requirements and tune it from analyst outcomes."
 tags: [Detection Rules, Tuning, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Tune a Detection Rule
 
-A Detection Rule page has five views for keeping a rule accurate and complete after it is deployed: **Exceptions** (under **Definition**), **Backfills** and **Gap review** (under **Operations**), and **Data coverage** and **Quality** (under **Detection results**). Open a rule in **Detection Rules**, select the area, then the view. Detection health on the Detection Rules page links straight to the right view for each degraded rule. See [Monitor and manage Detection Rules](monitor-detection-rules.md#fix-degraded-rules-in-detection-health).
+After a Detection Rule is deployed, its page keeps it accurate and complete: **Exceptions** leave known activity out, **Backfills** and **Gap review** cover time it missed, **Data coverage** watches the data it needs, and **Outcomes** and **Tuning** show how analysts closed its alerts. Open a rule in **Detection Rules** and select the section in **Rule sections**.
 
-## Before you begin
+| You want to | Read |
+| --- | --- |
+| Stop alerts on known, accepted activity | [Add an exception](#add-an-exception) |
+| Run the rule over a past range | [Run a past range again with a backfill](#run-a-past-range-again-with-a-backfill) |
+| Recover a run that failed | [Review a failed window](#review-a-failed-window) |
+| Check that the rule's data arrives | [Watch the rule's data requirements](#watch-the-rules-data-requirements) |
+| Watch data the rule does not list itself | [Declare a data requirement](#declare-a-data-requirement) |
+| Improve the rule from how its alerts were closed | [Tune from analyst outcomes](#tune-from-analyst-outcomes) |
 
-- A deployed Detection Rule. See [Create a Detection Rule](detection-rules.md) and [Review and deploy a Detection Rule version](detection-rule-details.md).
-- `detection_rules:read` to read the views. `detection_rules:manage` for exceptions and data requirements, `detection_rules:run` for backfills and coverage checks. See [Permissions](../reference/permissions.md).
-- `alerts:read` for the **Quality** view, which measures analyst dispositions. See [Investigate and close an alert](alerts.md).
-- To choose another person as an owner, `users:read`. See the [Platform documentation](/docs/platform/README.md).
+**Detection health** on the Detection Rules page links straight to the right section for each degraded rule. See [Monitor and manage Detection Rules](monitor-detection-rules.md#fix-degraded-rules-in-detection-health).
 
 ## Add an exception
 
-An exception removes known, accepted activity from the rule's alerts until it expires or is revoked. For a filter rule, each run evaluates `(<query>) AND NOT (<exception>)`. For a pipeline rule, host, entity and field exceptions are matched against the output columns.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-tuning-exception-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-tuning-exception.webp" alt="The Add exception sheet leaving one host out of a Detection Rule, with the scope, field, value, reason, expiry and accountable owner"></picture><figcaption><p>Add an exception</p></figcaption></figure>
 
-1. On **Exceptions**, select **Add exception**.
-2. Choose the **Scope**:
+An exception leaves known, accepted activity out of the rule's alerts until it expires or is revoked. Under **Exceptions**, select **Add exception**, then:
 
-   | Scope | Fields | Suggested field |
-   | --- | --- | --- |
-   | **Host** | **Field**, **Value** | `device.hostname` |
-   | **Entity (user or IP)** | **Entity type** (**User** or **IP address**), **Field**, **Value** | `actor.user.name` or `src_endpoint.ip` |
-   | **Field equals value** | **Field** (up to 256 characters), **Value** (up to 1,024 characters) | None |
-   | **StrikeQL predicate** | **StrikeQL predicate** (up to 2,048 characters) | None |
+1. **Scope.** **Host**, **Entity (user or IP)**, **Field equals value** or **StrikeQL predicate**. **Entity (user or IP)** adds an **Entity type**: **User** or **IP address**. **StrikeQL predicate** asks for **Events to leave out** instead of a field and value.
+2. **Field.** The field to match, up to 256 characters. Atlas fills it in for **Host** (`device.hostname`) and for **Entity (user or IP)** (`actor.user.name` or `src_endpoint.ip`).
+3. **Value.** The value to leave out, up to 1,024 characters.
+4. **Reason.** Why these matches are expected and safe, up to 2,000 characters.
+5. **Expires.** When the exception stops applying, at most 365 days ahead.
+6. **Accountable owner.** **You**, or another active user who answers for the exception until it expires.
+7. **Add exception** saves it.
 
-3. Enter the **Reason** (up to 2,000 characters).
-4. Set **Expires**, at most 365 days ahead.
-5. Choose the **Accountable owner**: **You** or another user.
-6. Select **Add exception**.
+Atlas checks the exception against the deployed query before it saves it. A rule holds at most 64 active exceptions, and a pipeline rule takes no **StrikeQL predicate** exception: host, entity and field exceptions are matched against its output columns.
 
-Atlas checks the exception against the deployed query before it saves it. A rule holds at most 64 active exceptions. **StrikeQL predicate** exceptions are refused on pipeline rules.
+For example, to stop the Windows rule **Password spray from one source** from alerting on a vulnerability scanner at 198.51.100.20, add an **Entity (user or IP)** exception with **IP address**, the field `src_endpoint.ip` and the value 198.51.100.20.
 
-For example, to stop the Windows rule **Password spray from one source** from alerting on a vulnerability scanner at `198.51.100.20`, add an **Entity (user or IP)** exception with **IP address**, field `src_endpoint.ip` and value `198.51.100.20`.
-
-To end an exception early, select **Revoke**, enter a **Reason** and confirm with **Revoke**. The **Status** column shows each exception's state, and **Expires** shows when it ends or when it was revoked.
+To end an exception early, select it, choose **Revoke**, enter a **Reason** and select **Revoke**. The **Status** column shows each exception's state.
 
 {% hint style="info" %}
-An exception that cannot be applied to a run is recorded on that run, and the run alerts without it. Check **Execution history** after you add an exception to a pipeline rule.
+An exception that cannot be applied to a run is recorded on that run, and the run alerts without it. After you add an exception to a pipeline rule, check its next runs under **Executions**.
 {% endhint %}
 
-## Re-run a past range with a backfill
+## Run a past range again with a backfill
 
-A backfill runs the deployed version over a past time range, one recorded execution per schedule window. Alerts deduplicate and exceptions apply exactly as in scheduled runs.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-tuning-backfill-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-tuning-backfill.webp" alt="The Backfill detection rule sheet with the range to run again, the reason, the Preview button and Start backfill"></picture><figcaption><p>Run a past range again</p></figcaption></figure>
 
-1. On **Backfills**, select **Backfill**. The **Backfill detection rule** sheet opens.
-2. Set **From** and **To**. One backfill covers at most 90 days and at most 1,000 windows.
-3. Enter the **Reason**.
-4. Select **Preview**. Check **Windows to run**, **First window**, **Last window**, **Windows already evaluated**, **Existing alerts in range**, **Would dedupe** and **Active exceptions**. If the preview lists reasons under **This backfill cannot start**, resolve them first.
-5. Select **Start backfill**.
+A backfill runs the deployed version over a past time range, one recorded run per schedule window. Alerts are deduplicated and exceptions apply exactly as in scheduled runs. Under **Backfills**, select **Preview backfill**, then:
+
+1. **From.** The start of the range.
+2. **To.** The end of the range. One backfill covers at most 90 days and at most 1,000 windows.
+3. **Reason.** Kept with every run the backfill starts.
+4. **Preview** shows what would run: **Windows to run**, **First window**, **Last window**, **Windows already evaluated**, **Existing alerts in range**, **Would dedupe** and **Active exceptions**. If it lists reasons under **This backfill cannot start**, resolve them first.
+5. **Start backfill** starts it once the preview is clean.
 
 | State | Meaning |
 | --- | --- |
@@ -61,27 +62,27 @@ A backfill runs the deployed version over a past time range, one recorded execut
 | **Running** | Windows are being evaluated. |
 | **Completed** | Every window ran. |
 | **Failed** | A window failed and stopped the backfill. |
-| **Cancelled** | Someone cancelled it. Windows already dispatched stay in execution history with their alerts. |
+| **Cancelled** | Someone cancelled it. Windows already started stay under **Executions** with their alerts. |
 | **Superseded** | A later change replaced it. |
 
-To stop a queued or running backfill, select **Cancel** and confirm with **Cancel backfill**. **Backfill** is disabled while the rule is retired, has no deployed version or has no execution identity.
+To stop a queued or running backfill, select **Cancel** and confirm with **Cancel backfill**. A retired rule, or one with no deployed version, cannot be backfilled.
 
 ## Review a failed window
 
-On **Detection health** (select **Detection health** in the **Detection Rules** header), select a rule under **Failed executions** to open **Gap review** for its latest failed window. **Retained execution window** lists the execution, its **Original definition** and **Current definition**, the window start and end, the attempt and the failure. **Recovery review** shows the recovery **State**, **Reason**, **Retry after** and any **Follow-up backfill**. Select **Review backfill** to backfill exactly that window, or **Check recovery** to read its state again.
+On **Detection health**, select a cause of the kind **Failed executions** and open its execution gap, or select a failed scheduled or backfill run under **Executions**. **Gap review** on the rule shows the failed run under **Retained execution window**, with its **Original definition**, the window, the attempt and the failure. **Recovery review** shows the recovery **State**, **Reason**, **Retry after** and any **Follow-up backfill**. Select **Review backfill** to backfill exactly that window.
 
 ## Watch the rule's data requirements
 
-**Data coverage** shows whether the data the rule depends on is arriving. Atlas derives requirements from the deployed rule (its Indexes, the fields and event types its query reads, and the rules it depends on), and you can declare more. Atlas rechecks coverage on a schedule, and you can check it yourself.
+**Data coverage** shows whether the data the rule depends on is arriving. Atlas works out requirements from the deployed rule (its Indexes, the fields and event types its query reads, and the rules it depends on), and you can declare more. Atlas checks coverage on a schedule, and you can check it yourself with **Check coverage now**.
 
-The summary at the top shows the coverage state as a badge, one sentence on what it means and what to do, how many requirements are in each state, and:
+The summary shows the coverage state, what it means and what to do, how many requirements are in each state, and:
 
 | Detail | Shows |
 | --- | --- |
-| **Last checked** | When coverage was last evaluated. Hover for the exact time. |
-| **Freshness window** | How recent an event must be to count, for example **Events within the last 30 minutes**. Declared requirements can set their own. |
+| **Last checked** | When coverage was last checked. Point at it for the exact time. |
+| **Freshness window** | How recent an event must be to count, for example **Events within the last 30 minutes**. A declared requirement can set its own. |
 | **Last event seen** | The newest matching event at the last check. |
-| **Checked version** | The rule revision and the first eight characters of the deployed version that was checked, for example **Revision 4 \| 3f2a9c1e**. Hover for the full ID. |
+| **Checked version** | The rule revision and deployed version that were checked. |
 
 | State | Meaning |
 | --- | --- |
@@ -92,9 +93,7 @@ The summary at the top shows the coverage state as a badge, one sentence on what
 | **Not checked yet** | Coverage has not been checked since the rule was deployed or its requirements changed. |
 | **Not running** | The rule is disabled, retired or not deployed, so its data is not checked. |
 
-1. Select **Check coverage now**. Atlas asks the Indexers whether each requirement received events in its freshness window, then saves and shows the result. A check takes up to 15 seconds. The icon button beside it, **Reload saved result**, shows the most recent saved result, including scheduled checks, without running a new one.
-2. Read **Data requirements**. It lists every requirement, worst first, with its **Requirement**, **Kind**, **State**, **Events in window**, **Last event** and **Detail**. Declared requirements carry the **Declared** marker. Narrow the table with **State** and **Kind**, or with **Search requirements**.
-3. To watch an extra dependency, select **Declare requirement** under **Declared data requirements**. Choose **Index receiving events**, **Field present in events** or **Event type arriving** and enter the target, for example the Index `windows` or the field `winlog.event_data.TicketEncryptionType`. Optionally set **Maximum data age in minutes (optional)** and **Minimum Index retention in days (optional)**, the **Accountable owner** and a **Reason (optional)**. Select **Declare requirement**.
+**What it needs** lists every requirement, worst first, with its **Requirement**, **Kind**, **State**, **Events in window**, **Last event** and **Detail**. Declared requirements carry the **Declared** marker. Narrow it with **State**, **Kind** or **Search requirements**.
 
 | Kind | Requirement |
 | --- | --- |
@@ -107,56 +106,69 @@ The summary at the top shows the coverage state as a badge, one sentence on what
 | Requirement state | Meaning |
 | --- | --- |
 | **Met** | Events arrived within the freshness window at the last check. |
-| **Missing** | The check finished and found no matching events in the freshness window, or the Index keeps data for less time than required. |
-| **Stale** | The data or dependency is older than the freshness window allows. |
-| **Unknown** | The check could not finish for this requirement. It is not counted as missing. **Unconfirmed** rows show under **Unknown** in the filter. |
-| **Idle** | This Index had no recent events, but another of the rule's Indexes did. It is shown for completeness and never counts as a failure. Idle rows are greyed out. |
+| **Missing** | The check found no matching events in the freshness window, or the Index keeps data for less time than required. |
+| **Stale** | The data or the dependency is older than the freshness window allows. |
+| **Unknown** | The check could not finish for this requirement. It does not count as missing. |
+| **Idle** | This Index had no recent events, but another of the rule's Indexes did. It never counts as a failure and is greyed out. |
 
-To remove a declared requirement, select its row, choose **Remove**, enter a **Reason** and select **Remove requirement**. The removal keeps your reason.
+## Declare a data requirement
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-tuning-requirement-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-tuning-requirement.webp" alt="The Declare data requirement sheet with the kind of requirement, the Index, the maximum data age, the minimum retention, the accountable owner and the reason"></picture><figcaption><p>Declare a data requirement</p></figcaption></figure>
+
+Declare a requirement when the rule depends on data its query does not show, or when the data must be kept for a time. Under **Data coverage**, open **Declared requirements** and select **Declare requirement**, then:
+
+1. **Requirement.** **Index receiving events**, **Field present in events** or **Event type arriving**.
+2. **Index**, **Field path** or **Event type (field=value)**. The target, for example the Index `windows`, the field `winlog.event_data.TicketEncryptionType` or `event.category=authentication`.
+3. **Maximum data age in minutes (optional).** How recent its events must be. Left empty, it follows the rule's schedule.
+4. **Minimum Index retention in days (optional).** For an Index only: how long it must keep its data.
+5. **Accountable owner.** Who answers for the requirement. The owner needs read access to Detection Rules in this realm.
+6. **Reason (optional).** Why the rule depends on this data.
+7. **Declare requirement** saves it. The current observation is discarded until the next check.
+
+**Declared requirements** lists each one with its **Maximum age**, **Minimum retention**, **Owner**, **Reason** and when it was declared. A rule declares at most 64 requirements. To remove one, select **Remove** on its row, enter a **Reason** and select **Remove requirement**.
 
 ## Tune from analyst outcomes
 
-**Quality** measures the rule from the dispositions analysts recorded when closing its alerts.
+**Outcomes** measures the rule from the dispositions analysts recorded when they closed its alerts. Choose the **Period**: **Last 7 days**, **Last 30 days**, **Last 90 days** or **Last 180 days**.
 
-1. Choose the **Outcome window**: **Last 7 days**, **Last 30 days**, **Last 90 days** or **Last 180 days**.
-2. Read the metrics:
-
-   | Metric | Definition |
-   | --- | --- |
-   | **Alerts** | Alerts raised in the window. |
-   | **Precision** | True positives ÷ (true + false positives). |
-   | **Noise** | False positives and benign ÷ dispositioned alerts. |
-   | **Noise trend** | The last 7 days against the 7 before. |
-   | **Undetermined** | Alerts closed without a disposition. |
-   | **Median time to triage** | Median time from alert creation to its first triage action (acknowledgement or closure). |
-
-3. **Alerts per day by disposition (count)** charts the outcomes. **Outcomes by version** splits them by rule version, so you can see whether a deployed change helped.
-4. Under **Tune from outcomes**, review the proposals: **Proposed change**, **Outcome basis**, **Alerts avoided**, **True positives lost** and **Applies**.
-5. To act on a proposal, open it, add an optional **Change note (optional)** and select **Create draft version**. Nothing changes in the running rule until that draft is reviewed and deployed.
-
-## Permissions
-
-| Action | Permission |
+| Under **Over time** | Shows |
 | --- | --- |
-| Read all five views | `detection_rules:read` (**Quality** also needs `alerts:read`) |
+| **Alerts**, **Open**, **Closed** | The rule's alerts in the period, and how many are still open. |
+| **Precision** | True positives divided by true and false positives. |
+| **Noise** | False positives and benign alerts divided by the alerts with an outcome. |
+| **Time to triage** | The median time from an alert to its first acknowledgement or closure. |
+| **Closed without an outcome** | Alerts closed with no disposition, when there are any. |
+
+**By version** splits the outcomes by rule version, with **True positive**, **False positive**, **Benign**, **Undetermined**, **Precision** and **Median time to triage**, so you can see whether a deployed change helped.
+
+**Tuning** lists the changes the outcomes suggest, each with its **Proposed change**, **Why**, **Outcome basis**, **Alerts avoided**, **True positives lost**, **State** (**Ready to draft** or **Blocked**) and the **Reason** when blocked. To act on one, select **Create draft** on its row, add a **Change note (optional)** and select **Create draft version**. The running rule does not change until that draft is reviewed and deployed. See [Review and deploy a Detection Rule version](detection-rule-details.md).
+
+## Who can do what
+
+An administrator grants these in roles. The names are the ones listed under **Identity & Access**, **Permissions**. See [Permissions](../reference/permissions.md).
+
+| To | You need |
+| --- | --- |
+| Read the sections | `detection_rules:read`, and `alerts:read` for **Outcomes** and **Tuning** |
 | **Add exception**, **Revoke** | `detection_rules:manage` |
-| **Backfill**, **Preview**, **Start backfill**, **Cancel** | `detection_rules:run` |
+| **Preview backfill**, **Start backfill**, **Cancel** | `detection_rules:run` |
 | **Check coverage now** | `detection_rules:run` |
 | **Declare requirement**, **Remove** | `detection_rules:manage` |
 | **Create draft version** from a proposal | `detection_rules:manage` |
+| Choose another person as an owner | `users:read` |
 
-## Troubleshooting
+## If something goes wrong
 
-| Code or message | Cause | Fix |
+| You see | Why | What to do |
 | --- | --- | --- |
-| `CONFLICT`: this rule already has 64 active exceptions; revoke one first | The active exception limit is reached. | Revoke an exception you no longer need. |
-| `VALIDATION_001`: expires_at must be in the future and at most 365 days ahead | The expiry is in the past or too far ahead. | Choose a date within the next 365 days. |
-| `CONFLICT`: a different version was deployed while this exception was checked; review it against the current version | A deployment happened while you saved. | Add the exception again. |
-| **This backfill cannot start** | The preview found blocking reasons. | Resolve each listed reason, then preview again. |
-| `CONFLICT`: The dependency versions or cadence changed after review; preview the backfill again | The rule or its dependencies changed after the preview. | Select **Preview** again. |
-| **Outcome quality needs alert access** | You lack `alerts:read`. | Ask for `alerts:read`. |
-| **No alerts in this window** | The rule raised no alerts, or none were closed with a disposition. | Choose a longer window, or close alerts with a disposition. |
-| `CONFLICT`: the alert outcomes changed while preparing tuning; reload the proposals | Alerts were closed while the proposals were computed. | Open the rule's tuning again. |
+| The exception is refused because the rule has 64 active exceptions | The limit is reached. | Revoke an exception you no longer need. |
+| The expiry is refused | It is in the past, or more than 365 days ahead. | Choose a time within the next 365 days. |
+| The exception is refused because another version was deployed | Someone deployed while you saved. | Add the exception again. |
+| **This backfill cannot start** | The preview found blocking reasons. | Resolve each listed reason, then select **Preview** again. |
+| **A rule may declare at most 64 active data requirements; remove one first.** | The limit is reached. | Remove a requirement you no longer need. |
+| **Outcome quality needs alert access** | You may not read alerts. | Ask an administrator for `alerts:read`. |
+| **No alerts in this window** | The rule raised no alerts in the period, or none were closed with a disposition. | Choose a longer period, or close alerts with a disposition. |
+| **This rule is retired; its history is read-only.** | A retired rule never changes again. | Clone it to make a new rule. |
 
 ## Next steps
 

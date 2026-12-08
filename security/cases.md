@@ -2,112 +2,88 @@
 description: "Open and find cases, work several at once, track response targets, export the list, and close, regroup or archive a case."
 tags: [Cases, Security Operations, Investigation, Response targets]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Manage cases
 
-A case is an investigation record, numbered per realm as `CASE-<n>`. It is the one place an analyst works an investigation: it groups linked alerts, evidence captured from Discover, attachments, tasks, stakeholders, external tickets, response requests, comments and a timeline, with an owner, a priority and a response target. A case moves through `open`, `investigating`, `contained` and `closed`.
+A case is one investigation, numbered per realm as CASE-1, CASE-2 and so on. It groups linked alerts, evidence from Discover, attachments, tasks, stakeholders, external tickets, response requests, comments and a history, with an owner, a priority and a response target. A case moves through **Open**, **Investigating**, **Contained** and **Closed**.
 
-Incidents are folded into cases, and the response target the incident queue carried is carried by the case. Old **Incidents** links open **Cases**.
-
-This page covers the case list and the case lifecycle. Evidence, attachments, responses and collaboration are on [Collect and review case evidence](case-evidence.md).
-
-## Before you begin
-
-- Atlas is licensed and enabled in your realm. See [Before you begin](../get-started/before-you-begin.md).
-- Your role grants `cases:read` to open **Cases** and read cases. Other actions need the permissions in [Permissions](#permissions). See [Permissions reference](../reference/permissions.md).
-- To choose an owner from the user directory and see owner names, your role grants `users:read`. See the roles section of the [platform documentation](/docs/platform/README.md).
-- To close a case, the realm's closure reasons are configured in the `atlas.vocabularies` policy, and response targets in the **Incidents** policy. See [Change Atlas Settings](../data-management/settings.md).
-
-## Open a case
-
-Cases are opened from these places:
-
-| Where | How |
+| You want to | Read |
 | --- | --- |
-| **Cases** | Select **Open case**. |
-| [Alerts](alerts.md) | Select alerts, or open one, and choose **Add to case**. |
-| [Hunts](hunts.md) | Hand a hunt's conclusion or a finding to a new case. |
-| [Discover](../analytics/discover.md) | **Add to case** on search results captures them as evidence; **Add to case** in a record's **Document details** sheet attaches that one record. Both can open a new case. See [Collect and review case evidence](case-evidence.md). |
+| Find a case or narrow the list | [Find a case](#find-a-case) |
+| Start a case | [Open a case](#open-a-case) |
+| Change many cases at once | [Work several cases at once](#work-several-cases-at-once) |
+| Know when a case is due | [Response targets](#response-targets) |
+| Work one case | [Work a case](#work-a-case) |
+| Finish the investigation | [Close or reopen a case](#close-or-reopen-a-case) |
+| Combine or divide cases | [Merge, split and archive](#merge-split-and-archive) |
 
-To open a case directly:
-
-1. Open **Security Operations**, then **Cases**.
-2. Select **Open case**.
-3. In **Open a case**, enter the **Title** (up to 200 characters) and an optional **Description**.
-4. Choose the **Priority** (`low`, `medium`, `high`, `critical`) and **Severity** (`info`, `low`, `medium`, `high`, `critical`).
-5. Select **Open case**. Atlas confirms with `Case CASE-<n> opened` and opens the case.
+Open **Security Operations**, then **Cases**. Evidence, attachments, responses and collaboration are on [Collect and review case evidence](case-evidence.md). Incidents are now cases, and old **Incidents** links open **Cases**.
 
 ## Find a case
 
-**Cases** is one list of every case in the realm.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-cases-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-cases-list.webp" alt="The Cases page with Open case, the Status, Priority, Owner, Response target and Record filters, Export, and cases with their status, priority, response target, severity, owner and alerts"></picture><figcaption><p>Cases</p></figcaption></figure>
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-cases-list-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-cases-list.png" alt="The Cases page with the case counts and a table of cases with number, title, status, priority and response target"></picture><figcaption><p>The Cases tab with its counts and response targets.</p></figcaption></figure>
+1. **Open case** starts a case. See [Open a case](#open-a-case).
+2. **Priority** and **Status** show only the cases of one priority or status.
+3. **Owner** shows the cases **Assigned to me**, or the **Unassigned** cases that are not closed.
+4. **Response target** with **At risk or breached** shows the active cases that have used three quarters of their response target.
+5. **Response target.** The target's state with the time left, or how far past due it is. See [Response targets](#response-targets).
 
-The **Cases** tab opens with seven counts over unarchived cases: **Unarchived cases**, **Open**, **Investigating**, **Contained**, **Closed**, **Unassigned** and **Targets at risk** (at risk or breached). Select a count to show exactly the cases it counted; select it again to show every unarchived case.
+**Record** shows the **Current** cases, or the **Archived** ones too. **Export** downloads the filtered list; see [Export the case list](#export-the-case-list). **Search titles and descriptions** searches every case. The **Owner** column shows **You**, the owner's name, **Assigned** when you may not see people's names, or **Unassigned**. Select a column header to sort; the order and every filter cover all cases, not only the page shown. The list refreshes every 15 seconds, and each row opens its case.
 
-The table below lists one server page at a time, newest first, and refreshes every 15 seconds.
+## Open a case
 
-| Column | Shows |
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-cases-open-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-cases-open.webp" alt="The Open a case sheet with the title, description, priority and severity of a new case"></picture><figcaption><p>Open a case</p></figcaption></figure>
+
+Select **Open case**, then:
+
+1. **Title.** What is being investigated, up to 200 characters.
+2. **Description.** What you know so far.
+3. **Priority.** **Low**, **Medium**, **High** or **Critical**. It sets the response target.
+4. **Severity.** **Info**, **Low**, **Medium**, **High** or **Critical**.
+5. **Open case** opens the case and takes you to it.
+
+Cases also start from other places:
+
+| Where | How |
 | --- | --- |
-| **Case** | `CASE-<n>`. |
-| **Title** | The case title. |
-| **Status** | `open`, `investigating`, `contained` or `closed`, with **Merged** or **Archived** beside it when that applies. |
-| **Priority** | `low` to `critical`. |
-| **Response target** | The target state with the time left, the time past due or the target. See [Response targets](#response-targets). |
-| **Severity** | `info` to `critical`. |
-| **Owner** | **You**, the owner's name, **Assigned** when you cannot read user names, or **Unassigned**. |
-| **Tags** | The case tags. |
-| **Alerts** | The number of linked alerts. |
-| **Updated**, **Opened** | When the case last changed and when it opened. |
-
-Select a column header to sort by **Case**, **Title**, **Status**, **Priority**, **Response target** (earliest due first), **Severity**, **Updated** or **Opened**. The server sorts and filters, so the order and every filter cover all cases, not only the page on screen.
-
-| Control | Effect |
-| --- | --- |
-| **Search titles and descriptions** | Searches every case's title and description, up to 1,024 characters. |
-| **Status**, **Priority** | One value each. |
-| **Owner** | **Assigned to me** or **Unassigned** (no owner and not closed). |
-| **Response target** | **At risk or breached**: active cases with three quarters of their response target used. |
-| **Include archived** | Adds archived cases to the list. |
-
-The pager at the foot of the table offers **First page**, **Previous page**, **Page X of Y**, **Next page** and **Last page**, with 10, 25, 50 or 100 rows per page. Each row is a link to the case.
+| [Alerts](alerts.md) | Select alerts, or open one, and choose **Add to case**. |
+| [Hunts](hunts.md) | Hand a hunt's conclusion or its findings to a new case. |
+| [Discover](../analytics/discover.md) | **Add to case** on search results, or in a record's **Document details**, can open a new case. See [Collect and review case evidence](case-evidence.md). |
+| [Risk](risk.md) | **Add to case** on a notable. |
 
 ## Work several cases at once
 
 1. Select the check boxes of the cases. The selection survives paging; changing the search, a filter, the sort or the page size clears it.
-2. Choose a bulk action:
+2. Choose an action in the bar above the table:
 
-| Action | Sheet | Rule |
+| Action | What you choose | What to know |
 | --- | --- | --- |
-| **Assign selected** | Choose the **Owner**: **Unassigned queue**, **Me** or, with `users:read`, an active user. Select **Assign N cases**. | Assignment does not grant access: the owner must be able to read cases. |
-| **Change status** | Choose the **New status**. Closing needs a **Disposition**, **Resolution and actions taken** and **Residual risk and follow-up**. Reopening a closed case needs a **Reason for reopening**; otherwise **Note (optional)**. Select **Move N cases to** the status. | Holds, open required tasks and unreviewed evidence are checked per case. |
-| **Archive** | Select **Archive N cases**. | Only closed cases can be archived. Archived cases leave the list and accept no changes; they can be restored. |
-| **Restore** | Shown when the selection holds an archived case. Select **Restore N cases**. | Restored cases return to the list with their history. |
+| **Assign selected** | The **Owner**: **Unassigned queue**, **Me** or another active user. Then **Assign N cases**. | Assigning grants no access: the owner must be able to read cases. |
+| **Change status** | The **New status**. Closing needs a **Disposition**, **Resolution and actions taken** and **Residual risk and follow-up**; reopening needs a **Reason for reopening**. Then **Move N cases to** the status. | Holds, open required tasks and unreviewed evidence are checked for each case. |
+| **Archive** | **Archive N cases**. | Only closed cases can be archived. Archived cases leave the list and accept no changes until restored. |
+| **Restore** | **Restore N cases**, when the selection holds an archived case. | Restored cases return to the list with their history. |
 
-One bulk action takes at most 100 cases. Each sheet lists the selected cases with the **Reviewed revision** and what **This command** does to each one. Archived and merged cases, and cases already in the requested state, are skipped before anything is sent.
-
-Each case is changed against the revision shown when you selected it. A case that changed since then is reported and left unchanged. The result lists every case that was not changed as **Already so**, **Not applied** or **Skipped**, with its code and reason.
+One action takes at most 100 cases. Each sheet lists the selected cases with what the action does to each. Archived and merged cases, and cases already in the requested state, are skipped. A case that changed since you selected it is left unchanged, and the result lists every case that was not changed with the reason.
 
 ## Export the case list
 
-Select **Export** in the toolbar to download the filtered case list, across every page, as a JSON file. The export covers at most 1,000 cases: with more, **Export** is disabled with **Narrow the list to 1,000 or fewer cases to export it.** If the download is interrupted, select **Export** again: the same export is returned.
-
-To export one case, see [Export a case](#export-a-case).
+Select **Export** to download the filtered list, across every page, as a JSON file. The export covers at most 1,000 cases: with more, **Export** says **Narrow the list to 1,000 or fewer cases to export it.** If the download is interrupted, select **Export** again and the same export is returned. To export one case, see [Export a case](#export-a-case).
 
 ## Response targets
 
-Every case gets a response target when it opens: a due time set from its priority by the realm's **Cases** policy, measured from the moment the case opened. Changing the priority of an open case sets the target for the new priority, still measured from opening.
+Every case gets a response target when it opens: a due time set from its priority, counted from the moment the case opened. Changing the priority of an open case sets the target of the new priority, still counted from opening.
 
-| Default target | Priority |
+| Priority | Default target |
 | --- | --- |
-| 60 minutes | `critical` |
-| 240 minutes | `high` |
-| 1,440 minutes | `medium` |
-| 4,320 minutes | `low` |
+| **Critical** | 60 minutes |
+| **High** | 240 minutes |
+| **Medium** | 1,440 minutes |
+| **Low** | 4,320 minutes |
 
-Change the targets in the **Incidents** policy (**Critical response target (minutes)** and the others, 5 to 43,200 minutes each; a lower priority cannot have a shorter target). See [Change Atlas Settings](../data-management/settings.md).
+An administrator can change the targets, from 5 to 43,200 minutes each, in Atlas Settings. A lower priority cannot have a shorter target. See [Change Atlas Settings](../data-management/settings.md).
 
 | State | Meaning |
 | --- | --- |
@@ -116,153 +92,122 @@ Change the targets in the **Incidents** policy (**Critical response target (minu
 | **Breached** | The due time passed while the case is active. |
 | **Met** | Closed by the due time. |
 | **Missed** | Closed after the due time. |
-| **No response target** | Opened before response targets applied, or merged into another case. The target of a merged case belongs to the case it was merged into. |
+| **No response target** | Opened before response targets applied, or merged into another case, whose target applies. |
 
-The **Incidents** policy can also notify when three quarters of a target is used and escalate a breached target to the realm queue.
+The realm can also notify when three quarters of a target is used, and escalate a breached target to the realm's queue.
 
 ## Work a case
 
-The case header shows the title and `CASE-<n> | opened <time>`, with the status menu, **Assign**, **Edit**, **Merge**, **Split**, **Archive** (or **Restore**), **Hold investigation** and **Export evidence package**. The band below shows **Status**, **Priority**, **Severity**, **Linked alerts**, **Assignee** and **Response target** with its due time. **Case sections** lists the sections: **Overview**, **Linked alerts**, **Discover evidence**, **Attachments**, **Tasks**, **Stakeholders**, **External tickets**, **Investigation handoffs**, **Intelligence requests**, **Responses**, **Grouping history**, **Comments** and **History**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-case-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-case-page.webp" alt="A case with its status menu, owner, Edit, Merge, Split, Archive, Hold investigation and Export evidence package, its status, priority, severity, linked alerts, assignee and response target, and links to its sections"></picture><figcaption><p>A case</p></figcaption></figure>
 
-Every change is checked against the case revision you reviewed. If another analyst changed the case, reload it and repeat the change.
+1. **Case status.** Moves the case to **Status: open**, **Status: investigating**, **Status: contained** or **Status: closed**.
+2. **Assign.** The owner. Search for a person, or choose yourself. Without access to people's names, choose **Assign to me** or **Unassign**.
+3. **Edit** changes the **Title**, **Description**, **Priority**, **Severity** or **Tags**. The tag `incident` and tags that start with `entity:` belong to risk scoring and cannot be removed.
+4. **Merge**, **Split** and **Archive** regroup the case. See [Merge, split and archive](#merge-split-and-archive).
+5. **Hold investigation** places a hold. See [Place an investigation hold](#place-an-investigation-hold).
+6. **Export evidence package** downloads the case. See [Export a case](#export-a-case).
+7. **Response target.** Its state, and when the case is or was due.
+8. The section links jump to **Linked alerts**, **Discover evidence**, **Attached records**, **Attachments**, **Tasks**, **Comments** and **History**.
+
+The menu below lists every section, in groups: **Overview**; **Linked alerts**, **Discover evidence**, **Attached records** and **Attachments**; **Tasks**, **Stakeholders** and **External tickets**; **Investigation handoffs**, **Intelligence requests** and **Responses**; **Grouping history**, **Comments** and **History**. Every change is checked against the version of the case you see: if someone else changed it, reload it and repeat the change.
 
 ### Follow a handoff or response
 
-Open **Investigation handoffs** in the case. Expand **Items and receiver receipt** to see which items reached the receiving product and the outcome it returned. An updated receipt appears by itself.
+Open **Investigation handoffs** and expand **Items and receiver receipt** to see which items reached the receiving product and the outcome it returned. An updated receipt appears by itself.
 
-For a requested playbook action, open **Responses**. Read **Requested outcome**, **Last recorded outcome** and **Current evidence** on the same row. When an execution journal is available, opening it requires SOAR read access. See [Follow a SOAR execution](../response/soar.md#follow-an-execution).
-
-### Assign and edit
-
-1. With `users:read`, use the **Assign** picker and search users. Without it, select **Assign to me** or **Unassign**.
-2. Select **Edit** to change the **Title**, **Description**, **Priority**, **Severity** or **Tags**, then select **Save changes**. The tag `incident` and tags starting with `entity:` belong to the risk engine and cannot be removed.
-
-### Change the working status
-
-Choose `Status: open`, `Status: investigating` or `Status: contained` in the status menu. The change is recorded on the **History**.
+For a playbook action you requested, open **Responses** and compare **Requested outcome**, **Last recorded outcome** and **Current evidence** on the same row. Opening its execution journal needs access to SOAR. See [Follow an execution](../response/soar.md#follow-an-execution).
 
 ### Track investigation tasks
 
-1. In **Tasks**, select **Add task**.
-2. Enter the **Title**, **Description** and **Required result**. Select **Required for case closure** when the case cannot close until the task is done.
-3. Optional: choose an **Assignee** and a **Due date (UTC, optional)**.
+1. Under **Tasks**, select **Add task**.
+2. Enter the **Title**, **Description** and **Required result**. Select **Required for case closure** when the case may not close until the task is done.
+3. Optionally, choose an **Assignee** and a **Due date (UTC, optional)**.
 4. Select **Record task**.
 
-Open the task again to change its **Status**: `open`, `in progress`, `blocked`, `completed` or `waived`. A blocked task needs **Blocker and next action**. A completed task needs **Completion or waiver outcome**. Each change needs a **Reason for this change**. A task past its due date shows **Overdue**.
+Open a task to change its **Status**: open, in progress, blocked, completed or waived. A blocked task needs **Blocker and next action**, and a completed or waived one needs **Completion or waiver outcome**. Each change needs a **Reason for this change**. A task past its due date shows **Overdue**.
 
 ### Place an investigation hold
 
 1. Select **Hold investigation**.
-2. Enter the **Reason** and the **Next review (UTC)** date, which must be in the future.
+2. Enter the **Reason** and the **Next review (UTC)**, which must be in the future.
 3. Select **Record hold**.
 
-A hold prevents closure and merge, and blocks removal of case evidence and attachments. It does not change storage retention. When the review date passes, the button reads **Review overdue hold** and the hold stays in force. To release it, select **Review hold**, select **Release this hold**, enter the **Reason** and select **Release hold**.
+A hold stops the case from being closed or merged, and its evidence and attachments from being removed. It does not change how long data is kept. When the review date passes, the button reads **Review overdue hold** and the hold stays. To release it, select **Review hold**, check **Release this hold**, enter the **Reason** and select **Release hold**.
 
 ### Export a case
 
-Select **Export evidence package** to download the case as a JSON file: its history, alert references, evidence receipts and tasks at the revision on screen. Captured record content and attachments are not exported. Without `alerts:read`, the alerts section is `null`. A package holds at most 2,000 entries of each kind and 8 MiB.
+**Export evidence package** downloads the case as a JSON file: its history, alert references, evidence receipts and tasks as you see them. Captured record content and attachments are not included, and neither are alert details if you may not read alerts. A package holds at most 2,000 entries of each kind and 8 MiB.
 
-## Changes Vela proposes
+### Changes Vela proposes
 
-When Vela serves your realm, it can propose a change to one case: a new status, a new priority or a note. A proposal changes nothing until an operator approves it in the shared **Approvals** inbox. Approval runs the ordinary case command as the approving operator, who needs `cases:update`, and the change is checked against the case revision Vela saw. Proposals staged against an incident before incidents were folded into cases can still be read and declined, but never apply. See [Approve or reject a request](/docs/platform/approvals/decide-a-request.md) and [Atlas tools for Vela](/docs/vela/atlas/vela-in-atlas.md).
+When Vela serves your realm, it can propose a change to one case: a new status, a new priority or a note. Nothing changes until someone approves the proposal in **Approvals**, and the change is then made as that person. See [Approve or reject a request](/docs/platform/approvals/decide-a-request.md) and [Atlas tools for Vela](/docs/vela/atlas/vela-in-atlas.md).
 
 ## Close or reopen a case
 
-1. Choose `Status: closed` in the status menu.
-2. In the sheet titled `Close case CASE-<n>`, choose the **Disposition**.
-3. Enter **Resolution and actions taken** and **Residual risk and follow-up** (each up to 16,384 characters). The Console asks for both; state none explicitly when there is no residual risk.
+1. In **Case status**, choose **Status: closed**.
+2. In **Close case**, choose the **Disposition**.
+3. Enter **Resolution and actions taken** and **Residual risk and follow-up**, each up to 16,384 characters. Say so explicitly when there is no residual risk.
 4. Select **Close case**.
 
-| Built-in disposition | Meaning | Verdict sent to Forecast |
-| --- | --- | --- |
-| Resolved | The investigated threat was handled. | `true_positive` |
-| False positive | No real threat; the detections fired in error. | `false_positive` |
-| Duplicate | Continued in another case. | None |
-| Benign | The activity was authorized or expected. | `benign` |
-
-When Forecast runs in the same deployment, closing a case sends that verdict for every Detection Rule tagged `forecast-intel` that raised an alert linked to the case, up to 50 rules. These are rules Forecast authored from its intelligence. A realm code reaches Forecast only through its outcome class in `atlas.vocabularies`. See [Working with other products](../working-with-other-products.md).
-
-Closure is refused until all of these hold:
-
-| Check | Code in the action tooltip |
+| Disposition | Choose it when |
 | --- | --- |
-| No investigation hold | `case_held` |
-| Every required task is completed or waived | `required_tasks_open` |
-| Every linked alert's current evidence is reviewed or excluded, or its unavailability acknowledged | `evidence_unreviewed` |
-| Every response outcome is reviewed against its current execution journal | `responses_unreviewed` |
-| Every response inherited from merged cases has a current impact review | `response_impacts_unreviewed` |
+| **Resolved** | The threat was handled. |
+| **False positive** | There was no real threat; the detections fired in error. |
+| **Duplicate** | The work continues in another case. |
+| **Benign** | The activity was authorized or expected. |
 
-To reopen, choose another status on a closed case, enter the **Reason for reopening** and select **Reopen case**.
+A case closes only when it has no investigation hold, every required task is completed or waived, the current evidence of every linked alert is reviewed or excluded, and every response outcome is reviewed. Until then **Case status** is unavailable and says what is left, for example **Review the current evidence of 6 linked alerts, or acknowledge its unavailability, before closing this case.**
+
+When Forecast runs in the same deployment, closing a case tells Forecast the verdict for the Forecast rules whose alerts are linked to the case: **Resolved** as a true positive, **False positive** and **Benign** as such. See [Working with other products](../working-with-other-products.md).
+
+To reopen a closed case, choose another status, enter the **Reason for reopening** and select **Reopen case**.
 
 ## Merge, split and archive
 
 | Action | Steps | Result |
 | --- | --- | --- |
-| **Merge** | Search **Find target case**, choose the target, enter the **Reason** (up to 16,384 characters), select **Merge cases**. | Alert and response references are copied into the target and this case closes as a duplicate. The closure checks above apply. The target must not be closed. |
-| **Split** | Enter the **New case title**, select 1 to 200 **Alert references to move**, enter the **Reason**, select **Split case**. | The selected references move to a new unassigned case. The new case needs its own evidence reviews. |
-| **Reverse grouping** | In **Grouping history** on the source case, select **Reverse grouping**, enter the **Reason**, select **Reverse grouping**. | A merge restores the source status and closure record. A split returns the alert references to the source. **Keep target alert and response references** keeps the copies on the target. |
-| **Archive** | On a closed case, select **Archive**, then **Archive case**. Several closed cases can be archived from the list. | The case leaves the active list with its history. |
+| **Merge** | Find the target case, choose it, enter the **Reason** and select **Merge cases**. | The alerts and responses are copied into the target, and this case closes as a duplicate. The closing checks apply, and the target may not be closed. |
+| **Split** | Enter the **New case title**, select 1 to 200 **Alert references to move**, enter the **Reason** and select **Split case**. | The selected alerts move to a new, unassigned case, which needs its own evidence reviews. |
+| **Reverse grouping** | Under **Grouping history**, select **Reverse grouping**, enter the **Reason** and confirm. | A merge gives the source case back its status; a split returns the alerts. **Keep target alert and response references** keeps the copies on the target. |
+| **Archive** | On a closed case, select **Archive**, then **Archive case**. | The case leaves the list with its history. |
 | **Restore** | On an archived case, select **Restore**, then **Restore case**. | The case returns to the list unchanged. |
 
-Archived and merged cases retain their history and accept no changes. Their action tooltips show `case_retained`.
-
-## Case states
-
-| Badge | Meaning |
-| --- | --- |
-| `open`, `investigating`, `contained` | Working states. Tasks, holds, evidence and responses can change. |
-| `closed` | Closed with a disposition. Reopen to change working content. |
-| **Archived** | Shown beside the status of an archived closed case. |
-| **Merged** | The case was merged into another case. **Open target case** links to it. |
+Archived and merged cases keep their history and accept no changes. A merged case shows **Merged** and links to the case it was merged into.
 
 ## Review case history
 
-**History** lists changes newest first with **Time**, **Change**, **By**, **Status after** and
-**Details**, matching Alert and Hunt history. Status is the one recorded for that event; older entries
-without a recorded state show **Not recorded**. Select an entry to see its case revision, recorded
-details and any links to a source or target case. Discussion remains in **Comments**.
+**History** lists every change, newest first, with **Time**, **Change**, **By**, **Status after** and **Details**. Older entries without a recorded status show **Not recorded**. Select an entry to read the recorded change and any link to a source or target case. Discussion stays under **Comments**.
 
-## Permissions
+## Who can do what
 
-| Action | Permission |
+An administrator grants these in roles. The names are the ones listed under **Identity & Access**, **Permissions**. See [Permissions](../reference/permissions.md).
+
+| To | You need |
 | --- | --- |
-| Open **Cases**, read cases | `cases:read` |
-| **Export**, **Export evidence package** | `cases:read`; alert details in a package also need `alerts:read` |
+| Open **Cases** and read cases | `cases:read` |
+| **Export**, **Export evidence package** | `cases:read`, and `alerts:read` for alert details in a package |
 | **Open case** | `cases:create` |
-| **Edit**, status changes, **Change status**, close, reopen, tasks, hold, **Merge**, **Reverse grouping** | `cases:update` |
+| **Edit**, change the status, close, reopen, tasks, holds, **Merge**, **Reverse grouping** | `cases:update` |
 | **Split** | `cases:update` and `cases:create` |
 | **Assign**, **Assign to me**, **Unassign**, **Assign selected** | `cases:assign` |
-| Comments and notes | `cases:comment` |
+| Comment | `cases:comment` |
 | **Archive**, **Restore** | `cases:delete` |
-| Approve a change Vela proposed | `cases:update` |
-| Show owner names | `users:read` |
+| See owner names and choose another owner | `users:read` |
 
-The `incidents:*` permissions are retired.
+## If something goes wrong
 
-## Troubleshooting
-
-| Message or code | Cause and fix |
-| --- | --- |
-| **Requires cases:create.** | Your role cannot open cases. Ask a realm administrator. |
-| **Case access changed. Reload first.** | Your account, realm or permissions changed after the page opened. Reload the page. |
-| **Select at most 100 cases.** | A bulk action takes at most 100 cases. Select fewer. |
-| **Narrow the list to 1,000 or fewer cases to export it.** | Add filters until the list holds 1,000 cases or fewer. |
-| `CONFLICT`: `case changed; reload it and review the latest revision before submitting` | Reload the case and repeat the change. |
-| `CONFLICT`: `archived or merged cases retain their history and cannot be edited` | Restore an archived case first. A merged case continues in its target. |
-| `CONFLICT`: `release the investigation hold before closing or merging this case` | Release the hold, then close or merge. |
-| `CONFLICT`: `complete or explicitly waive required tasks before closing or merging this case` | Complete or waive each required task. |
-| `CONFLICT`: `review each linked alert's current evidence, or acknowledge its unavailability, before closing or merging this case` | Review linked alerts. See [Collect and review case evidence](case-evidence.md). |
-| `CONFLICT`: `another active incident owns this entity; resolve that grouping before reopening this case` | Another active grouping holds the same entity. Resolve that grouping first. |
-| `CONFLICT`: `close the case before archiving it` | Close the case, then archive it. |
-| `CONFLICT`: `reopen the target case before merging into it` | Reopen the target, or choose another target. |
-| `CONFLICT`: `the queue changed during export. Retry with the same operation ID` | Select **Export** again. |
-| `VALIDATION_001`: `a case cannot be merged into itself` | Choose a different target case. |
-| `VALIDATION_001`: `select between 1 and 200 linked alerts to split` | Select 1 to 200 alert references. |
-| `VALIDATION_001`: `choose a future hold review date` | Enter a review date after the current time (UTC). |
-| `VALIDATION_001`: `residual risk is empty, too long, or contains an invalid character` | The realm's **Incidents** policy requires a residual risk statement. Enter one of up to 16,384 characters. |
-| `VALIDATION_001`: `preserve the risk engine's incident and entity tags` | Keep the `incident` and `entity:` tags when you edit the tags. |
-| `VALIDATION_001`: `the case export exceeds 8 MiB` | The case is too large to export as one package. |
-| **Case not found** | The case was deleted or belongs to another realm. |
+| You see | Why | What to do |
+| --- | --- | --- |
+| **Requires cases:create.** | Your role cannot open cases. | Ask an administrator for the permission. |
+| **Case access changed. Reload first.** | Your account, realm or permissions changed after the page opened. | Reload the page. |
+| **Select at most 100 cases.** | One action takes at most 100 cases. | Select fewer. |
+| **Narrow the list to 1,000 or fewer cases to export it.** | The list is too long to export. | Add filters. |
+| **Release the investigation hold before closing this case.** | The case is on hold. | Review and release the hold. |
+| **Complete or explicitly waive 1 required task before closing this case.** | A required task is still open. | Complete or waive it. |
+| **Review the current evidence of 6 linked alerts, or acknowledge its unavailability, before closing this case.** | Linked evidence is not reviewed. | Review it. See [Review linked alert evidence](case-evidence.md#review-linked-alert-evidence). |
+| **Archived or merged cases retain their history and cannot be changed.** | The case is archived or merged. | Restore an archived case. Work a merged case in its target. |
+| Your change is refused because the case changed | Someone else changed it first. | Reload the case and repeat the change. |
+| The merge is refused | The target is this case, or it is closed. | Choose another case, or reopen the target. |
 
 ## Next steps
 

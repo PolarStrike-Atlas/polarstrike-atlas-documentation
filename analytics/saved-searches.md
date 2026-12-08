@@ -1,144 +1,174 @@
 ---
-description: "Create a saved search with typed parameters, run it in Discover, share it with users and groups, and restore an earlier version."
+description: "Save a Discover search, give it parameters, run it again, share it with people and groups, and go back to an earlier version."
 tags: [Saved searches, Discover, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Save and run searches
 
-A saved search is a named, versioned Discover definition: its sources, StrikeQL query, an optional scope filter, an optional time range, the columns and typed parameters. Every save creates a new immutable version. A saved search stores the query, not results: each person who runs it searches with their own data permissions.
+A saved search keeps a Discover search so you and others can run it again: what it reads, its StrikeQL query, an optional time range, the columns and any parameters. It keeps the query, never the results, so everyone who runs it searches with their own permissions. Every save adds a version, and older versions stay readable.
 
-Saved searches are a platform object that Atlas lists under **Analytics** > **Saved Searches**. Hunts link to a specific version, and schedules run a saved search on a recurrence. See [Schedule a saved search](schedule-a-saved-search.md).
+| You want to | Read |
+| --- | --- |
+| Find a saved search | [Find a saved search](#find-a-saved-search) |
+| Save a search | [Create a saved search](#create-a-saved-search) |
+| Let one search serve many values | [Add parameters](#add-parameters) |
+| Run it | [Run a saved search](#run-a-saved-search) |
+| Let others use it | [Share a saved search](#share-a-saved-search) |
+| Go back to an earlier version | [Restore an earlier version](#restore-an-earlier-version) |
+| Run it on a schedule | [Schedule a saved search](schedule-a-saved-search.md) |
 
-## Before you begin
+Open **Analytics**, then **Saved Searches**.
 
-- Your role grants `discover:read` to open the page and run searches, and `logs:read` to read saved searches. See [Permissions reference](../reference/permissions.md).
-- To create or edit, your role grants `logs:saved_searches:manage`. To change sharing, `logs:saved_searches:share`. See [Assign a role](/docs/platform/identity/assign-a-role.md).
-- The Data View or Index you search exists. See [Manage Data Views](../data-management/data-views.md).
+## Find a saved search
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-saved-searches-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-saved-searches.webp" alt="The Saved Searches page with the search box, Create saved search, a saved search row and Table options"></picture><figcaption><p>Saved Searches</p></figcaption></figure>
+
+1. **Search saved searches** finds a search by its name, type or query.
+2. **Create saved search** starts a new one. See [Create a saved search](#create-a-saved-search).
+3. Select a row to open the saved search. Everything you can do with it is there.
+4. **Table options** chooses the columns and saves the layout as a view.
+
+**Type** says where a search opens: **Discover**, **Alerts** or **Cases**. Only Discover searches run from here.
+
+## Read a saved search
+
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-saved-search-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-saved-search.webp" alt="A saved search open in its sheet with Visible to and Your access, the Query, What it reads, Parameters, Run in Discover and More actions"></picture><figcaption><p>A saved search</p></figcaption></figure>
+
+Select a row to open the saved search.
+
+1. **Visible to** and **Your access.** Who can see the search, and what you may do with it.
+2. **Query.** The StrikeQL query it runs, and its **Scope filter** if it has one.
+3. **What it reads.** The **Source**, the **Time range** and the **Time basis** it searches.
+4. **Parameters.** The values a person gives when they run it. See [Add parameters](#add-parameters).
+5. **Run in Discover** runs it. See [Run a saved search](#run-a-saved-search).
+6. **More actions**: **Sharing**, **Schedules and runs**, **Version history**, **Edit definition** and **Delete**.
+
+**About**, further down, names the owner and says when the search was created and last changed. A search a pack installed names the pack as its owner.
+
+| Your access | You can |
+| --- | --- |
+| **Owner** | Everything: edit, share, delete, and manage every schedule of the search. |
+| **Can edit** | Save new versions and manage your own schedules. |
+| **Can view** | Read and run the search. |
+
+A search a pack installed changes only with its pack. Run it or schedule it as it is.
 
 ## Create a saved search
 
 {% tabs %}
 {% tab title="From Discover" %}
 1. Run the search in Discover.
-2. In the search actions menu, choose **Save as new saved search**.
-3. Enter the **Name** and an optional **Description**, then select **Save search**.
+2. Open **Search actions** and choose **Save as new saved search**.
+3. Keep or change the **Name**, add a **Description** if useful, and select **Save search**.
 
-The saved search keeps the Data View, query, time range and columns of the search. When you run a saved search in Discover, the same menu offers **Update saved search** to save your changes as its next version. See [Act on search results](discover-actions.md).
+The saved search keeps the source, query, time range and columns of the search. When you run a saved search and change it in Discover, the same menu offers **Update saved search** to save your change as its next version. See [Act on search results](discover-actions.md#save-the-search).
 {% endtab %}
 {% tab title="From Saved Searches" %}
-1. Open **Analytics**, then **Saved Searches**.
-2. Select **Create saved search**.
-3. Enter the **Name** (up to 160 characters) and an optional **Description**.
-4. In **Sources**, choose **All authorized data**, **Data view**, **One index** or **Index patterns** (up to 64 names or patterns).
-5. Enter the **StrikeQL query**. Leave it empty for no query filter. Add an optional **Scope filter**.
-6. Optional: select **Save a time range** and set **From** and **To**. Without it, Discover uses its default recent window.
-7. Choose the **Columns** in the order Discover shows them.
-8. Declare **Parameters** if the query uses them (see below).
-9. Select **Check definition** to validate without running a search, then **Create saved search**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-saved-create-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-saved-create.webp" alt="The Create saved search sheet with the name, the sources, the StrikeQL query, Create saved search and More actions"></picture><figcaption><p>Create saved search</p></figcaption></figure>
+
+Select **Create saved search**.
+
+1. **Name** and **Description.** How people find it.
+2. **Sources.** **All authorized data**, a **Data view**, **One index**, or **Index patterns**: up to 64 names or patterns, such as `security-*`.
+3. **StrikeQL query.** Leave it empty to match every record. **Scope filter**, below it, adds an optional second filter.
+4. **Create saved search** saves it.
+5. **More actions**, then **Check definition**, checks the query and its parameters without saving or running it.
+
+Further down, **Save a time range** keeps a **From** and **To** with the search; without it, Discover uses its usual recent window. **Columns** sets the fields Discover shows, in order, and **Parameters** declares the values the query asks for. See [Add parameters](#add-parameters).
 {% endtab %}
 {% endtabs %}
 
-A new saved search is private. Widen access with sharing after you save it.
+A new saved search is private to you. Share it when it is ready.
 
-### Add typed parameters
+## Add parameters
 
-A parameter makes one saved search serve many values. Write `$name` outside quotes in the query, then declare it under **Parameters**. Each value is inserted as a typed literal, never as query text.
+A parameter lets one saved search serve many values, such as one host at a time. Write `$name` in the query, outside quotes, then declare it under **Parameters**. A value is always inserted as a value, never as query text, so it cannot change the search.
 
-{% code title="Failed logons on one host, with the parameter host" %}
+{% code title="Windows Data View | failed sign-ins on the host the $host parameter names" %}
 ```strikeql
 winlog.channel = "Security" AND winlog.event_id IN (4625, 4771) AND device.hostname:$host
 ```
 {% endcode %}
 
-For each parameter, set:
-
-| Field | Rule |
+| Field | What to enter |
 | --- | --- |
 | **Name** | Lowercase letters, digits and underscores, starting with a letter. |
-| **Type** | **Text**, **Wildcard pattern**, **Whole number**, **Decimal number**, **True or false** or **IP address**. Use **Wildcard pattern** only when matching `*` or `?` is intended. |
-| **Description** | What the value means. |
-| **Required at run time** | An optional parameter needs a default value: omitting it must not remove part of the query. |
-| **Use a default value**, **Default value** | The value used when the field is left blank at run time. |
+| **Type** | **Text**, **Wildcard pattern**, **Whole number**, **Decimal number**, **True or false** or **IP address**. Choose **Wildcard pattern** only when `*` and `?` should match. |
+| **Description** | What the value means, for the person who runs the search. |
+| **Required at run time** | Off makes it optional. An optional parameter needs a default value. |
+| **Use a default value**, **Default value** | The value used when the field is left empty. |
 
-Every `$name` must be declared and every declaration must be used.
+Every `$name` in the query must be declared, and every declared parameter must be used.
 
 ## Run a saved search
 
-1. In the list, select **Run in Discover** on the row, or open the saved search and select **Run in Discover**.
-2. In **Run** with the search name, choose the **Version** and fill the parameters. Blank parameters use their saved defaults.
-3. Select **Run in Discover**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-saved-run-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-saved-run.webp" alt="The Run sheet of a saved search with its version, the host parameter and Run in Discover"></picture><figcaption><p>Run a saved search</p></figcaption></figure>
 
-The Control Plane validates the selected version before Discover opens. Only searches of type `discover` run in Discover; another type shows **This query belongs to another search surface.**
+Open the saved search and select **Run in Discover**. A sheet named after the search opens.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-saved-searches-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-saved-searches.png" alt="The Saved Searches list showing the Windows pack’s Account creation and deletion search and its row actions"></picture><figcaption><p>Saved searches with their row actions.</p></figcaption></figure>
+1. **Version.** The version that runs.
+2. **A parameter**, such as **host**. Enter a value for each one; an empty one uses its default.
+3. **Run in Discover** checks the version and your values, then opens Discover with the search.
 
-## Read a saved search
-
-Select a row to open its details. **Definition** shows the **Type**, **Version**, **Visibility**, **Your access**, **Description**, **Parameters** and **StrikeQL query**.
-
-| Your access | What you can do |
-| --- | --- |
-| `owner` | Everything: edit, share, delete, and manage every schedule of the search. |
-| `edit` | Save new versions and manage your own schedules. |
-| `view` | Read and run the search. |
+To run an earlier version, open it from **Version history**. See [Restore an earlier version](#restore-an-earlier-version).
 
 ## Edit a saved search
 
-1. Select **Edit definition** on a Discover saved search, or **Rename** on another type.
-2. Change the definition. **Reviewed version** shows the version you started from.
-3. Enter a **Change note** and select **Save new version**.
-
-If someone saved after you opened the sheet, the save is refused and you reload. **Rename** changes the display name only, not the query.
+Open the saved search, then select **More actions** and **Edit definition**. The same form as **Create saved search** opens, with **Reviewed version**: the version you started from. Add a **Change note** and select **Save new version**. If someone saved a newer version in the meantime, reopen the search and make your change again.
 
 ## Share a saved search
 
-1. Select **Sharing**.
-2. Choose the **Visibility**: **Private**, **Selected users and groups** or **Realm**.
-3. Under **Add recipient**, choose **User** or **Group** and pick one. Only active users with access to the realm, and groups in the realm, are listed. New grants start with **View** access.
-4. Set each grant to **View** or **Edit definition**, or select **Remove grant**.
-5. Select **Save sharing**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-saved-sharing-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-saved-sharing.webp" alt="The Saved-search sharing sheet with Visibility, the recipient type, two group grants with their access and Save sharing"></picture><figcaption><p>Saved-search sharing</p></figcaption></figure>
 
-Sharing shares the query definition only. Every user still searches with their own source permissions, and your scheduled results and query history stay private. Only the owner changes sharing.
+Open the saved search, then select **More actions** and **Sharing**.
+
+1. **Visibility.** **Private** for you alone, **Selected users and groups**, or **Realm** for everyone in the realm.
+2. **Recipient type** and **Add recipient.** Choose **User** or **Group**, then pick one. Only active users and groups of this realm are offered. A new grant starts with **View**.
+3. **Access.** Each recipient gets **View** or **Edit definition**. Select a recipient's row and **Remove grant** to take it away.
+4. **Save sharing** applies the change.
+
+Sharing shares the query only. Everyone still searches with their own permissions, and your scheduled results and query history stay yours. Only the owner can change sharing.
 
 ## Restore an earlier version
 
-1. Select **Version history**. Each save is immutable.
-2. Open a version to see its **Saved definition**: **Name**, **Description**, **Changed** and **Change note**.
-3. Select **Run version** to run it, **Link version to hunt** to attach it to a hunt, or **Restore as new version**.
-4. To restore, enter the **Restored name** and a **Reason** in **Restore version** with the version number, then select **Restore as new version**.
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-saved-versions-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-saved-versions.webp" alt="Version 2 of a saved search open over its version history, with the Saved definition, Run version and More actions"></picture><figcaption><p>An earlier version</p></figcaption></figure>
 
-A restore appends a new version after the current one. Existing versions stay unchanged, and hunt links keep their original version.
+Open the saved search, then select **More actions** and **Version history**. Every save is listed with its **Version**, **Name**, when it was **Saved** and its **Change** note. Select a version to open it.
+
+1. **Saved definition.** Its name, description, change note, query and what it reads, as saved.
+2. **Run version** runs that version. See [Run a saved search](#run-a-saved-search).
+3. **More actions**: **Link version to hunt** adds the version to a hunt, and **Restore as new version** brings it back.
+
+**Restore as new version** shows the **Restored name**. Enter a **Reason**, then select **Restore as new version**. The restore adds a new version after the current one. Older versions stay as they are, and hunts keep the version they link to.
 
 ## Delete saved searches
 
-Select **Delete** on a row, or select several rows and **Delete selected**. Only the owner can delete a saved search. A saved search with scheduled run history cannot be deleted: pause its schedules instead.
+Open the saved search, then select **More actions** and **Delete**. To delete several at once, tick their rows and select **Delete selected**. Only the owner can delete a saved search, and a search a pack installed cannot be deleted. A saved search whose schedules have run must stay: pause its schedules instead.
 
-## Permissions
+## Who can do what
 
-| Action | Permission |
+| To | You need |
 | --- | --- |
-| Open **Saved Searches** | `discover:read` |
-| Read saved searches and their versions, run them | `logs:read`, and `discover:read` to run in Discover |
-| Create, edit, rename, restore, delete | `logs:saved_searches:manage` |
+| Open **Saved Searches** and read saved searches | `logs:read` |
+| Run a saved search in Discover | `logs:read` and `discover:read` |
+| Create, edit, restore and delete | `logs:saved_searches:manage` |
 | Change **Sharing** | `logs:saved_searches:share` |
-| Add, change or pause schedules | `logs:saved_searches:schedule` |
+| Add or change schedules | `logs:saved_searches:schedule` |
 | **Link version to hunt** | `hunts:read` and `hunts:manage` |
 
-## Troubleshooting
+## If something goes wrong
 
-| Message or code | Cause | Fix |
+| You see | Why | What to do |
 | --- | --- | --- |
-| **You have read-only access to saved searches.** | Your role lacks `logs:saved_searches:manage`. | Ask an administrator for the permission. |
-| `SAVED_SEARCH_EDIT_DENIED` | You can read the search but hold no owner or edit grant. | Ask the owner for **Edit definition**. |
-| `SAVED_SEARCH_OWNER_REQUIRED` | Only the owner may change sharing or delete the search. | Ask the owner. |
-| `SAVED_SEARCH_PARAMETERS_INVALID` | A stored parameter value no longer matches the declared type. | Edit the value or the declaration and save a new version. |
-| `CONFLICT` with **this saved search is now at version** | Another save happened after you loaded the search. | Reload it and review the change before saving. |
-| `CONFLICT` with **this saved search has execution history** | Schedules of the search have run. | Pause its schedules instead of deleting the search. |
-| `VALIDATION_001` with **a saved search's type cannot change** | You tried to change the type. | Save a new search instead. |
-| `VALIDATION_001` with **change note must be at most 2,000 bytes** | The change note is too long. | Shorten it. |
-| **Reopen saved searches** | The Control Plane, account, realm or permissions changed while the page was open. | Reopen the page. |
+| **Create saved search** is unavailable: **You have read-only access to saved searches.** | Your role cannot create saved searches. | Ask for `logs:saved_searches:manage`. |
+| **Edit definition** is unavailable and reads **Managed by** a pack | A pack installed the search. | Run it as it is, or save your own copy from Discover. |
+| **Requires saved-search edit access.** | The owner shared it with you for viewing. | Ask the owner for edit access. |
+| **Only the owner can delete this saved search.** | You are not the owner. | Ask the owner. |
+| **Saved search changed** | Someone saved a newer version while you edited. | Reopen the search and make your change again. |
+| Delete is refused | Schedules of the search have run. | Pause its schedules instead. |
+| **Reopen saved searches** | Your account, realm or permissions changed while the page was open. | Reopen the page. |
 
 ## Next steps
 

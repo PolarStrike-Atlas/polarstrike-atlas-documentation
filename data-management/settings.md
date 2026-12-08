@@ -1,134 +1,154 @@
 ---
-description: "Change an Atlas settings domain through a versioned draft, simulation, approval and publication, restore an earlier version, and edit risk scoring."
+description: "Change an Atlas policy through a draft, simulation, approval and publication, restore an earlier version, follow a rollout to the Indexers, and find risk scoring, rule review and pack trust."
 tags: [Settings, Governance, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-05"
 ---
 
 # Change Atlas Settings
 
-Atlas Settings holds Atlas's typed policies: feature switches, detection defaults, case grouping and response targets, source silence thresholds, Indexer limits and more. Every policy domain is versioned. A change is a draft that you simulate against your data, submit for approval, and publish. Earlier versions stay in history and can be restored. Risk scoring is the exception: it changes in place.
+**Atlas Settings** holds the realm's Atlas policies: detection defaults, case targets, source silence, Indexer limits, cost forecasts, feature switches and more. Every policy is versioned. A change starts as a draft, which is simulated against your data, approved and published. Earlier versions stay in history and can be restored.
 
-Open **Settings** in the **Settings** navigation group (`/atlas/settings`). The page title is **Atlas Settings**.
+| You want to | Read |
+| --- | --- |
+| Find the policy that controls something | [Find a policy](#find-a-policy) |
+| Change a policy | [Change a policy](#change-a-policy) |
+| Go back to earlier values | [Restore an earlier version](#restore-an-earlier-version) |
+| Follow a change to the Indexers | [Policies that roll out to Indexers](#policies-that-roll-out-to-indexers) |
+| Change risk scoring, rule review or pack trust | [Sections that are not versioned](#sections-that-are-not-versioned) |
 
 ## Before you begin
 
-- `settings:read` to open the page and read domains, versions and events. See [Permissions](../reference/permissions.md).
-- `settings:edit` to start and save drafts and submit them; `settings:preview` to run a simulation; `settings:publish` to approve, reject and publish; `settings:restore` to draft a restore.
-- For a domain that needs a separate approver, a second person with `settings:publish`.
-- For **Risk scoring**, `risk:read` to view it and `risk:manage` to save it. See [Tune risk scoring](../security/risk-scoring.md).
+- Your role holds `settings:read` to look, and the permissions in [Who can do what](#who-can-do-what) to change a policy.
+- For a policy that needs approval by someone other than the drafter, a second person with `settings:publish`.
 
-## Find a section
+## Find a policy
 
-The page has one list of sections on the left. **Risk scoring** comes first, then every Atlas policy domain. Under each name the list shows **Version N in force** or **Defaults in force**, and the state of an open version, for example **In review**. The address names the section on screen (`?domain=<key>`), so a link opens the same section.
+Open **Settings** in the **Settings** navigation group. The page is **Atlas Settings**.
 
-| Domain | Key | What it controls | Rules |
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-settings.webp" alt="Atlas Settings on the Detection section: the section list, the Configuration controls bar with Review changes and Start a draft, the Policy, Versions and Activity tabs and the values in force"></picture><figcaption><p>Every Atlas policy is a section. Its values change through a draft that is approved and published.</p></figcaption></figure>
+
+1. **Ingest limits and schema**: one of the sections, grouped by the work they govern. Select a section to open it.
+2. **Review changes**: see the values you changed in a draft and save them. **Discard changes** drops them.
+3. **Start a draft**: begin a change. See [Change a policy](#change-a-policy).
+4. **Policy**, **Versions** and **Activity**: the values, every version of the policy, and everything done to its versions.
+5. **New rule interval**: a value in force. Without an open draft, values are read-only. A number shows its unit beside the box and its bounds below it, for example **30 to 2,592,000 seconds**.
+
+**Status** above the values shows the version **In force**, or **The default values**, any version **Rolling out**, and the **Open version** with its state and when it was **Drafted**. Below **Status**, it says what publishing needs, for example **Publishing needs an approval, a simulation of the exact values.**
+
+| Group | Section | What it controls | Publishing needs |
 | --- | --- | --- | --- |
-| Feature switches | `atlas.features` | Which licensed Atlas features the realm uses: Hunts, SOAR, Risk, Baselines, Sigma, Reports, Cost and capacity, Received intelligence. All are on by default. | Approval, simulation |
-| Detection | `atlas.detection` | Defaults for new Detection Rules, scheduler budget, gap and retry timing, alert and coverage notifications. | Approval, simulation |
-| Cases | `atlas.incidents` | The response target of a case per priority, and what closing a case requires. | Approval, simulation |
-| Vocabularies | `atlas.vocabularies` | Alert dispositions and case closure reasons analysts may record, including the realm's own codes. | Approval, simulation |
-| Sources and collectors | `atlas.sources` | When collectors and pull sources count as silent, pull interval bounds, and what new journald and object-store sources do on cursor loss and overwrites. | Approval, simulation |
-| Ingest limits and schema | `atlas.pipelines` | Fields per Index, bulk and request size limits, in-flight ingest and the free-disk guard on every Atlas Indexer. | Approval, simulation, staged rollout |
-| Indexes and query workload | `atlas.indexes` | Index retention, query lanes, timeout, per-realm concurrency, job, result and search macro bounds on every Atlas Indexer. | Approval, separate approver, simulation, staged rollout |
-| Content rollout | `atlas.content` | Default rings and promotion gate for pack rollouts, minimum soak, connector content upgrades. | Approval, simulation |
-| Integrations and handoffs | `atlas.handoffs` | SOAR step deadline, webhook timeout and parallelism, dead-letter replay timeout, bounds of intelligence handed to Atlas. | Approval, simulation |
-| Reports and delivery | `atlas.reports` | Recipients per report, render size, delivery retries, artifact retention. | Approval, simulation |
-| Cost and capacity | `atlas.cost_governance` | When capacity forecasts are published, how monthly cost is projected, whether budgets notify. | Approval, simulation |
-| AI assistance | `atlas.ai_assistance` | Which Atlas tools Vela may call, whether it may stage case proposals, and their bounds. | Approval, separate approver, simulation |
+| Detection | **Detection** | Defaults for new Detection Rules, scheduler budget, gap and retry timing, alert and coverage notifications. | Approval, simulation |
+| Detection | **Detection lifecycle** | Readiness and validation proof before a Detection Rule deploys, staged rollout limits, Sigma import review and quality debt due dates. | Approval, simulation |
+| Response | **Cases** | How alerts become cases, the response target of a case per priority, and what closing a case requires. | Approval, simulation |
+| Response | **Vocabularies** | Alert dispositions and case closure reasons analysts may record. | Approval, simulation |
+| Response | **Integrations and handoffs** | SOAR, webhooks and received intelligence. | Approval, simulation |
+| Data | **Sources and collectors** | When collectors and pull sources count as silent, pull interval bounds and cursors. | Approval, simulation |
+| Data | **Ingest limits and schema** | Fields per Index, bulk and request size limits, in-flight ingest and the free-disk guard every Atlas Indexer applies. | Approval, simulation, staged rollout |
+| Data | **Indexes and query workload** | Retention and query limits on every Atlas Indexer. | Approval by someone other than the drafter, simulation, staged rollout |
+| Data | **Cost and capacity** | When capacity forecasts publish, how monthly cost is projected and whether budgets notify. | Approval, simulation |
+| Content and reports | **Content rollout** | Pack rings, soak and promotion. | Approval, simulation |
+| Content and reports | **Reports and delivery** | Recipients, size and delivery. | Approval, simulation |
+| Realm | **AI assistance** | What Vela may read and propose. | Approval by someone other than the drafter, simulation |
+| Realm | **Feature switches** | Which Atlas features are on. | Approval, simulation |
 
 {% hint style="info" %}
-Switching a feature off in **Feature switches** hides its pages and makes its API answer `403` with `ATLAS_FEATURE_DISABLED`. Its stored objects are kept, so switching it back on restores them. Switching Risk off also removes **Risk scoring** from the section list.
+Switching a feature off in **Feature switches** hides its pages. Its stored objects are kept, so switching it back on restores them. Switching Risk off also removes **Risk scoring** from the section list.
 {% endhint %}
 
-**Ingest limits and schema** and **Indexes and query workload** save their values into every active Atlas Indexer Policy. Indexers receive them when that policy publishes. See [Manage Indexers](indexers.md#set-ingest-limits).
+## Change a policy
 
-## Read a domain
+1. Open the section and select **Start a draft**.
+2. Fill in the sheet as below.
 
-A domain has the tabs **Policy** and **History**, and **Rollout** and **Drift** when it rolls out to Indexers.
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-settings-draft-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-settings-draft.webp" alt="The Start a draft of Detection sheet with a reason for the change and the Start draft button"></picture><figcaption><p>A draft starts from the values in force, with the reason reviewers will read.</p></figcaption></figure>
 
-On **Policy**:
+1. **Reason for this change**: why you change the policy. Reviewers read it with the change.
+2. **Start draft**: create the draft. It copies the values in force; nothing changes until a version is approved and published.
 
-- **Status** shows **In force** (a version, or **The default values**), any version **Rolling out**, and the **Open version** with its state, when it was **Drafted** and from which version.
-- The values follow in cards. Each card groups related fields, for example **Limits** or **Retries**. A number field shows its unit beside the box and its bounds below it, for example **1 to 1,440 minutes**. A field changed since the last save is marked.
-- Without an open version, the values are read-only: **These are the values in force. Start a draft to change them.**
+Then:
 
-## Change a domain
+1. Change the values. The bar at the top counts them, for example **2 unsaved changes**.
+2. Select **Review changes**. The sheet lists each **Setting** with its **Saved draft** and **New value**. Select **Save draft**.
+3. Read **Validation** and **Changes from the values in force** below the values. An error must be fixed before the version can be submitted.
+4. Select **Simulate**. **Simulation** shows what these exact values would do against your data.
+5. Select **Submit for approval**. The version moves to **In review**.
+6. An approver selects **Approve**, or **Reject** with a reason.
+7. Select **Publish** and confirm. The version becomes the values in force, or, for a policy with a staged rollout, starts rolling out to its Indexers.
 
-1. Select the domain in the section list.
-2. Select **Start a draft**, enter the **Reason for this change**, then select **Start draft**. The draft copies the values in force; nothing changes until a version is published.
-3. Edit the values. As soon as anything differs, a bar sticks to the bottom of the page: **N unsaved changes**, with **Discard** and **Save draft**. **Save draft** stays disabled with **Give a reason for the change.** until the reason is filled in.
-4. Select **Save draft**. **Validation** lists any errors and warnings, and **Changes from the values in force** lists each changed field with **In force** and **This version** values.
-5. Select **Simulate**. The **Simulation** shows what the change would do against your data.
-6. Select **Submit for approval**. The version moves to **In review**.
-7. An approver selects **Approve**, or **Reject** with a reason. For a domain that needs a separate approver, the approver must be someone other than the drafter.
-8. Select **Publish**. For a domain with a staged rollout, the **Rollout** tab advances the version to Indexers in stages.
-
-If you change the values after a simulation, the simulation shows **Stale simulation**. Run it again before you submit. Select **Withdraw** to take back a submitted version.
-
-### Example values
-
-The **Sources and collectors** defaults: an HTTP collector is silent after 15 minutes without an accepted batch; a pull source is stalled after 3 missed intervals, never sooner than 5 minutes; pull intervals range from 30 seconds to 86,400 seconds, with 300 seconds for a new pull source.
-
-## Version states
+If you change the values after a simulation, **Simulation** says **The values changed after this simulation; run it again.** Select **Withdraw** to take back a version you submitted.
 
 | State | Meaning |
 | --- | --- |
-| Draft | Being edited. Not in force. |
-| In review | Submitted and waiting for approval. |
-| Approved, not yet active | Approved and waiting for publication. |
-| Rolling out | Publishing to Indexers in stages. |
-| Rollout cancelled | The staged rollout was cancelled. |
-| Active | The values in force. |
-| Superseded | A later version replaced it. |
-| Rejected | An approver closed it. The drafter can start a new draft. |
-| Withdrawn | The submitter took it back. |
-
-With no published version, the domain's defaults are in force.
+| **Draft** | Being edited. Not in force. |
+| **In review** | Submitted and waiting for approval. |
+| **Approved, not yet active** | Approved and waiting for publication. |
+| **Rolling out** | Publishing to Indexers ring by ring. |
+| **Rollout cancelled** | The staged rollout was cancelled. |
+| **Active** | The values in force. |
+| **Superseded** | A later version replaced it. |
+| **Rejected** | An approver closed it. The drafter can start a new draft. |
+| **Withdrawn** | The submitter took it back. |
 
 ## Restore an earlier version
 
-1. Open the **History** tab. **Versions** lists every version with **Version**, **State**, **Reason**, **Fields changed**, **Drafted** and **Published**; **Events** records drafts, simulations, decisions and publications.
-2. Select **Restore** on the version you want, enter a **Reason**, then select **Draft the restore**.
+1. Open the **Versions** tab. It lists each **Version** with its **State**, **Reason**, **Fields changed**, when it was **Drafted** and **Published**.
+2. Select **Restore** on the version you want.
+3. Enter a **Reason** and select **Draft the restore**.
 
-Restore drafts a new version with those values. It goes through the same validation, simulation, approval and publication. History is never edited.
+Restore drafts a new version with those values. It goes through the same validation, simulation, approval and publication. History is never edited. The **Activity** tab records every draft, simulation, decision and publication with its **Time**, **Change**, **Version** and who did it.
 
-## Check drift and rollouts
+## Policies that roll out to Indexers
 
-The **Drift** tab asks each target which version it runs, for domains that roll out to Indexers (**Ingest limits and schema**, **Indexes and query workload**). Select **Check targets** to ask again. When a target runs a different version, **Drift needs review** appears: select **Accept** to record the difference with a reason, or **Repair** to bring the target back to the version in force.
+**Ingest limits and schema** and **Indexes and query workload** write their values into every active Atlas Indexer Policy. A published version reaches the Indexers in rings, so these two sections also have **Rollout** and **Drift** tabs.
 
-On the **Rollout** tab, use **Advance**, **Halt**, **Resume** or **Cancel rollout**, each with a reason.
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-settings-ingest-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-settings-ingest.webp" alt="The Ingest limits and schema section of Atlas Settings: the Policy, Versions, Activity, Rollout and Drift tabs, its status and the limits every Atlas Indexer applies"></picture><figcaption><p>Ingest limits and schema sets the limits every Atlas Indexer applies.</p></figcaption></figure>
 
-## Edit risk scoring
+1. **Rollout** and **Drift**: follow a published version to the Indexers, and check which version each Indexer runs.
+2. **Fields per Index**: how many fields one Index lists in its field catalog. `0` lists every field. Fields past the limit stay stored and searchable.
+3. **Records per bulk request**: the most records one ingest request may carry. **Largest ingest request**, **Ingest requests in flight per Indexer** and **Free disk that keeps ingest open** follow.
 
-**Risk scoring** is not a versioned domain. It holds **Notables and decay** and **Points per alert severity**, and a save applies at once, with no draft, simulation, approval or history. Change a value and save with the bar at the bottom of the page. See [Tune risk scoring](../security/risk-scoring.md).
+On **Rollout**, **Rollout of version N** shows its **State**, the current **Ring**, the **Batch** and the **Stabilization** time between rings. **Rings** and **Targets** list what has **Applied**, is **Awaiting**, **Failed** or was **Not delivered**. Use **Advance**, **Halt**, **Resume** or **Cancel rollout**, each with a reason.
 
-## Permissions
+On **Drift**, select **Check targets** to ask each Indexer which version it runs. When one runs another version, **Drift needs review** appears. Select **Accept** to record the difference as intended, or **Repair** to bring the Indexer back to the version in force, each with a reason.
+
+The same limits appear in each Indexer Policy. See [Set ingest limits](indexers.md#set-ingest-limits).
+
+## Sections that are not versioned
+
+- **Risk scoring** holds the notables, decay and points per severity of the Risk engine. A save applies at once, with no draft, approval or history. See [Tune risk scoring](../security/risk-scoring.md).
+- **Rule review** sets whether another person must review a Detection Rule before it runs.
+- **Pack trust** chooses the publishers whose packs the realm accepts. See [Choose which archives your realm trusts](../data-ingest/packs.md#choose-which-archives-your-realm-trusts).
+
+## Who can do what
 
 | Action | Permission |
 | --- | --- |
-| Open Atlas Settings, read versions and events | `settings:read` |
-| Start, save and submit a draft; withdraw | `settings:edit` |
-| Simulate | `settings:preview` |
-| Approve, reject, publish, control a rollout | `settings:publish` |
+| Open Atlas Settings, read versions and activity | `settings:read` |
+| Start, save, submit or withdraw a draft | `settings:edit` |
+| Simulate; check drift targets | `settings:preview` |
+| Approve, reject, publish; control a rollout | `settings:publish` |
 | Draft a restore | `settings:restore` |
 | View and save **Risk scoring** | `risk:read`, `risk:manage` |
 
-## Troubleshooting
+A button you cannot use is greyed out, and its tooltip names the permission, for example **Requires settings:edit.** See [Permissions](../reference/permissions.md).
 
-| Message or code | Cause | What to do |
+## If something goes wrong
+
+| You see | Why | What to do |
 | --- | --- | --- |
-| **Stale simulation** | Values changed after the simulation. | Select **Simulate** again. |
 | **Give a reason for the change.** | The draft has no reason. | Enter the **Reason for this change**. |
-| `WRONG_SHAPE` | The values do not match the domain's schema. | Correct the highlighted fields. |
-| `INTERVAL_BOUNDS` | In **Sources and collectors**, the shortest pull interval exceeds the longest. | Make the shortest at most the longest. |
-| `DEFAULT_OUTSIDE_BOUNDS` | In **Sources and collectors**, the default pull interval lies outside the shortest and longest. | Make shortest ≤ default ≤ longest. |
-| `ATLAS_FEATURE_DISABLED` | A page or API call belongs to a feature switched off in **Feature switches**. | Switch the feature on, or ask an administrator. |
-| Approve is refused | The domain needs a separate approver and you drafted the version. | Ask another person with `settings:publish`. |
+| **Save the draft first.** | The draft has changes that are not saved. | Select **Review changes**, then **Save draft**. |
+| **Fix the validation errors first.** | **Validation** lists an error. | Correct the value it names. |
+| **Simulate these exact values first.** | The values changed since the last simulation, or none ran. | Select **Simulate**. |
+| **Indexers keep accepting ingest until the disk is full** under **Validation** | **Free disk that keeps ingest open** is `0`, which turns the guard off. | Set a free disk floor, unless you mean to turn the guard off. |
+| **Approve** is refused | The policy needs approval by someone other than the drafter, and you drafted it. | Ask another person with `settings:publish`. |
+| **Drift needs review** | An Indexer runs a version other than the one in force. | Open **Drift** and select **Accept** or **Repair**. |
+
+For a code you copied from an error, see [Error codes](../reference/error-codes.md).
 
 ## Next steps
 
-- [Track cost and capacity](cost-and-capacity.md)
 - [Manage Indexers](indexers.md)
+- [Track cost and capacity](cost-and-capacity.md)
 - [Configure sources](../data-ingest/sources.md)
-- [Manage cases](../security/cases.md)
