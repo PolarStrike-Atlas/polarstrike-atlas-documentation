@@ -1,0 +1,6 @@
+# How this space is presented on the documentation home. Staff reads it on every import.
+description: "Onboard log sources with their content packs, set retention per Index, test Detection Rules against history before they go live, and work alerts through to closed cases."
+tagline: "SIEM: logs, detection and cases"
+group: "Technologies"
+order: 1
+accent: siem
