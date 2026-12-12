@@ -2,19 +2,19 @@
 description: "Use Atlas with Forecast, Polaris, Frontier and Keystone: what flows between the products, where it appears in Atlas, and the licenses and permissions each feature needs."
 tags: [Atlas, Cross-product, Forecast, Polaris, Frontier]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Working with other products
 
-Atlas exchanges data with the other PolarStrike products installed on the same Control Plane. Forecast sends it threat intelligence and gets verdicts and questions back, Polaris triages its alerts, Frontier writes Telemetry into it, and one Node can collect for Atlas next to roles of other products. Each feature below works only when every product it names is licensed.
+Atlas exchanges data with the other PolarStrike products installed on the same Control Plane. Forecast gives it live threat intelligence indicators and gets verdicts, sightings and questions back, Polaris triages its alerts, Frontier writes Telemetry into it, and one Node can collect for Atlas next to roles of other products. Each feature below works only when every product it names is licensed.
 
 | You want to | Read |
 | --- | --- |
-| Read intelligence Forecast delivered | [Intelligence packages from Forecast](#intelligence-packages-from-forecast) |
+| Match threat intelligence in your Telemetry | [Threat intelligence indicators](#threat-intelligence-indicators) |
 | Work a hunt Forecast proposed | [Hunt packages from Forecast](#hunt-packages-from-forecast) |
 | Review Detection Rules Forecast wrote | [Detection Rules from Forecast](#detection-rules-from-forecast) |
-| Search for Forecast indicators in your data | [Forecast indicators in searches](#forecast-indicators-in-searches) |
+| Search for indicators in your data | [Indicators in searches](#indicators-in-searches) |
 | Check an alert against Forecast, or send values to Forecast | [Alerts and Forecast](#alerts-and-forecast) |
 | Let Polaris triage Atlas alerts | [Atlas alerts in Polaris](#atlas-alerts-in-polaris) |
 | Search Frontier decisions | [Frontier Telemetry and content](#frontier-telemetry-and-content) |
@@ -30,27 +30,25 @@ Atlas exchanges data with the other PolarStrike products installed on the same C
 
 | Feature | Direction | Where you see it in Atlas |
 | --- | --- | --- |
-| Intelligence packages | Forecast to Atlas | **Received Intelligence** |
+| Threat intelligence indicators | Forecast to Atlas | **Threat Intelligence**, **Indicator match** Detection Rules and their alerts |
 | Hunt packages | Forecast to Atlas | **Hunts**, **Received packages** tab |
 | Detection proposals and **Watch in SIEM** | Forecast to Atlas | **Detection Rules**, the **From Forecast** section of a rule |
-| Indicator enrichment | Forecast to Atlas | `intel_*` fields in Discover and Detection Rule results |
 | Alert matches and promotion | Both ways | Alert page, **Work with Forecast** |
 | Verdicts and sightings | Atlas to Forecast | Closing an alert or a case |
 | Intelligence requests | Atlas to Forecast | Alerts, cases, Discover records |
 | SOAR **Add indicator** | Atlas to Forecast | **SOAR** playbooks |
 | Threat matches from the gateway | Frontier to Atlas | **SOAR** trigger **On threat match** |
 | Atlas alerts in Polaris | Atlas to Polaris, status back | Alert **History** shows **Service identity** |
-| Frontier Telemetry and content | Frontier to Atlas | Index `security`, Data View **Security**, pack **AI/LLM Security App** |
+| Frontier Telemetry and content | Frontier to Atlas | The Index its Node Policy names, pack **AI/LLM Security App** |
 | One Node for several products | Shared | **Collection**, Node Policy editor |
 
-## Intelligence packages from Forecast
+## Threat intelligence indicators
 
-Forecast delivers sealed, signed intelligence packages. Atlas stores each one exactly as delivered, checks its signature and shows its markings. Packages are read-only in Atlas.
+Atlas matches your logs against the sources under **Threat Intelligence**, and Forecast can be one of them. Add it there once: Atlas finds Forecast in the same deployment by itself, or connects to it in another one. Atlas then matches every published indicator that is not revoked, expired or marked TLP:RED. In the same deployment the list never leaves Forecast, and each match is recorded there as a sighting.
 
-1. In Forecast, create a delivery destination of type **PolarStrike product** that targets Atlas, and deliver a publication to it. See [Forecast and Atlas](/docs/forecast/other-products/atlas.md).
-2. In Atlas, open **Received Intelligence** under **Intelligence & Response** and open the package. See [Read received intelligence](response/received-intelligence.md).
+See [Add Forecast](response/threat-intelligence.md#add-forecast) and [Match threat intelligence indicators](security/detection-rules.md#match-threat-intelligence-indicators).
 
-**Needs**: `alerts:read`.
+**Needs**: Forecast and Atlas licensed, and `threat_intel:manage` to add the source.
 
 ## Hunt packages from Forecast
 
@@ -75,22 +73,9 @@ Open **Detection Rules** under **Security Operations**, review the rule, choose 
 
 **Needs**: `detection_rules:read`; `detection_rules:approve` and `detection_rules:deploy` to approve, deploy and enable.
 
-## Forecast indicators in searches
+## Indicators in searches
 
-Forecast's published indicators reach every Atlas Indexer as the lookup `forecast_indicators`, at most 20,000 indicators. TLP:RED indicators never leave Forecast. The Indexer applies the lookup on the destination address of every record and adds `intel_type`, `intel_severity`, `intel_confidence`, `intel_verdict` and `intel_tlp` to the records that match.
-
-In **Discover**, choose a Data View whose records carry a destination address, for example **Suricata EVE JSON**, and filter on the `intel_*` fields after the first `|`:
-
-{% code title="Suricata EVE JSON Data View | connections to Forecast indicator addresses" %}
-```strikeql
-event_type = "flow"
-| where isnotnull(intel_verdict)
-| stats count AS connections, values(dst_endpoint.port) AS ports by src_endpoint.ip, dst_endpoint.ip, intel_severity, intel_verdict
-| sort -connections
-```
-{% endcode %}
-
-To match another field, add `| lookup forecast_indicators <field> OUTPUT intel_severity, intel_verdict` to the search. See [Hunt for Forecast indicators in Atlas](/docs/strikeql/guides/hunt-forecast-indicators.md) and [lookup](/docs/strikeql/reference/commands/lookup.md).
+Records carry no indicator fields, and the indicator list is not a lookup table in the Indexers. To hunt, start from the alerts an **Indicator match** rule raised: each one names the indicator and opens the events that held it. To look for one indicator yourself, search its value in **Discover**. See [Hunt for threat intelligence indicators in Atlas](/docs/strikeql/guides/hunt-forecast-indicators.md).
 
 **Needs**: `discover:read`.
 
@@ -100,8 +85,8 @@ To match another field, add `| lookup forecast_indicators <field> OUTPUT intel_s
 | --- | --- | --- |
 | Matches | On an alert page, Forecast picks out the values in the evidence and matches them against its published indicators. See [Check the alert against Forecast intelligence](security/alerts.md#check-the-alert-against-forecast-intelligence). | `forecast:read` |
 | Promotion | **Promote to indicators** creates Forecast indicators from those values, staged for review or published. See [Promote values to Forecast indicators](security/alerts.md#promote-values-to-forecast-indicators). | `forecast:manage`, and `forecast:publish` to promote as **Published (matchable)** |
-| Verdicts and sightings | Closing an alert raised by a `forecast-intel` rule with a disposition sends the disposition to Forecast as a verdict. Closing a case does the same for every `forecast-intel` rule behind its alerts, up to 50 rules; a case closed as a duplicate sends nothing. Alerts from those rules also report sightings. | `alerts:close` or `cases:update` |
-| Questions | From an alert, a case or a Discover record, ask Forecast about a value. Forecast answers within your own access, and only you see the answer. See [Ask Forecast about a value](security/alerts.md#ask-forecast-about-a-value) and [Ask Forecast about an indicator](response/received-intelligence.md#ask-forecast-about-an-indicator). | `discover:read`, read access to the record, and a clearance assigned to you in Forecast |
+| Verdicts and sightings | Closing an alert raised by a `forecast-intel` rule with a disposition sends the disposition to Forecast as a verdict. Closing a case does the same for every `forecast-intel` rule behind its alerts, up to 50 rules; a case closed as a duplicate sends nothing. Alerts from those rules, and every **Indicator match** alert on a Forecast indicator, also report sightings. | `alerts:close` or `cases:update` |
+| Questions | From an alert, a case or a Discover record, ask Forecast about a value. Forecast answers within your own access, and only you see the answer. See [Ask Forecast about a value](security/alerts.md#ask-forecast-about-a-value) and [Follow a request](response/intelligence-requests.md#follow-a-request). | `discover:read`, read access to the record, and a clearance assigned to you in Forecast |
 | SOAR **Add indicator** | A playbook step adds an IP address, domain, URL, file hash or email address to Forecast, tagged `soar`. When the Forecast License's indicator limit is reached, the step records **indicator left out** and the run goes on. See [Run SOAR playbooks](response/soar.md). | `soar:manage` to add the step |
 | SOAR trigger **On threat match** | A Node with the Frontier `gateway` role matches traffic against Forecast indicators and reports each match to Atlas, which starts every enabled **On threat match** playbook. | Frontier and Forecast licensed, and a `gateway` Node |
 
@@ -121,9 +106,9 @@ The connector key can read every Atlas alert in the realm and change its status.
 
 ## Frontier Telemetry and content
 
-A Node with Frontier roles writes gateway and engine decisions to the Atlas Index `security`, which you search through the Data View **Security**. Its requests and Node audit records go to `main` and `audit`. Frontier pages open Atlas **Discover** with a search over the decisions. The Atlas pack **AI/LLM Security App** reads Frontier gateway Telemetry.
+A Node with Frontier roles writes its gateway and engine decisions, requests and audit records to the Atlas Index that its Node Policy names in **Default Index**. Until a policy names one, they wait on the Node and are not stored. Frontier pages open Atlas **Discover** with a search over the decisions. The Atlas pack **AI/LLM Security App** reads Frontier gateway Telemetry.
 
-Install the pack from **Packs** and open its dashboards, or search the **Security** Data View in Discover. See [Install a pack](data-ingest/packs.md) and [Frontier and other products](/docs/frontier/working-with-other-products.md).
+Install the pack from **Packs** and open its dashboards, or search the decisions in Discover. See [Install a pack](data-ingest/packs.md) and [Frontier and other products](/docs/frontier/working-with-other-products.md).
 
 **Needs**: Frontier and Atlas licensed, `discover:read`, and `packs:manage` to install the pack.
 
@@ -137,7 +122,7 @@ In the Node Policy editor, add the `collector` role and set the Atlas inputs in 
 
 ## Next steps
 
-- [Read received intelligence](response/received-intelligence.md)
+- [Ask Forecast about a value](response/intelligence-requests.md)
 - [Investigate and close an alert](security/alerts.md)
 - [Forecast and Atlas](/docs/forecast/other-products/atlas.md)
 - [Connect Atlas to Polaris](/docs/polaris/siem-connectors/connect-atlas.md)

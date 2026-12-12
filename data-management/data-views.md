@@ -34,13 +34,12 @@ Atlas Essentials, which every realm has, installs these Data Views. Packs add th
 
 | Data View | Index patterns | Time field |
 | --- | --- | --- |
-| Main | `main` | `@timestamp` |
 | Internal Telemetry | `internal` | `@timestamp` |
 | Metrics | `metrics` | `@timestamp` |
 | Audit | `audit` | `@timestamp` |
-| Alerts | `alerts` | `@timestamp` |
-| Security | `security` | `@timestamp` |
 | Everything | `*` | `@timestamp` |
+
+A realm from an earlier release may still hold the retired Indexes `main`, `security` or `alerts`. Upgrading Atlas Essentials removes their Data Views. Search what they hold through **Everything** until you delete them. See [Retired Indexes](indexes.md#retired-indexes).
 
 ## Open a Data View
 

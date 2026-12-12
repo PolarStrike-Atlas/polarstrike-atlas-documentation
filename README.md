@@ -2,7 +2,7 @@
 description: "What Atlas does, how its areas are laid out, and where to start: what you need, the quickstart, Discover, dashboards and the triage queue."
 tags: [Atlas, SIEM, Overview]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Atlas overview
@@ -31,7 +31,7 @@ Atlas groups its pages in areas. Select the area name at the left of the bar und
 | --- | --- | --- |
 | **Analytics** | **Dashboards**, **Discover**, **Saved Searches**, **Query History** and **Reports** | [Search events in Discover](analytics/discover.md) |
 | **Security Operations** | **Alerts**, **Cases**, **Hunts**, **Detection Rules**, **Baselines** and **Risk** | [Work the triage queue](security/alerts.md#work-the-triage-queue), [Manage cases](security/cases.md) |
-| **Intelligence & Response** | **Assets & Identities**, **SOAR** and **Received Intelligence** | [Run SOAR playbooks](response/soar.md) |
+| **Intelligence & Response** | **Assets & Identities**, **Threat Intelligence** and **SOAR** | [Match logs against threat intelligence](response/threat-intelligence.md), [Run SOAR playbooks](response/soar.md) |
 | **Data Ingest** | **Collection** and **Packs**: where Telemetry comes from | [Configure sources](data-ingest/sources.md), [Install a pack](data-ingest/packs.md) |
 | **Data Management** | **Indexes**, **Data Views** and **Cost & Capacity** | [Manage Indexes](data-management/indexes.md) |
 | **Settings** | Settings that apply to Atlas across the realm | [Change Atlas Settings](data-management/settings.md) |
@@ -44,10 +44,9 @@ Indexers, Nodes and Node Policies are managed in the platform's **Infrastructure
 
 | Role | Works mostly in |
 | --- | --- |
-| Security analyst | Alerts, Cases, Discover and dashboards |
-| Detection engineer | Detection Rules, Discover, Baselines and Risk |
-| SOC lead | Dashboards, Reports, Cases and Detection Rule health |
-| Platform operator | Collection, Packs, Indexes, Data Views and Cost & Capacity |
+| Security analyst | Alerts, Cases, Discover, Hunts and dashboards |
+| Security engineer | Detection Rules, Collection, Packs, Indexes, Data Views, Baselines, Risk and Atlas Settings |
+| Realm administrator | Everything in Atlas, plus Cost & Capacity budgets and Index deletion |
 
 ## Next steps
 

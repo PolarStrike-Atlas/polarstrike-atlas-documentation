@@ -267,40 +267,7 @@
   alt: "The Attach file sheet of a case with the file to upload, its description and Upload to quarantine"
   caption: "Attach a file"
 
-# Read received intelligence (response/received-intelligence.md)
-- file: atlas-security-intel-list.webp
-  route: /console/atlas/received-intelligence
-  wait_for: "table tbody tr"
-  mocks: &intel-mocks
-    - match: "**/api/v1/received-intelligence?*"
-      file: .capture/atlas-security-ri-list.json
-    - match: "**/api/v1/received-intelligence/*"
-      file: .capture/atlas-security-ri-package.json
-  callouts:
-    - "role=searchbox"
-    - "role=button[name=/^From/]"
-    - "role=button[name=/^Marking/]"
-    - "role=button[name=/^Package/]"
-    - {target: "table tbody tr >> nth=4 >> td >> nth=3", side: bottom}
-    - {target: "table tbody tr >> nth=4 >> td >> nth=4 >> span >> nth=0", side: bottom}
-    - {target: "table tbody tr >> nth=4 >> td >> nth=0", side: bottom}
-  alt: "The Received intelligence table listing packages from Forecast with their type, markings, status, signature and time received, one of them withdrawn"
-  caption: "Packages Forecast delivered"
-- file: atlas-security-intel-package.webp
-  route: /console/atlas/received-intelligence
-  wait_for: "table tbody tr"
-  mocks: *intel-mocks
-  steps:
-    - click: "table tbody tr >> nth=0 >> td >> nth=0"
-    - wait_for: "role=dialog >> text=Content"
-  callouts:
-    - {target: "role=dialog >> text=TLP:AMBER >> nth=0", side: bottom}
-    - {target: "role=dialog >> :text-is('Current') >> nth=0", side: left}
-    - {target: "role=dialog >> :text-is('Verified') >> nth=0", side: right}
-    - {target: "role=dialog >> :text-is('Campaign') >> nth=0", side: left}
-    - {target: "role=dialog >> :text-is('Content')", side: right}
-  alt: "A received package open in its sheet with who sent it, when, its markings, its status, signature and type, and the content Forecast published"
-  caption: "A received package"
+# Ask Forecast about a value (response/intelligence-requests.md)
 - file: atlas-security-intel-ask.webp
   route: /console/atlas/cases/a5ede98a-eba9-4053-8dd2-c892177baf05
   wait_for: "role=heading[name='Intelligence requests']"
@@ -376,12 +343,10 @@
     - wait_for: "role=dialog >> text=Response sequence"
   callouts:
     - {target: "role=dialog >> :text-is('Playbook')", side: left}
-    - {target: "role=dialog >> text=Execution service account", side: left}
-    - {target: "role=dialog >> role=button[name='Choose service account']", side: right}
     - {target: "role=dialog >> text=Response sequence", side: left}
     - {target: "role=dialog >> role=button[name='More actions']", side: right}
     - {target: "role=dialog >> role=button[name='Run']", side: top}
-  alt: "An automatic playbook open in its sheet with its trigger, status and revision, its execution service account section, its response sequence and the Run button"
+  alt: "An automatic playbook open in its sheet with its trigger, status, revision and who approved its access, its response sequence and the Run button"
   caption: "A playbook"
 - file: atlas-security-soar-execution.webp
   route: /console/atlas/soar
@@ -1001,17 +966,16 @@
   mocks: *baseline-mocks
   steps:
     - click: "table tbody tr >> nth=0 >> td >> nth=1"
-    - wait_for: "role=dialog >> text=Execution service account"
+    - wait_for: "role=dialog >> text=Reads with"
     - wait_ms: 800
     - hover: "role=dialog >> :text-is('Minimum events')"
     - wait_ms: 600
   callouts:
     - {target: "role=dialog >> :text-is('Learning cadence')", side: left}
     - {target: "role=dialog >> :text-is('Finding policy')", side: left}
-    - {target: "role=dialog >> :text-is('Execution service account') >> nth=0", side: left}
     - {target: "role=dialog >> role=button[name=/^Run /]", side: top}
     - {target: "role=dialog >> role=button[name='More actions']", side: top}
-  alt: "A baseline profile open in its sheet with its learning cadence, finding policy and execution service account, and the Run and More actions buttons"
+  alt: "A baseline profile open in its sheet with its learning cadence, finding policy and definition with who approved its access, and the Run and More actions buttons"
   caption: "A baseline profile"
 - file: atlas-security-baselines-findings.webp
   route: /console/atlas/baselines
@@ -1129,3 +1093,70 @@
     - {target: "role=dialog >> role=button[name='Start backfill']", side: top}
   alt: "The Backfill detection rule sheet with the range to run again, the reason, the Preview button and Start backfill"
   caption: "Run a past range again"
+
+# Match logs against threat intelligence (response/threat-intelligence.md). The sources and values are samples.
+- file: atlas-intelligence-sources.webp
+  route: /console/atlas/threat-intelligence
+  wait_for: "table tbody tr"
+  clock: "2026-12-12T14:00:00Z"
+  mocks: &intelligence-mocks
+    - match: "**/api/v1/threat-intelligence/sources"
+      file: .capture/atlas-intelligence-sources.json
+    - match: "**/api/v1/threat-intelligence/status"
+      file: .capture/atlas-intelligence-status.json
+    - match: "**/api/v1/threat-intelligence/sources/*/runs*"
+      file: .capture/atlas-intelligence-runs.json
+    - match: "**/api/v1/threat-intelligence/indicators?*"
+      file: .capture/atlas-intelligence-indicators.json
+  callouts:
+    - {target: "role=button[name='Add source']", side: bottom}
+    - {target: "role=link[name='Matching settings']", side: bottom}
+    - {target: "role=tab[name='Indicators']", side: right}
+    - {target: "table tbody tr >> nth=0 >> td >> nth=2 >> span >> nth=0", side: right}
+  alt: "The Threat Intelligence page with six sources, their type, status, number of indicators and how each one is read"
+  caption: "Your sources of indicators"
+- file: atlas-intelligence-add-source.webp
+  route: /console/atlas/threat-intelligence
+  wait_for: "table tbody tr"
+  clock: "2026-12-12T14:00:00Z"
+  mocks: *intelligence-mocks
+  steps:
+    - click: "role=button[name='Add source']"
+    - wait_for: "role=dialog >> text=Start from"
+    - select: ["#threat-source-feed", "abuse.ch Feodo Tracker | botnet servers"]
+  callouts:
+    - {target: "#threat-source-feed", side: left}
+    - {target: "#threat-source-kind", side: left}
+    - {target: "#threat-source-name", side: left}
+    - {target: "role=dialog >> role=button[name='Add source']", side: top}
+  alt: "The Add source sheet filled in for a public list, with its type, name, description and the Connection section"
+  caption: "Add a source"
+- file: atlas-intelligence-source.webp
+  route: /console/atlas/threat-intelligence
+  wait_for: "table tbody tr"
+  clock: "2026-12-12T14:00:00Z"
+  mocks: *intelligence-mocks
+  steps:
+    - click: "table tbody tr >> nth=0 >> td >> nth=1"
+    - wait_for: "role=dialog >> text=Arrives as"
+  callouts:
+    - {target: "role=dialog >> :text-is('Working')", side: right}
+    - {target: "role=dialog >> :text-is('Next reading')", side: left}
+    - {target: "role=button[name='More actions']", side: right}
+    - {target: "role=button[name='Read now']", side: top}
+  alt: "The source blocklist.de opened, with its status, indicators, last and next reading, and the buttons More actions and Read now"
+  caption: "An open source"
+- file: atlas-intelligence-indicators.webp
+  route: /console/atlas/threat-intelligence
+  wait_for: "table tbody tr"
+  clock: "2026-12-12T14:00:00Z"
+  mocks: *intelligence-mocks
+  steps:
+    - click: "role=tab[name='Indicators']"
+    - wait_for: "role=table[name='Indicators'] >> tbody tr"
+  callouts:
+    - {target: "role=searchbox", side: bottom}
+    - {target: "role=button[name=/^Source/] >> nth=0", side: bottom}
+    - {target: "role=table[name='Indicators'] >> :text-is('Live, ignored')", side: top}
+  alt: "The Indicators tab listing addresses, domains, links and file hashes with their source, confidence, severity, marking and status"
+  caption: "The indicators of your sources"

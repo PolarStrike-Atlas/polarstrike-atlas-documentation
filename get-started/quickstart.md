@@ -2,7 +2,7 @@
 description: "Collect Windows event logs with a collector Node and the Windows pack, search them in Discover, open the pack dashboards and switch on Detection Rules."
 tags: [Atlas, Quickstart, Windows, Packs]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-08"
 ---
 
 # Quickstart
@@ -11,7 +11,7 @@ This quickstart takes one Windows host from collection to alerts. You install th
 
 ## Before you begin
 
-- Atlas is licensed and your role holds `packs:manage`, `discover:read`, `dashboards:read` and `detection_rules:read`. The built-in `security_admin` role holds all four. See [Before you begin](before-you-begin.md).
+- Atlas is licensed and your role holds `packs:manage`, `discover:read`, `dashboards:read` and `detection_rules:read`. The built-in **Security engineer** role holds all four. See [Before you begin](before-you-begin.md).
 - An Indexer is enrolled and online. See [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md).
 - A Node Policy that runs the `collector` role is published, and the Windows host is enrolled into it as a Node. See [Create and publish a Node Policy](/docs/platform/infrastructure/publish-a-node-policy.md) and [Enroll a Node](/docs/platform/infrastructure/enroll-a-node.md).
 

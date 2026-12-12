@@ -2,7 +2,7 @@
 description: "Create a Detection Rule: write and test its StrikeQL query, choose its rule type, schedule and alerting, map it to MITRE ATT&CK, and enable it."
 tags: [Detection Rules, StrikeQL, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Create a Detection Rule
@@ -85,11 +85,43 @@ Every type except **Query** takes a filter without pipeline stages, and adds its
 | **Correlation** | Several conditions match one entity. | 1 to 3 **Correlate on fields**, 1 to 6 **Conditions** (events, or the signals of another rule), **Conditions that must match**, **Events in the listed order** and **Require distinct values**. |
 | **Building block** | Never. It records signals for Correlation rules. | **Entity field** and **Minimum events per entity**. |
 | **Anomaly** | An entity's event count departs from its own baseline. | **Entity field**, **Anomalous above (standard deviations)** up to 100, **Minimum events**, **Training window (hours)** of at most 90 days, and **Alert on entities absent from training**. |
-| **Indicator match** | An event field holds a live Forecast indicator. | 1 to 8 **Fields to match**, each with its **Indicator kinds** (such as **IP address**, **Domain**, **SHA-256 hash** or **Windows account SID**), and an optional **Minimum confidence** from 0 to 100. |
+| **Indicator match** | An event field holds a value from your threat intelligence sources. | **Use the matching settings**, or its own **Fields to compare**, each with its **Indicator kinds** (such as **IP address**, **Domain**, **SHA-256 hash** or **Windows account SID**), **Minimum confidence**, **Settle delay (seconds)** and **Search past days**. |
 
-An **Indicator match** rule follows the indicators as Forecast publishes and revokes them, with no edit. See [Working with other products](../working-with-other-products.md).
+An **Indicator match** rule follows the indicators of your sources as they come and go, with no edit. See [Match threat intelligence indicators](#match-threat-intelligence-indicators).
 
 Alerts of Threshold, New terms, Sequence, Correlation and Anomaly rules name the entity they are about, so they add risk to it. See [Triage entity risk](risk.md).
+
+### Match threat intelligence indicators
+
+An **Indicator match** rule checks your Telemetry against every live indicator of the sources under **Threat Intelligence**: Forecast, TAXII servers, MISP instances, vendor lists and files. See [Match logs against threat intelligence](../response/threat-intelligence.md). An indicator is live until its source withdraws it or it expires. Indicators marked TLP:RED are never matched.
+
+**Use the matching settings** takes the fields, the confidence and the times from the realm's **Threat intelligence matching** settings. Turn it off to choose them for this rule only. A value you leave empty still comes from the settings.
+
+Each run reads the distinct values that the rule's query and mapped fields held in its window, and the Control Plane checks each value against the live indicators. The indicator list is never copied into the Indexers, so every live indicator is checked however many there are. A value matches an indicator of a kind its field holds:
+
+| The event value | Matches |
+| --- | --- |
+| A domain | The same domain, and every domain above it. `login.evil.example` matches the indicator `evil.example`. |
+| A URL, in a field mapped with **URL** | The same URL. With **Domain** or **IP address** also chosen, its host as well. |
+| An IP address | The same address, and every network range that holds it. `203.0.113.7` matches `203.0.113.0/24`. |
+| A file hash | The same hash, as an indicator of its own hash type or as a **File hash** indicator. |
+| An email address or a Windows account SID | The same value. |
+
+| Setting | What it does |
+| --- | --- |
+| **Run every (seconds)** and **Lookback window (seconds)** | How often the rule runs and how much time each run reads. The Atlas Essentials rule runs every 60 seconds over 60 seconds. |
+| **Settle delay (seconds)** | Each run reads the window that ended this long ago, so events still on their way are counted. At most 3,600. |
+| **Search past days** | When an indicator becomes live, Atlas searches this many past days of Telemetry for it once. `0` matches new Telemetry only. At most 3,650. |
+| **Minimum confidence** | Indicators scored below it never alert. |
+
+Events are chosen by the time they happened. An event that reaches an Indexer later than the settle delay is not checked by the scheduled runs. To check it, run a **Recheck**:
+
+1. Open the rule and go to **Indicator searches**.
+2. Select **Recheck**, choose **From** and **To**, and select **Start Recheck**.
+
+A Recheck checks the range against every live indicator, as one recorded execution. A rule has one Recheck waiting or running at a time, and a Recheck covers at most the last 3,650 days. **Indicator searches** also lists the **Past-data search** Atlas starts on its own for new indicators, with its state and the alerts it raised. Cancel a search that has not started from its row.
+
+Each indicator found raises one alert, with the indicator, its confidence, severity and marking, and each field and value that held it. A rule with **Grace period (throttle)** on raises one alert per indicator in the grace period. A past-data search or a Recheck never raises a second alert for an indicator already alerted on since its range began. The alert names every source that holds the indicator. When Forecast is one of them, the alert also records a sighting on its indicator, which raises its confidence and extends its validity.
 
 ## Schedule and map the rule
 
@@ -134,6 +166,8 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | Create a rule, or start one from Discover | `detection_rules:manage` |
 | **Test query** | `discover:read` |
 | **Enable** or **Disable** | `detection_rules:deploy` |
+| See **Indicator searches** | `detection_rules:read` |
+| **Recheck**, or cancel an indicator search | `detection_rules:run` |
 
 A button you may not use stays visible and says which permission it needs when you point at it, for example **Requires the detection_rules:manage permission.**
 
@@ -148,6 +182,9 @@ A button you may not use stays visible and says which permission it needs when y
 | **Enable** is unavailable and says **Deploy an approved version of this rule first.** | The rule has no deployed version. | Deploy an approved version. See [Review and deploy a Detection Rule version](detection-rule-details.md). |
 | **Use Clone as draft to make a custom rule you can change, or disable it.** | The rule belongs to a pack. | Select **Clone as draft** and change the copy. |
 | **Intervals must be at least 30 seconds**, **Lookback cannot exceed 90 days** | A schedule value is out of range. | Correct the value named. |
+| **Recheck** is unavailable and says **A Recheck of this rule is already waiting or running.** | A rule runs one Recheck at a time. | Wait for it to finish, or cancel it if it has not started. |
+| **Recheck** is unavailable and says **Turn the rule on before rechecking it.** | A Recheck runs the deployed, enabled rule. | Enable the rule. |
+| An Indicator match rule never raises an alert although live indicators exist | No source is on, matching is off in the settings, or no compared field holds the indicator's kind. | Open **Threat Intelligence**, which says what stops matching, and check the fields compared. |
 
 ## Next steps
 

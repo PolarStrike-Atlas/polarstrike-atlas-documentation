@@ -2,7 +2,7 @@
 description: "Look up an Atlas error code you copied with Copy error details: what it means in plain words and the page that explains the fix."
 tags: [Atlas, Reference, Errors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Error codes
@@ -14,7 +14,7 @@ When Atlas refuses an action, the Console explains what failed, why it probably 
 | Understand a code every page can return | [Codes any page can return](#codes-any-page-can-return) |
 | Look up a code from dashboards, Discover, saved searches or reports | [Analytics](#analytics) |
 | Look up a code from alerts, Detection Rules, cases or risk | [Security Operations](#security-operations) |
-| Look up a code from received intelligence or SOAR | [Intelligence and Response](#intelligence-and-response) |
+| Look up a code from threat intelligence, intelligence requests or SOAR | [Intelligence and Response](#intelligence-and-response) |
 | Look up a code from sources, failed events or packs | [Data Ingest](#data-ingest) |
 | Look up a code from Indexes, Data Views, Indexers, cost or Atlas Settings | [Data Management](#data-management) |
 
@@ -113,13 +113,14 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 
 | Code | What it means | Read |
 | --- | --- | --- |
-| `INTELLIGENCE_REQUEST_CLEARANCE_UNASSIGNED` | You have no clearance in Forecast. | [Read received intelligence](../response/received-intelligence.md) |
-| `EXCHANGE_RECEIVER_UNAVAILABLE` | Forecast is not installed, licensed or running. | [Read received intelligence](../response/received-intelligence.md) |
-| `EXCHANGE_REFUSED` | Forecast refused the request without a more specific reason. | [Read received intelligence](../response/received-intelligence.md) |
-| `INTELLIGENCE_REQUEST_QUESTION_TOO_LONG` | The question is longer than 2,000 characters. | [Read received intelligence](../response/received-intelligence.md) |
-| `INTELLIGENCE_REQUEST_SUBJECT_INVALID` | The value is empty or longer than 512 characters. | [Read received intelligence](../response/received-intelligence.md) |
-| `INTELLIGENCE_PAYLOAD_TOO_LARGE` | A delivered package is larger than the limit set in **Integrations and handoffs**. | [Read received intelligence](../response/received-intelligence.md) |
-| `ATLAS_FEATURE_DISABLED` | SOAR is switched off in **Feature switches**. | [Run SOAR playbooks](../response/soar.md) |
+| `INTELLIGENCE_REQUEST_CLEARANCE_UNASSIGNED` | You have no clearance in Forecast. | [Ask Forecast about a value](../response/intelligence-requests.md) |
+| `EXCHANGE_RECEIVER_UNAVAILABLE` | Forecast is not installed, licensed or running. | [Ask Forecast about a value](../response/intelligence-requests.md) |
+| `EXCHANGE_REFUSED` | Forecast refused the request without a more specific reason. | [Ask Forecast about a value](../response/intelligence-requests.md) |
+| `INTELLIGENCE_REQUEST_QUESTION_TOO_LONG` | The question is longer than 2,000 characters. | [Ask Forecast about a value](../response/intelligence-requests.md) |
+| `INTELLIGENCE_REQUEST_SUBJECT_INVALID` | The value is empty or longer than 512 characters. | [Ask Forecast about a value](../response/intelligence-requests.md) |
+| `THREAT_INTELLIGENCE_BUSY` | The source is being read, or too many documents arrived at once. Try again when the reading ends. | [Match logs against threat intelligence](../response/threat-intelligence.md) |
+| `THREAT_INTELLIGENCE_SIGNATURE_INVALID` | A delivery's signature, time or version does not match the source. | [Receive signed deliveries](../response/threat-intelligence.md#receive-signed-deliveries) |
+| `ATLAS_FEATURE_DISABLED` | SOAR or **Intelligence requests** is switched off in **Feature switches**. | [Change Atlas Settings](../data-management/settings.md) |
 
 ## Data Ingest
 
@@ -231,7 +232,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `INDEXER_STORAGE_KEY_CUSTODY_UNAVAILABLE` | The service that keeps storage keys did not answer. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_READ_ONLY` | Something tried to write to a read-only Index. | [Manage Indexes](../data-management/indexes.md) |
-| `INDEX_READ_ONLY_REFUSED` | The `main` Index and system Indexes cannot be made read-only. | [Manage Indexes](../data-management/indexes.md) |
+| `INDEX_READ_ONLY_REFUSED` | A system Index cannot be made read-only, and a retired Index (`main`, `security`, `alerts`) cannot be made writable. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_RETENTION_PREVIEW_REQUIRED`, `INDEX_RETENTION_PREVIEW_STALE` | Retention was changed without a current preview. Preview the change again. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_MUTATION_PENDING` | A redaction, deletion or hold change on the Index is still running. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_MUTATION_SCOPE_CHANGED` | The Indexers that hold the Index changed during the action. | [Manage Indexes](../data-management/indexes.md) |

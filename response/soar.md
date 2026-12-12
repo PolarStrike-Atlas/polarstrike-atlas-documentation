@@ -1,8 +1,8 @@
 ---
-description: "Build a SOAR playbook of ordered response steps that runs by hand, on an alert or on a gateway threat match, give automatic playbooks an execution account, and follow every run step by step."
+description: "Build a SOAR playbook of ordered response steps that runs by hand, on an alert or on a gateway threat match, enable automatic playbooks to run with your access, and follow every run step by step."
 tags: [SOAR, Response, Automation, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Run SOAR playbooks
@@ -13,7 +13,7 @@ A SOAR playbook is an ordered list of response steps that Atlas carries out for 
 | --- | --- |
 | See the playbooks of your realm | [Find a playbook](#find-a-playbook) |
 | Build a new playbook | [Create a playbook](#create-a-playbook) |
-| Let a playbook start on its own | [Set the execution account](#set-the-execution-account) |
+| Let a playbook start on its own | [Enable an automatic playbook](#enable-an-automatic-playbook) |
 | Run a playbook now | [Run a playbook by hand](#run-a-playbook-by-hand) |
 | See what a run did | [Follow an execution](#follow-an-execution) |
 | See which alerts and threat matches started playbooks | [Review trigger admissions](#review-trigger-admissions) |
@@ -40,7 +40,7 @@ Select **Create playbook**, then:
 
 1. **Name.** What the playbook does, up to 160 characters.
 2. **Purpose.** Optional, up to 600 characters: when to use it and what it contains.
-3. **Trigger.** **Manual**, **On alert** or **On threat match**. An automatic playbook starts disabled: give it an execution account, then enable it. See [Set the execution account](#set-the-execution-account).
+3. **Trigger.** **Manual**, **On alert** or **On threat match**. An automatic playbook starts disabled, and enabling it approves it to run with your access. See [Enable an automatic playbook](#enable-an-automatic-playbook).
 4. **Add step** adds a step at the end. A playbook has 1 to 20 steps, and they run in order.
 5. **Action.** What the step does. Each action has its own fields, listed below.
 6. The arrow buttons move a step up or down. The buttons beside them duplicate or remove the step.
@@ -57,20 +57,20 @@ Select **Create playbook**, then:
 **Add indicator** writes to Forecast. When the Forecast License's indicator limit is reached, the step records that the indicator was left out and the run goes on. See [Working with other products](../working-with-other-products.md).
 {% endhint %}
 
-## Set the execution account
+## Enable an automatic playbook
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-security-soar-playbook-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-soar-playbook.webp" alt="An automatic playbook open in its sheet with its trigger, status and revision, its execution service account section, its response sequence and the Run button"></picture><figcaption><p>A playbook</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-soar-playbook-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-soar-playbook.webp" alt="An automatic playbook open in its sheet with its trigger, status, revision and who approved its access, its response sequence and the Run button"></picture><figcaption><p>A playbook</p></figcaption></figure>
 
-An automatic playbook runs with the permissions of a service account, not of a person. Select the playbook to open it:
+An automatic playbook runs with the access of the person who enabled it, the way Detection Rules and reports do. It needs no service account. Select the playbook to open it:
 
-1. **Playbook.** Its name, trigger, status, revision and when it was created.
-2. **Execution service account.** The account automatic runs use. A manual playbook has no such section: it runs as the person who runs it.
-3. **Choose service account** lists the active service accounts you may read. Pick one in **Service account** and select **Save execution account**. **Clear execution account** removes it.
-4. **Response sequence.** The steps in order, with their settings.
-5. **More actions** offers **Enable**, **Disable** and **Delete**.
-6. **Run** runs the playbook now. See [Run a playbook by hand](#run-a-playbook-by-hand).
+1. **Playbook.** Its name, trigger, status, revision and when it was created. For an automatic playbook, **Runs with** shows who approved its access and when.
+2. **Response sequence.** The steps in order, with their settings.
+3. **More actions** offers **Enable**, **Disable** and **Delete**.
+4. **Run** runs the playbook now. See [Run a playbook by hand](#run-a-playbook-by-hand).
 
-Disable the playbook before you change its account. You need permission to delegate the account you choose, and the account needs the SOAR permissions for the playbook. Atlas checks the account again before each step: a disabled or expired account stops the run. A run started by an alert also keeps the authority of the Detection Rule that raised it.
+To let the playbook start on its own, open **More actions** and select **Enable**. Enabling approves this version of the playbook to run with your permission to run playbooks, so you need that permission without conditions. The approval carries your name, but it is not your sign-in: the playbook keeps running if your account is disabled later.
+
+The approval covers this version. Editing the steps needs the playbook disabled, and enabling it again approves the new version. Runs also stop when an administrator deletes a role the approval uses, or changes that role so it could allow more than before. Then disable the playbook and enable it again to approve it with your access. A run started by an alert also needs the Detection Rule's approval to include running playbooks.
 
 ## Run a playbook by hand
 
@@ -136,7 +136,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | --- | --- |
 | See playbooks, executions, journals and admissions | `soar:read` |
 | Create, enable, disable or delete a playbook | `soar:manage` |
-| Choose the execution account | `soar:manage`, `service_accounts:read`, and permission to delegate the account |
+| Enable an automatic playbook | `soar:manage` and `soar:run`, held without conditions |
 | Run a playbook | `soar:run` |
 | Record a decision for a step | `soar:read` and `soar:reconcile_steps` |
 
@@ -150,14 +150,14 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | **Enter a notification title**, **Enter a message**, **Enter an indicator value** | A step misses a required field. | Fill in the field named. |
 | **Enter a valid HTTP or HTTPS URL** | The **Endpoint URL** is not a web address. | Enter an address that starts with `http` or `https`. |
 | **Run** is unavailable and says **Enable this playbook before running it.** | The playbook is disabled. | Open **More actions** and select **Enable**. |
-| **No account configured. Select an account before enabling or running this playbook.** | An automatic playbook has no execution account. | Choose one. See [Set the execution account](#set-the-execution-account). |
-| **Disable the playbook to change its execution account.** | The playbook is enabled. | Disable it, change the account, then enable it again. |
+| **Enabling an automatic playbook approves it to run with your access, and your access does not include running playbooks.** | You may manage playbooks but not run them. | Ask an administrator for `soar:run`, or have someone who holds it enable the playbook. |
+| **Your permission to run playbooks holds only under conditions, which an automatic run cannot meet.** | The role that lets you run playbooks has conditions, such as a time or address. | Ask an administrator for `soar:run` without conditions, or have someone who holds it enable the playbook. |
 | A step shows **Uncertain** | The step was sent but its result was not saved. | Check the receiver, then record a decision. See [Resolve an uncertain step](#resolve-an-uncertain-step). |
-| An admission shows **Blocked** | The playbook could not start, for example because its execution account was disabled. | Read **Problem**, fix the playbook, and run it by hand if needed. |
+| An admission shows **Blocked** | The playbook could not start, for example because its approved access changed. | Read **Problem**. When it says the approved access is missing or has changed, disable the playbook and enable it again. Run it by hand if needed. |
 
 ## Next steps
 
 - [Investigate and close an alert](../security/alerts.md)
 - [Manage cases](../security/cases.md)
-- [Read received intelligence](received-intelligence.md)
+- [Ask Forecast about a value](intelligence-requests.md)
 - [Working with other products](../working-with-other-products.md)

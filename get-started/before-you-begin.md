@@ -2,7 +2,7 @@
 description: "Check the license, roles, Indexer, collector Node and packs Atlas needs before you search, detect or respond."
 tags: [Atlas, Prerequisites, Access]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-08"
 ---
 
 # Before you begin
@@ -26,17 +26,20 @@ Atlas data, Detection Rules, dashboards and cases belong to one realm. The realm
 
 Atlas needs an active Atlas License in the installation. While it is missing or expired, Atlas pages show the License screen instead of data. See [Import a license](/docs/platform/administration/import-a-license.md) and [Licensing states](/docs/platform/concepts/licensing-states.md).
 
+The License limits only the data the Indexers take in per day. Indexers and Nodes are not limited, and a copy kept on a high-availability replica is not counted again. The built-in trial allows 2 GB a day. Data is never refused at the limit: days over it count toward **Read-only** instead.
+
 ## Roles and permissions
 
 Every Atlas page and action checks a permission, for example `discover:read` to open Discover. A page your roles cannot open is not in the navigation. A button you cannot use stays visible and says why when you point at it.
 
 | Built-in role | What it is for in Atlas |
 | --- | --- |
-| `security_admin` | Runs Atlas content: alerts, Detection Rules, dashboards, Discover, Data Views, packs, SOAR, baselines, risk, hunts, sources and cases. |
-| `security_analyst` | Reads across Atlas and works the triage: alerts, cases, hunts, saved searches and risk. |
-| `node_operator` | Runs collection: sources, HTTP push endpoints, failed events, Indexers and Index placement. |
+| **Platform administrator** | Every Atlas permission, in every realm. |
+| **Realm administrator** | Every Atlas permission in its realm, including Index deletion and the storage price and budgets. |
+| **Security engineer** | Builds and runs Atlas: Detection Rules, alerts, dashboards, Discover, Data Views, packs, SOAR, baselines, risk, hunts, cases, collection, Indexers, Indexes, parsers and Atlas Settings. |
+| **Security analyst** | Searches and investigates: reads across Atlas, acknowledges and closes alerts, works cases, hunts and risk, and keeps its own saved searches. Changes no configuration. |
 
-`super_admin` and `realm_owner` hold every Atlas permission. For a narrower set, clone a built-in role and change the copy.
+For a narrower set, clone a built-in role and change the copy.
 
 - Every permission Atlas uses: [Permissions](../reference/permissions.md).
 - Give a role: [Assign a role](/docs/platform/identity/assign-a-role.md), [Create a custom role](/docs/platform/identity/create-a-role.md).
@@ -60,7 +63,7 @@ HTTP push and API pull sources need no collector Node. See [Configure sources](.
 
 ## Packs
 
-A pack installs everything one data source needs: inputs, pipeline, Index, Data View, Detection Rules, dashboards, saved searches and reports. **Atlas Essentials** is installed in every realm on its own. It brings the Data Views over the built-in Indexes, such as `main`, `audit` and `alerts`, and dashboards such as **Security Overview**. It cannot be removed.
+A pack installs everything one data source needs: inputs, pipeline, Index, Data View, Detection Rules, dashboards, saved searches and reports. **Atlas Essentials** is installed in every realm on its own. It brings the Data Views over the built-in Indexes `internal`, `metrics` and `audit`, and dashboards such as **Security Overview**. It cannot be removed.
 
 Install one pack per other source, for example **Windows**. For a source no pack covers, build your own pack.
 

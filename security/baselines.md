@@ -2,7 +2,7 @@
 description: "Create a behavioural baseline profile that learns each entity's normal event rate, flags statistical deviations as findings and adds risk to the entity."
 tags: [Baselines, UEBA, Risk, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Create a behavioural baseline
@@ -15,7 +15,7 @@ A baseline profile learns how many matching events each entity normally produces
 | Learn how a profile decides | [How a profile evaluates](#how-a-profile-evaluates) |
 | Create a profile | [Create a profile](#create-a-profile) |
 | Set how a profile learns and what a finding adds | [Set the cadence and the finding policy](#set-the-cadence-and-the-finding-policy) |
-| Let a profile run | [Assign the execution account and enable](#assign-the-execution-account-and-enable) |
+| Let a profile run | [Enable a profile](#enable-a-profile) |
 | See which entities deviated | [Read findings](#read-findings) |
 | Move a profile to a Detection Rule | [Migrate a profile to an anomaly Detection Rule](#migrate-a-profile-to-an-anomaly-detection-rule) |
 
@@ -78,21 +78,20 @@ winlog.channel = "Security" AND winlog.event_id = 4625
 
 With **Entity field** `actor.user.name`, **Index pattern** `windows` and the defaults, this profile flags an account whose failed logons in the last 24 hours are three or more standard deviations above its daily average of the last 14 days.
 
-## Assign the execution account and enable
+## Enable a profile
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-security-baselines-profile-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-baselines-profile.webp" alt="A baseline profile open in its sheet with its learning cadence, finding policy and execution service account, and the Run and More actions buttons"></picture><figcaption><p>A baseline profile</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-baselines-profile-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-baselines-profile.webp" alt="A baseline profile open in its sheet with its learning cadence, finding policy and definition with who approved its access, and the Run and More actions buttons"></picture><figcaption><p>A baseline profile</p></figcaption></figure>
 
-Select a profile to open it. Its **Definition** at the top holds the status, entity field, Index pattern, severity, last run and revision, with its **Filter** below. Further down:
+Select a profile to open it. Its **Definition** at the top holds the status, entity field, Index pattern, severity, last run, revision and **Reads with**, which shows whose Discover access the profile reads with. Its **Filter** is below. Further down:
 
 1. **Learning cadence.** The training window, the observation window and the evaluation interval.
 2. **Finding policy.** The threshold, the minimum events, the risk added and how entities with no history are treated.
-3. **Execution service account.** The service account whose Discover access every evaluation uses. A profile needs one before it can run.
-4. **Run** evaluates the profile now.
-5. **More actions** offers **Enable** or **Disable**, **Edit** and **Delete**.
+3. **Run** evaluates the profile now, reading with your own Discover access.
+4. **More actions** offers **Enable** or **Disable**, **Edit** and **Delete**.
 
-To assign the account, select **Choose service account**, pick the account in **Service account** and select **Save execution account**. Disabled and expired accounts cannot be picked. Then open **More actions** and select **Enable**. To change the account later, disable the profile first.
+To let the profile run on its schedule, open **More actions** and select **Enable**. Enabling approves this revision of the profile to read with your Discover access, the way Detection Rules and reports do. It needs no service account. The approval carries your name, but it is not your sign-in: the profile keeps running if your account is disabled later.
 
-Every evaluation reads with the account's current Discover access. Atlas checks the account, its expiry, its realm and its access again before it records any finding.
+The approval covers this revision. Editing the profile needs it disabled, and enabling it again approves the new revision. Scheduled evaluations also stop when an administrator deletes a role the approval uses, or changes that role so it could allow more than before. Then disable the profile and enable it again to approve it with your access. Atlas checks the access again before it records any finding.
 
 ## Read findings
 
@@ -127,9 +126,9 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | To | You need |
 | --- | --- |
 | See profiles and findings | `baselines:read` |
-| **Create profile**, **Edit**, **Delete**, **Enable**, **Disable** | `baselines:manage` |
-| **Run** | `baselines:run` |
-| Choose the execution account | `baselines:manage`, `service_accounts:read` to list the accounts, and the right to delegate the account |
+| **Create profile**, **Edit**, **Delete**, **Disable** | `baselines:manage` |
+| **Run** | `baselines:run`, and Discover access in this realm |
+| **Enable** | `baselines:manage`, and Discover access in this realm, which the profile then reads with |
 | **Create draft rule** | `baselines:manage`, `detection_rules:read` and `detection_rules:manage` |
 
 A button you may not use stays visible and says why when you point at it, for example **Requires baselines:manage.**
@@ -138,11 +137,11 @@ A button you may not use stays visible and says why when you point at it, for ex
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **Assign an execution service account first.** | The profile has no execution account. | Open the profile and select **Choose service account**. |
+| **Enabling a baseline profile approves it to read with your Discover access, which you do not have in this realm.** | You may manage profiles but not read events in Discover. | Ask an administrator for Discover access, or have someone who has it enable the profile. |
+| **This baseline profile's approved data access is missing or has changed.** | An administrator deleted or widened a role its approval uses. | Open **More actions**, select **Disable**, then **Enable**. |
 | **Disable the profile before editing it.** | An enabled profile cannot be edited or deleted. | Select **Disable** in **More actions**, then edit. |
 | **Fix the StrikeQL errors before saving the profile.** | The filter has errors. | Correct the marked errors. |
 | **The observation window must fit inside the training window** | **Window minutes** is longer than the training period. | Shorten the window, or add training days. |
-| **Reading service accounts requires service_accounts:read.** | You cannot list the service accounts. | Ask an administrator for `service_accounts:read`. |
 | **Last run** reads **Error** | The last evaluation failed. | Point at it to read the cause, fix it, then select **Run**. |
 | The profile changed while you edited it | Someone else saved it first. | Reload the page and edit again. |
 

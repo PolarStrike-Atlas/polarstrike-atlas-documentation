@@ -43,8 +43,9 @@
 ## Intelligence & Response
 
 * [Manage assets and identities](response/assets-and-identities.md)
+* [Match logs against threat intelligence](response/threat-intelligence.md)
 * [Run SOAR playbooks](response/soar.md)
-* [Read received intelligence](response/received-intelligence.md)
+* [Ask Forecast about a value](response/intelligence-requests.md)
 
 ## Data Ingest
 

@@ -2,7 +2,7 @@
 description: "Find the permission every Atlas page and action needs, which built-in roles hold it, and the API-key preset Polaris uses to reach Atlas."
 tags: [Atlas, Reference, Permissions, Access]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Permissions
@@ -42,8 +42,8 @@ Permission names on this page are spelled as on **Identity & Access**, **Permiss
 | **Baselines** | Security Operations | `alerts:read` |
 | **Risk** | Security Operations | `alerts:read` |
 | **Assets & Identities** | Intelligence & Response | `assets:read` |
+| **Threat Intelligence** | Intelligence & Response | `threat_intel:read` |
 | **SOAR** | Intelligence & Response | `soar:read` |
-| **Received Intelligence** | Intelligence & Response | `alerts:read` |
 | **Collection** | Data Ingest | `collector_sources:read` |
 | **Packs** | Data Ingest | `packs:read` |
 | **Cost & Capacity** | Data Management | `usage:read` |
@@ -87,7 +87,7 @@ The triage queue is the **Triage queue** view of **Alerts**, and Vela proposals 
 | Preview or test a rule query | `detection_rules:test` |
 | Approve or reject a rule version | `detection_rules:approve` |
 | Deploy, roll back, retire, enable and disable a rule, including **Enable** and **Disable** in the Detection Rules bulk bar | `detection_rules:deploy` |
-| **Run now** (rule page and bulk bar), backfills and **Check coverage now** | `detection_rules:run` |
+| **Run now** (rule page and bulk bar), backfills, **Recheck** of an Indicator match rule and **Check coverage now** | `detection_rules:run` |
 | Change who a rule runs as (**Runs as** in the rule editor) | `detection_rules:manage`, `service_accounts:delegate` on the current and the chosen account, and `service_accounts:read` to list the accounts |
 | Translate Sigma rules and preview them; import the previewed rules (see [Import Sigma rules](../security/import-sigma-rules.md)) | `sigma:translate`; `sigma:import` |
 | Read cases | `cases:read` |
@@ -119,11 +119,12 @@ The triage queue is the **Triage queue** view of **Alerts**, and Vela proposals 
 | --- | --- |
 | Read assets and identities | `assets:read` |
 | Create, import and change assets and identities | `assets:manage` |
+| See threat intelligence sources, readings and indicators | `threat_intel:read` |
+| Add, change, read, upload to and delete threat intelligence sources | `threat_intel:manage` |
 | Read playbooks and runs | `soar:read` |
 | Create and change playbooks | `soar:manage` |
 | Run a playbook | `soar:run` |
 | Reconcile a step whose outcome is unknown | `soar:reconcile_steps` |
-| Read received intelligence | `alerts:read` |
 | Ask Forecast a question from an alert, a case or a Discover record | `discover:read`, plus read access to that record |
 
 ## Data Ingest
@@ -169,14 +170,11 @@ Role names are spelled as on **Identity & Access**, **Roles**.
 
 | Role | Atlas permissions it holds |
 | --- | --- |
-| **Super Admin**, **Realm Owner** | Every Atlas permission |
-| **Security Administrator** | Every permission of alerts, Detection Rules, detection alerts, assets, SOAR, packs, Sigma, Data Views, dashboards, visualizations, Discover, events, saved searches (`logs`), reports, baselines, cases (except `cases:delete`), sources (`collector_sources`), risk and hunts; plus `indexes:read`, `indexes:manage`, `indexes:placement`, `indexes:hold`, `indexes:redact`, `indexers:read`, `indexer_groups:read`, `indexer_policies:read`, `pullers:read`, `pullers:test`, `usage:read`, `pipelines:simulate`, `pipelines:replay` and `vela:use` |
-| **Security Analyst** | Every read permission of dashboards, Discover, events, saved searches, Data Views, Indexes, alerts, assets, SOAR, Detection Rules, visualizations, reports, baselines, cases, sources, Indexers, Indexer groups, Indexer Policies, API pull sources, risk, usage and hunts; and `alerts:ack`, `alerts:close`, `cases:create`, `cases:update`, `cases:assign`, `cases:comment`, `risk:contribute`, `risk:triage`, `logs:saved_searches:manage`, `logs:saved_searches:share`, `logs:saved_searches:schedule`, `hunts:manage`, `hunts:share`, `hunts:conclude` and `vela:use` |
-| **Node Operator** | Every permission of HTTP collectors, sources, API pull sources, Indexers, Indexer groups, Indexer Policies and parsers (`pipelines`); plus `indexes:read`, `indexes:manage`, `indexes:placement` and `usage:read` |
-| **System Administrator** | Every Atlas Settings permission (`settings:read`, `settings:edit`, `settings:preview`, `settings:publish`, `settings:restore`) |
-| **Auditor** | Every Atlas permission that ends in `:read` |
+| **Platform administrator**, **Realm administrator** | Every Atlas permission |
+| **Security engineer** | Every permission of alerts, Detection Rules, detection alerts, assets, SOAR, packs, Sigma, Data Views, dashboards, visualizations, Discover, events, saved searches (`logs`), reports, baselines, cases (except `cases:delete`), risk, hunts, HTTP collectors, sources (`collector_sources`), API pull sources (`pullers`), Indexers, Indexer groups, Indexer Policies, parsers (`pipelines`) and Indexes (except deletion and crypto-erase); every Atlas Settings permission (`settings:read`, `settings:edit`, `settings:preview`, `settings:publish`, `settings:restore`); plus `usage:read` and `vela:use` |
+| **Security analyst** | Every read permission of dashboards, Discover, events, saved searches, Data Views, Indexes, alerts, assets, SOAR, Detection Rules, visualizations, reports, baselines, cases, sources, Indexers, Indexer groups, Indexer Policies, API pull sources, risk, usage and hunts; and `alerts:ack`, `alerts:close`, `cases:create`, `cases:update`, `cases:assign`, `cases:comment`, `risk:contribute`, `risk:triage`, `logs:saved_searches:manage`, `logs:saved_searches:share`, `logs:saved_searches:schedule`, `hunts:manage`, `hunts:share`, `hunts:conclude` and `vela:use` |
 
-No built-in role other than **Super Admin** and **Realm Owner** holds `indexes:delete`, `indexes:delete:approve`, `indexes:crypto_erase`, `indexes:crypto_erase:approve` or `usage:manage`. Built-in roles cannot be edited; clone one to change it. See [Permissions](/docs/platform/reference/permissions.md) in the platform space.
+No built-in role other than the **Platform administrator** and the **Realm administrator** holds `indexes:delete`, `indexes:delete:approve`, `indexes:crypto_erase`, `indexes:crypto_erase:approve` or `usage:manage`. Built-in roles cannot be edited; clone one to change it. See [Permissions](/docs/platform/reference/permissions.md) in the platform space.
 
 ## API-key preset for Polaris
 

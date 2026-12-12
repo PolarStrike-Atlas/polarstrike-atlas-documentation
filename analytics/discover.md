@@ -2,7 +2,7 @@
 description: "Search stored Telemetry and Security Events with StrikeQL in Discover: choose what to search and when, read the records and the histogram, build the query from values, and follow new records in Real Time."
 tags: [Discover, Search, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-08"
 ---
 
 # Search events in Discover
@@ -37,7 +37,7 @@ Open **Analytics**, then **Discover**.
 4. **Search** runs the query. You can also press Enter. While it runs, the button reads **Stop**: select it to stop and keep the records already received.
 5. **Real Time** follows new records as they arrive. See [Follow new records in Real Time](#follow-new-records-in-real-time).
 6. **Search actions** saves the search, adds it to a hunt, a case or a dashboard, and more. See [Act on search results](discover-actions.md).
-7. **Search field names** finds a field in the field rail. Select a field to read its top values.
+7. **Search field names** finds a field in the field rail. The rail lists every field the matching records hold over the whole time range, not only the page on screen, so it stays the same as you move between pages. Select a field to read its top values.
 8. **Documents** lists the matching records, newest first. Select a row to open the record. See [Open a record and trace its lineage](event-details.md).
 
 A query is a filter, such as this one:

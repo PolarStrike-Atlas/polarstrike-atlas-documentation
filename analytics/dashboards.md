@@ -42,7 +42,7 @@ Some tags come from the dashboard itself. Point at one to read what it means.
 | **Real Time** | It opens in Real Time: the time range follows the current moment and the panels refresh on their own. |
 | **Your default** | It opens first for you. Only you see this tag. |
 
-**Atlas Essentials**, in every realm, brings dashboards such as **Security Overview**, **Detections & Alerts** and **Real-Time Operations**. Each pack you install adds its own, such as **Windows | Authentication**. See [Install a pack](../data-ingest/packs.md).
+**Atlas Essentials**, in every realm, brings dashboards such as **Security Overview**, **Detection Operations** and **Real-Time Operations**. Each pack you install adds its own, such as **Windows | Authentication**. See [Install a pack](../data-ingest/packs.md).
 
 ## Read a dashboard
 

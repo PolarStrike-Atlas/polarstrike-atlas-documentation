@@ -2,7 +2,7 @@
 description: "Change an Atlas policy through a draft, simulation, approval and publication, restore an earlier version, follow a rollout to the Indexers, and find risk scoring, rule review and pack trust."
 tags: [Settings, Governance, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Change Atlas Settings
@@ -39,10 +39,11 @@ Open **Settings** in the **Settings** navigation group. The page is **Atlas Sett
 | Group | Section | What it controls | Publishing needs |
 | --- | --- | --- | --- |
 | Detection | **Detection** | Defaults for new Detection Rules, scheduler budget, gap and retry timing, alert and coverage notifications. | Approval, simulation |
+| Detection | **Threat intelligence matching** | Which log fields are compared with your threat intelligence sources, the look-back, and what never matches. See [Set how matching works](../response/threat-intelligence.md#set-how-matching-works). | Approval, simulation |
 | Detection | **Detection lifecycle** | Readiness and validation proof before a Detection Rule deploys, staged rollout limits, Sigma import review and quality debt due dates. | Approval, simulation |
 | Response | **Cases** | How alerts become cases, the response target of a case per priority, and what closing a case requires. | Approval, simulation |
 | Response | **Vocabularies** | Alert dispositions and case closure reasons analysts may record. | Approval, simulation |
-| Response | **Integrations and handoffs** | SOAR, webhooks and received intelligence. | Approval, simulation |
+| Response | **Integrations and handoffs** | SOAR steps, webhooks and dead-letter replay. | Approval, simulation |
 | Data | **Sources and collectors** | When collectors and pull sources count as silent, pull interval bounds and cursors. | Approval, simulation |
 | Data | **Ingest limits and schema** | Fields per Index, bulk and request size limits, in-flight ingest and the free-disk guard every Atlas Indexer applies. | Approval, simulation, staged rollout |
 | Data | **Indexes and query workload** | Retention and query limits on every Atlas Indexer. | Approval by someone other than the drafter, simulation, staged rollout |
