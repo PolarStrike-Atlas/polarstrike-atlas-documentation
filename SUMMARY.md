@@ -51,7 +51,7 @@
 
 * [Configure sources](data-ingest/sources.md)
   * [Add and manage telemetry inputs](data-ingest/collector-inputs.md)
-  * [Fix failed events](data-ingest/fix-failed-events.md)
+  * [Find and fix partly parsed records](data-ingest/fix-partly-parsed-records.md)
 * [Install a pack](data-ingest/packs.md)
   * [Upgrade, roll back or remove a pack](data-ingest/pack-lifecycle.md)
   * [Build a custom pack](data-ingest/build-a-custom-pack.md)
@@ -68,6 +68,9 @@
 
 * [Permissions](reference/permissions.md)
 * [Error codes](reference/error-codes.md)
+* [Pack format](reference/pack-format.md)
+  * [Pack log types](reference/pack-log-types.md)
+  * [Pack content](reference/pack-content.md)
 
 ## Working with other products
 

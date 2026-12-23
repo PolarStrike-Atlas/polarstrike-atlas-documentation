@@ -2,7 +2,7 @@
 description: "Create a Detection Rule: write and test its StrikeQL query, choose its rule type, schedule and alerting, map it to MITRE ATT&CK, and enable it."
 tags: [Detection Rules, StrikeQL, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-18"
 ---
 
 # Create a Detection Rule
@@ -48,11 +48,11 @@ A rule query must be read-only: the editor refuses a command that writes, such a
 
 {% tabs %}
 {% tab title="Filter query" %}
-A filter query creates an alert for each matching event. This is the Linux SSH authentication pack rule **Direct root login over SSH**:
+A filter query creates an alert for each matching event. This is the OpenSSH pack rule **Direct root login over SSH**:
 
-{% code title="Linux SSH authentication Data View | the Direct root login over SSH detection rule" %}
+{% code title="OpenSSH Data View | the Direct root login over SSH detection rule" %}
 ```strikeql
-_index = "linux_auth" AND (ssh.event = "accepted" AND actor.user.name = "root")
+metadata.event_code = "Accepted" AND user.name = "root"
 ```
 {% endcode %}
 {% endtab %}
@@ -61,12 +61,18 @@ A pipeline creates one alert for each row it returns, up to **Max alerts per run
 
 {% code title="Windows Data View | the Password spray from one source detection rule" %}
 ```strikeql
-_index = "windows" AND (winlog.channel = "Security" AND winlog.event_id IN (4625, 4771))
-  AND NOT src_endpoint.ip IN ("-", "127.0.0.1", "::1")
-| stats dc(actor.user.name) AS accounts, count AS failures, values(actor.user.name) AS targeted_accounts by src_endpoint.ip
+(metadata.log_provider = "Microsoft-Windows-Security-Auditing" AND metadata.event_code IN ("4625", "4771"))
+  AND _exists_:src_endpoint.ip AND NOT src_endpoint.ip IN ("127.0.0.1", "::1")
+| stats dc(user.name) AS accounts, count AS failures, values(user.name) AS targeted_accounts by src_endpoint.ip
+| eval tuning_key = strcat("win-password-spray:", src_endpoint.ip)
+| eval excluded = "false"
+| lookup windows_security_ingest_rule_exceptions tuning_key
+| where isnull(excluded) OR lower(excluded) != "true"
 | where accounts >= 10
 ```
 {% endcode %}
+
+The `tuning_key` lines leave out a source the pack's exceptions lookup, `windows_security_ingest_rule_exceptions`, lists.
 {% endtab %}
 {% endtabs %}
 

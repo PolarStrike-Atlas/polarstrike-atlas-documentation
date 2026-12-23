@@ -2,7 +2,7 @@
 description: "Create a behavioural baseline profile that learns each entity's normal event rate, flags statistical deviations as findings and adds risk to the entity."
 tags: [Baselines, UEBA, Risk, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-18"
 ---
 
 # Create a behavioural baseline
@@ -72,7 +72,7 @@ Lower in the same sheet:
 
 {% code title="Windows Data View | failed logons per account" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id = 4625
+metadata.log_source = "Security" AND metadata.event_code = "4625"
 ```
 {% endcode %}
 

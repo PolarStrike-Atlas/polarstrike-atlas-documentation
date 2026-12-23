@@ -63,7 +63,7 @@ HTTP push and API pull sources need no collector Node. See [Configure sources](.
 
 ## Packs
 
-A pack installs everything one data source needs: inputs, pipeline, Index, Data View, Detection Rules, dashboards, saved searches and reports. **Atlas Essentials** is installed in every realm on its own. It brings the Data Views over the built-in Indexes `internal`, `metrics` and `audit`, and dashboards such as **Security Overview**. It cannot be removed.
+A pack installs everything one data source needs: inputs, pipeline, Index, Data View, Detection Rules, dashboards, saved searches and reports. **Security Platform Essentials** is installed in every realm on its own. It brings the Data Views over the built-in Indexes and the dashboards **Platform Health** and **Platform Administration**. It cannot be removed. The pack **Atlas Essentials** adds the dashboards for data ingestion and Detection Rules.
 
 Install one pack per other source, for example **Windows**. For a source no pack covers, build your own pack.
 

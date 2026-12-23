@@ -2,7 +2,7 @@
 description: "Register hosts and accounts with an owner and a business criticality, so every search is enriched and entity risk is weighted, and follow which entity held an address, name or account over time."
 tags: [Assets, Identities, Enrichment, Risk, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-18"
 ---
 
 # Manage assets and identities
@@ -93,7 +93,7 @@ Every Indexer receives the inventory and adds its context to matching events whe
 
 {% code title="Windows Data View | failed logons by host owner and criticality" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id = 4625
+metadata.log_source = "Security" AND metadata.event_code = "4625"
 | stats count by src_endpoint.ip, asset_owner, asset_criticality
 ```
 {% endcode %}
@@ -102,7 +102,7 @@ The destination side is not enriched on its own. Add it with the `lookup` comman
 
 {% code title="Windows Data View | successful sign-ins with the destination address enriched" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id = 4624
+metadata.log_source = "Security" AND metadata.event_code = "4624"
 | lookup assets dst_endpoint.ip
 ```
 {% endcode %}

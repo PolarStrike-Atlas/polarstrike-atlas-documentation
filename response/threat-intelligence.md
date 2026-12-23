@@ -2,7 +2,7 @@
 description: "Choose the threat intelligence your logs are matched against: Forecast, TAXII servers, MISP, vendor lists, feeds, signed deliveries and files, then set how the matching works."
 tags: [Threat intelligence, Indicators, TAXII, MISP, STIX, Forecast, Atlas]
 publishedAt: "2026-12-12"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-15"
 ---
 
 # Match logs against threat intelligence
@@ -30,7 +30,7 @@ Open **Intelligence & Response**, then **Threat Intelligence**.
 3. **A new indicator is also searched in past logs.** Atlas searches the past days you choose for it once, so you learn of an attack that happened before the indicator was known.
 4. **Each indicator found raises one alert.** When several sources hold the same indicator, one alert names them all.
 
-The pack **Atlas Essentials** installs the rule **Telemetry matched a threat intelligence indicator**, so matching starts with your first source. See [Match threat intelligence indicators](../security/detection-rules.md#match-threat-intelligence-indicators).
+The pack **Atlas Essentials** installs the rule **Telemetry matched a threat intelligence indicator**, switched off. Switch it on under **Detection Rules**, and matching starts with your first source. See [Match threat intelligence indicators](../security/detection-rules.md#match-threat-intelligence-indicators).
 
 ## Add a source
 

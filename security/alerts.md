@@ -7,7 +7,7 @@ updatedAt: "2026-12-05"
 
 # Investigate and close an alert
 
-A Detection Rule runs its search on a schedule. When the search matches, the rule opens an alert. The alert keeps everything that run found, so you can see what happened even after the rule changes. You take the alert, investigate it with its evidence, and close it with a disposition.
+A Detection Rule runs its search on a schedule. When the search matches, the rule opens an alert. While the problem lasts, later runs count on in the same alert instead of opening new ones; a new alert opens only after this one was closed. The alert keeps what the first run found, so you can see what happened even after the rule changes. You take the alert, investigate it with its evidence, and close it with a disposition.
 
 | You want to | Read |
 | --- | --- |
@@ -33,7 +33,7 @@ Open **Security Operations**, then **Alerts**.
 6. **Table options** chooses the columns and saves the current layout as a view.
 7. **Rows per page** shows 10, 25, 50 or 100 alerts. The arrows move between pages.
 
-The newest alerts come first. The search and the filters cover every alert, not only the page on screen. The list updates by itself while it is open. Select **Alert**, **Severity**, **Risk** or **Created** to sort by that column.
+The newest alerts come first. The search and the filters cover every alert, not only the page on screen. The list updates by itself while it is open. Select **Alert**, **Severity**, **Risk**, **Seen**, **Last seen** or **Created** to sort by that column.
 
 | Column | Shows |
 | --- | --- |
@@ -44,7 +44,9 @@ The newest alerts come first. The search and the filters cover every alert, not 
 | **Assignee** | Who owns the alert, or **Unassigned**. It reads **Assigned** when you may not see people's names. |
 | **Risk** | How risky the rule rates this activity, from 0 to 100. |
 | **Matched** | How many events or result rows the run matched. Point at the number to see what was counted. |
-| **Created** | When the run opened the alert. It reads **Age** in the triage queue. |
+| **Seen** | How many runs of the rule found the problem while the alert was open. |
+| **Last seen** | When the problem was found last. |
+| **Created** | When the problem was found first. It reads **Age** in the triage queue. |
 
 To act on alerts without opening them, tick them. See [Act on several alerts](#act-on-several-alerts). Closing from the list records no disposition; to record one, [close the alert](#close-the-alert) from its page.
 
@@ -88,9 +90,9 @@ Acknowledging or closing several alerts is all or nothing. If a colleague change
 <figure><picture><source srcset="../.gitbook/assets/atlas-alert-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alert-page.webp" alt="An alert page with its action buttons, the summary of severity, status, risk, matches and owner, the section list and the Details section"></picture><figcaption><p>An alert</p></figcaption></figure>
 
 1. **What you can do.** Acknowledge, take ownership, open the matched events in Discover, add the alert to a case, close it and, with Forecast, promote its values to indicators. A button you may not use stays visible and says why when you point at it.
-2. **The alert at a glance.** Severity, status, risk, how many events matched, who owns it and whether someone acknowledged it.
+2. **The alert at a glance.** Severity, status, risk, how many events matched, how often the problem was seen, who owns it and whether someone acknowledged it.
 3. **Parts of the alert.** Select a part to jump to it.
-4. **Details.** The Detection Rule that opened the alert, with a link to it, and when the alert was opened and last changed.
+4. **Details.** The Detection Rule that opened the alert, with a link to it, when the problem was first and last seen, and when the alert last changed.
 
 | Part | What it holds |
 | --- | --- |
@@ -111,6 +113,8 @@ Acknowledging or closing several alerts is all or nothing. If a colleague change
 3. **Evidence** follows, with why the rule fired.
 
 The part's title says what was counted. **Matched events** counts records. **Matched output rows** counts the rows a summarizing query returned, for example one row per source address for a password spray rule. **Matched count** with **Unverified** means the kept evidence does not prove the number.
+
+An Index deletes its events after its retention time. The alert keeps a copy of the newest ten events it matched, so they still open here, and the part says that it shows copies. Copies show only to people who may read the events' Index.
 
 To see the matched records with everything around them, select **Open in Discover**. Discover opens with the query and the time window of the run that opened the alert, not the rule as it is today, so a later change to the rule does not change what you see. When those sources have changed since, the button is unavailable and says why; use **Evidence** instead. See [Search events in Discover](../analytics/discover.md).
 
@@ -150,7 +154,7 @@ Depending on the kind of rule, Evidence shows more:
 
 1. **New case** opens a case for this alert. **Existing case** links it to a case you already have.
 2. **Title** and **Description** start from the alert. Change them as you like.
-3. **Priority** starts from the alert's severity. With several alerts, the case takes the highest severity among them.
+3. **Priority** starts from the alert's severity. The case has the severity of its worst alert until someone chooses another one.
 4. **Open case and link alert** opens the case. On **Existing case**, find the case by its number or title, then select **Link alert**. Archived and merged cases are not offered.
 
 A message confirms the case with a **View case** link. When you add several alerts, they are linked one at a time. If one is refused, the rest wait, and the sheet shows each alert as **Linked**, **Not linked** or **Not attempted**, with the reason. See [Manage cases](cases.md).

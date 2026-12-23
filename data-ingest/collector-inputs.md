@@ -2,7 +2,7 @@
 description: "Add telemetry inputs with a pack, the pack builder or a Node Policy, review and change them on the Inputs tab of Collection, test an Index's parsing, and check the Nodes that collect."
 tags: [Sources, Collector, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-19"
 ---
 
 # Add and manage telemetry inputs
@@ -126,7 +126,7 @@ Select **Test parsing** on the **Inputs** tab, or under **More actions** on an i
 
 1. **Index**: the Index whose parsing you want to test. Its active pipeline reads the sample.
 2. **Sample events (one per line)**: paste one event per line, as the source writes it. Nothing is stored.
-3. **Run test**: shows, for each line, whether it would be stored or sent to failed events, the Index it would go to (and any Index it is copied to), the reason it failed, and the fields the parser produced.
+3. **Run test**: shows, for each line, whether it would be **Stored**, **Partly parsed** or **Dropped**, the Index it would go to (and any Index it is copied to), the step that could not read it and why, and the fields the parser produced. A partly parsed line is still stored. See [Find and fix partly parsed records](fix-partly-parsed-records.md).
 
 If the Index has no pipeline, the result says so: the records would be stored unparsed. Install the source's pack, or point the input at the pack's Index.
 
@@ -144,6 +144,31 @@ The **Collectors** tab shows the Nodes that collect for Atlas. At the top, **Nod
 Select a Node's name to open **Collection** on that Node, with its inputs and what each has read and shipped. The other columns show each Node's **Roles**, **Host**, **Version**, **Node policy**, **Health**, **Status** and **Last heartbeat**.
 
 Nodes are enrolled and managed under **Infrastructure**. See the [Nodes documentation](/docs/platform/README.md).
+
+## Records lost from a Windows channel
+
+A Windows event log channel can lose records before the collector reads them: the log is cleared, the log wraps and overwrites its oldest records, or record numbers are missing while older records remain. The input's `on_continuity_loss` setting decides what the collector does next.
+
+| Setting | What the collector does |
+| --- | --- |
+| `resume_and_record_gap` (default) | Sends one collection gap record that describes the lost range, reports the input as degraded, and continues from the oldest record the channel still holds. |
+| `hold` | Keeps its position, collects nothing from the channel, and reports why until an operator accepts the gap. |
+
+The collection gap record goes to the input's Index, ahead of the records collected after the loss, once for each loss. The Windows pack reads it as an OCSF Event Log Activity: **Clear** when the log was cleared, **Other** when records rolled out or are missing. `log_name` is the channel, and every value of the record stays under `unmapped.collection_gap`:
+
+| Value | What it holds |
+| --- | --- |
+| `contract` | `atlas.collection-gap.v1`. |
+| `reason` | `log_cleared`, `rolled_out` or `records_missing`. |
+| `channel` | The channel, such as `Security`. |
+| `last_durable_record_id`, `last_durable_record_sha256` | The last record collected before the loss, and a SHA-256 of it. Empty when the channel was empty at the last saved position. |
+| `first_available_record_id`, `first_available_record_sha256`, `first_available_record_time` | The first record collected after the loss, a SHA-256 of it, and its time when it has a valid one. |
+| `missing_record_id_from`, `missing_record_id_to`, `approximate_missing_records` | The missing record numbers and how many there are. Empty for a cleared log, whose numbering restarted. |
+| `last_checkpoint_at` | When the input last saved its position. |
+| `policy` | The input's `on_continuity_loss` setting. |
+| `detected_at` | When the collector found the loss. |
+
+A repeated detection of the same loss gives the same record, so the Index keeps it once.
 
 ## Who can do what
 

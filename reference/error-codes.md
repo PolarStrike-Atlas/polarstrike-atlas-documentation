@@ -2,7 +2,7 @@
 description: "Look up an Atlas error code you copied with Copy error details: what it means in plain words and the page that explains the fix."
 tags: [Atlas, Reference, Errors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-16"
 ---
 
 # Error codes
@@ -15,7 +15,7 @@ When Atlas refuses an action, the Console explains what failed, why it probably 
 | Look up a code from dashboards, Discover, saved searches or reports | [Analytics](#analytics) |
 | Look up a code from alerts, Detection Rules, cases or risk | [Security Operations](#security-operations) |
 | Look up a code from threat intelligence, intelligence requests or SOAR | [Intelligence and Response](#intelligence-and-response) |
-| Look up a code from sources, failed events or packs | [Data Ingest](#data-ingest) |
+| Look up a code from sources, parsing or packs | [Data Ingest](#data-ingest) |
 | Look up a code from Indexes, Data Views, Indexers, cost or Atlas Settings | [Data Management](#data-management) |
 
 ## Codes any page can return
@@ -49,7 +49,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `DASHBOARD_DEFAULT_RESTRICTED` | Only the owner or a realm administrator can set the realm default. | [Use dashboards](../analytics/dashboards.md) |
 | `DASHBOARD_ALREADY_DEFAULT` | The dashboard already is the realm default. | [Use dashboards](../analytics/dashboards.md) |
 | `DASHBOARD_NO_EARLIER_VERSION` | The dashboard has only one version, so there is nothing to go back to. | [Use dashboards](../analytics/dashboards.md) |
-| `DASHBOARD_BUILTIN_READ_ONLY` | An older built-in dashboard stays read-only until the Atlas Essentials pack manages it. | [Use dashboards](../analytics/dashboards.md) |
+| `DASHBOARD_BUILTIN_READ_ONLY` | An older built-in dashboard stays read-only until the Security Platform Essentials pack manages it. | [Use dashboards](../analytics/dashboards.md) |
 | `DISCOVER_READ_NOT_GRANTED` | Your roles do not grant `discover:read`. | [Search events in Discover](../analytics/discover.md) |
 | `DISCOVER_READ_DENIED` | One of your roles explicitly denies `discover:read`. | [Search events in Discover](../analytics/discover.md) |
 | `DISCOVER_ACCOUNT_INACTIVE` | Your account is disabled or must change its password first. | [Search events in Discover](../analytics/discover.md) |
@@ -62,7 +62,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `QUERY_HISTORY_SEARCH_INVALID` | The history search text is longer than 200 characters or contains control characters. | [Review your query history](../analytics/query-history.md) |
 | `QUERY_HISTORY_PURPOSE_INVALID` | The purpose filter names a purpose the history does not know. | [Review your query history](../analytics/query-history.md) |
 | `EXPORT_WAITING_USER_LIMIT` | You already have an export running. | [Export search results](../analytics/export-search-results.md) |
-| `EXPORT_WAITING_REALM_LIMIT`, `EXPORT_WAITING_CAPACITY` | Two exports already run in the realm, or interactive searches are using the capacity. The export waits. | [Export search results](../analytics/export-search-results.md) |
+| `EXPORT_WAITING_REALM_LIMIT`, `EXPORT_WAITING_CAPACITY` | Two exports already run in the tenant, or other exports use every place. The export waits, and one that already ran keeps what it has written. | [Export search results](../analytics/export-search-results.md) |
 | `EXPORT_WAITING_INDEXER_CAPACITY`, `EXPORT_WAITING_INDEXER_UNAVAILABLE` | An Indexer that holds the data is busy or unavailable. The export waits. | [Export search results](../analytics/export-search-results.md) |
 | `EXPORT_NOT_READY` | The export is still running. | [Export search results](../analytics/export-search-results.md) |
 | `EXPORT_EXPIRED` | The file passed its 24 hours and was deleted. | [Export search results](../analytics/export-search-results.md) |
@@ -138,7 +138,8 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `COLLECTOR_ENCODING_UNSUPPORTED` | The batch uses a compression other than gzip, or names more than one. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_RECORD_INVALID` | A record has a shape where one value would overwrite another. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_BODY_TOO_LARGE` | The batch has more than 10,000 records or is larger than 25 MiB, before or after decompression. Nothing was accepted. | [Configure sources](../data-ingest/sources.md) |
-| `COLLECTOR_DECODER_BUSY` | Four compressed batches are already being decoded. The sender should send the batch again. | [Configure sources](../data-ingest/sources.md) |
+| `COLLECTOR_BODY_STALLED` | The batch stopped arriving, or arrived slower than 1 KB a second. Nothing was accepted. The sender should send the batch again. | [Configure sources](../data-ingest/sources.md) |
+| `COLLECTOR_INTAKE_BUSY` | The Control Plane is receiving more data than it can hold. The sender should keep the batch and send it again in a moment. | [Configure sources](../data-ingest/sources.md) |
 | `ATLAS_SOURCE_HTTP_PUSH_RECEIVER_UNAVAILABLE` | The source's HTTP push destination is no longer assigned. | [Configure sources](../data-ingest/sources.md) |
 | `ATLAS_SOURCE_NAME_CONFLICT` | A source with this name already exists. | [Configure sources](../data-ingest/sources.md) |
 | `ATLAS_SOURCE_ACTIVATION_STATE_CONFLICT` | Only a tested or paused source can be activated. | [Configure sources](../data-ingest/sources.md) |
@@ -153,29 +154,22 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `ATLAS_SOURCE_REASSIGNMENT_IN_PROGRESS` | A move to another collector is already in progress. | [Configure sources](../data-ingest/sources.md) |
 | `ATLAS_SOURCE_VERSION_CONFLICT` | Someone changed the source while you worked on it. Reload it. | [Configure sources](../data-ingest/sources.md) |
 
-### Failed events and parsing
+### Parsing and parser rollouts
 
 | Code | What it means | Read |
 | --- | --- | --- |
-| `PIPELINE_REPLAY_BATCH_INVALID` | No failed event, the same failed event twice, or more than 25 failed events are selected. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_REPLAY_QUARANTINE_INDEX_REQUIRED` | A replay to quarantine has no quarantine Index set. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_REPLAY_DESTINATION_IS_DEAD_LETTER` | The replay would write back into the Index that holds failed events. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_REPLAY_PREVIEW_STALE` | The failed events or the parser changed after the preview. Preview again. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_REPLAY_SCOPE_STALE` | The failed event or its replay plan changed after your review. Review the replay again. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_REPLAY_EVIDENCE_UNAVAILABLE` | The original record was not kept, so it cannot be replayed. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_REPLAY_RETAINING_INDEXER_UNAVAILABLE` | No Indexer that keeps the record and holds the destination answers. Try again when it is online. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_ROLLOUT_NOT_CANCELLABLE` | The parser rollout can no longer be cancelled. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_ROLLOUT_SUPERSEDED` | A newer parser rollout replaced this one. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_ROLLOUT_PREVIEW_STALE`, `PIPELINE_ROLLOUT_TARGET_CHANGED` | The Indexers the rollout reaches changed after the preview. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_EVALUATION_REQUIRED` | The new parser version has not been tested against sample events yet. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_EVALUATION_NEW_FAILURES` | The test found events that the new version fails to read. A rollout waits until the newest test finds none. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_EVALUATION_STALE` | The active parser version changed after the test. Test again. | [Fix failed events](../data-ingest/fix-failed-events.md) |
+| `PIPELINE_ROLLOUT_NOT_CANCELLABLE` | The parser rollout can no longer be cancelled. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
+| `PIPELINE_ROLLOUT_SUPERSEDED` | A newer parser rollout replaced this one. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
+| `PIPELINE_ROLLOUT_PREVIEW_STALE`, `PIPELINE_ROLLOUT_TARGET_CHANGED` | The Indexers the rollout reaches changed after the preview. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
+| `PIPELINE_EVALUATION_REQUIRED` | The new parser version has not been tested against sample events yet. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
+| `PIPELINE_EVALUATION_NEW_FAILURES` | The test found events that the new version fails to read. A rollout waits until the newest test finds none. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
+| `PIPELINE_EVALUATION_STALE` | The active parser version changed after the test. Test again. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
 | `PIPELINE_DEFINITION_INVALID` | A processor or routing rule in a parser draft is invalid. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PIPELINE_DEFINITION_TOO_LARGE` | The parser definition is larger than 256 KiB. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
-| `PIPELINE_VERSION_ALREADY_ACTIVE` | That parser version is already active. | [Fix failed events](../data-ingest/fix-failed-events.md) |
-| `PIPELINE_SCHEMA_VERSION_NOT_ACTIVE` | The event schema version the parser uses is not active. | [Fix failed events](../data-ingest/fix-failed-events.md) |
+| `PIPELINE_VERSION_ALREADY_ACTIVE` | That parser version is already active. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
+| `PIPELINE_SCHEMA_VERSION_NOT_ACTIVE` | The event schema version the parser uses is not active. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
 | `PIPELINE_PACK_OWNED` | The parser belongs to an installed pack. Change it through the pack. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
-| `PIPELINE_ACTIVATED` | A parser version that was rolled out cannot be deleted. | [Fix failed events](../data-ingest/fix-failed-events.md) |
+| `PIPELINE_ACTIVATED` | A parser version that was rolled out cannot be deleted. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
 
 ### Packs
 
@@ -204,7 +198,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `PACK_BUILDER_SOURCE_INVALID` | The pack builder source inside the archive is unreadable, too large or damaged. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PACK_ARCHIVE_NOT_RETAINED` | The pack was installed before Atlas kept pack archives, so it cannot be downloaded or opened in the pack builder. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PACK_REQUIRED_BY_DEPENDENTS` | Another installed pack depends on this one. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
-| `PACK_DEFAULT_REQUIRED` | Atlas Essentials is the default pack and cannot be uninstalled. Configure or upgrade it instead. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
+| `PACK_DEFAULT_REQUIRED` | Security Platform Essentials is the default pack and cannot be uninstalled. Configure or upgrade it instead. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
 | `PACK_CONFLICT_UNRESOLVED` | The plan still contains a **Conflict**. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
 | `PACK_PLAN_CHANGED` | The installed pack changed after the preview. Preview again. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
 | `PACK_ROLLBACK_REASON_REQUIRED` | A rollback needs a reason. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
@@ -232,7 +226,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `INDEXER_STORAGE_KEY_CUSTODY_UNAVAILABLE` | The service that keeps storage keys did not answer. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_READ_ONLY` | Something tried to write to a read-only Index. | [Manage Indexes](../data-management/indexes.md) |
-| `INDEX_READ_ONLY_REFUSED` | A system Index cannot be made read-only, and a retired Index (`main`, `security`, `alerts`) cannot be made writable. | [Manage Indexes](../data-management/indexes.md) |
+| `INDEX_READ_ONLY_REFUSED` | A system Index cannot be made read-only, and a retired Index (`main`, `security`) cannot be made writable. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_RETENTION_PREVIEW_REQUIRED`, `INDEX_RETENTION_PREVIEW_STALE` | Retention was changed without a current preview. Preview the change again. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_MUTATION_PENDING` | A redaction, deletion or hold change on the Index is still running. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_MUTATION_SCOPE_CHANGED` | The Indexers that hold the Index changed during the action. | [Manage Indexes](../data-management/indexes.md) |

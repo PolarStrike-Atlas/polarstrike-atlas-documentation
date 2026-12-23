@@ -2,7 +2,7 @@
 description: "Plan a hypothesis-driven hunt, work it through steps with saved StrikeQL searches, pin evidence and pivot on it, record findings, conclude it as Confirmed, Refuted or Inconclusive, and hand findings to a case or a Detection Rule."
 tags: [Hunts, Threat hunting, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-18"
 ---
 
 # Run a hunt
@@ -79,10 +79,10 @@ A step is a saved, read-only StrikeQL search with its time range and source. Pla
 
 {% code title="Windows Index | a Kerberoasting step: RC4 tickets for three or more services" %}
 ```strikeql
-_index = "windows" AND winlog.channel = "Security" AND winlog.event_id = 4769
-  AND winlog.event_data.TicketEncryptionType = "0x17" AND winlog.event_data.Status = "0x0"
+_index = "windows" AND metadata.log_source = "Security" AND metadata.event_code = "4769"
+  AND unmapped.EventData.TicketEncryptionType = "0x17" AND status_code = "0x0"
   AND NOT service.name = "*$" AND NOT service.name = "krbtgt"
-| stats dc(service.name) AS service_accounts, values(service.name) AS services by actor.user.name, src_endpoint.ip
+| stats dc(service.name) AS service_accounts, values(service.name) AS services by user.name, src_endpoint.ip
 | where service_accounts >= 3
 ```
 {% endcode %}

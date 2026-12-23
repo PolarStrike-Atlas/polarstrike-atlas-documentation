@@ -2,7 +2,7 @@
 description: "Create a dashboard, add chart, table and text panels from the builder or a StrikeQL pipeline, add controls that filter every panel, set its options and save it as a new version."
 tags: [Dashboards, Visualizations, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-18"
 ---
 
 # Build a dashboard
@@ -69,9 +69,23 @@ Lower in the form:
 
 Under **Display**, set the **Panel title** and its **Width**. **Use its own time range** gives the panel a period other than the dashboard's. Chart options depend on the kind, such as **Stack series**, **Show legend**, **Value labels** or **Thresholds** for a gauge.
 
+**Series colors**, under **Display** on a bar, line, area or scatter chart, and **Slice colors** on a donut, set the color of each series or slice the result has. Choose a preset or **Custom RGB**:
+
+| Choice | What it gives |
+|---|---|
+| **Automatic** | The next color of the chart palette, in order of size. A severity takes its severity color, and its square in the list shows that color. |
+| **Severity** | **Critical**, **High**, **Medium**, **Low** or **Informational**, the colors every severity badge uses. |
+| **Outcome** | **Failure**, **Warning** or **Success**. |
+| **Chart palette** | **Color 1** to **Color 10**, or **Grey** for values that are not a category of their own. |
+| **Custom RGB** | Any color, picked or typed as `#rrggbb`. |
+
+A preset follows the light and the dark theme; a custom color is the same in both. A color is saved under the series name, so it stays when the order of the series changes, and a saved color for a series the current result does not have stays listed until you clear it. Series that are severities are drawn worst first, with the vendor words for the same levels, such as **Severe** or **Moderate**, read as their level. An area chart of several series stacks them: each series sits on the ones before it, so its line is their running total, not its own value. Turn off **Stack series** to draw each line at its own value; a line chart never stacks. On a stacked area, the series drawn first is in front, so a zero series never hides another. Reports and exports use the same colors.
+
+A panel grouped by time covers every interval of its period. An interval without records counts zero for **Count of records**, a sum or **Unique count**, and has no value for an average, a minimum or a maximum, so the line breaks there. Each value is drawn at the middle of its interval. Hover the chart to see the exact time under the pointer and the interval it falls in, which the chart shades. The first and the last interval end where the period does.
+
 {% code title="Windows Data View | successful interactive sign-ins, as on the Authentication dashboard" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id = 4624 AND NOT actor.user.name = "*$" AND NOT logon_type_id IN (0, 5)
+(metadata.log_provider = "Microsoft-Windows-Security-Auditing" AND metadata.event_code = "4624") AND NOT user.name = "*$" AND NOT logon_type_id IN (1, 5)
 ```
 {% endcode %}
 
@@ -89,11 +103,13 @@ Select **StrikeQL** beside **Data**. What you built so far is written as the pip
 
 {% code title="Windows Data View | sign-in outcomes per hour" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id IN (4624, 4625) AND NOT actor.user.name = "*$"
-| eval outcome = if(winlog.event_id = "4624", "Success", "Failure")
+metadata.log_source = "Security" AND metadata.event_code IN ("4624", "4625") AND NOT user.name = "*$"
+| eval outcome = if(metadata.event_code = "4624", "Success", "Failure")
 | timechart span=1h count by outcome
 ```
 {% endcode %}
+
+A `timechart` panel covers every interval of its period, as a builder panel does: intervals with no records are added, so the line drops to zero there instead of joining the points either side of the gap. `count`, `sum` and `dc` give zero for such an interval, and an average, a minimum or a maximum gives no value. A `timechart ... by` field draws one series per value, and **Series colors** sets their colors.
 
 **Builder** comes back only while the pipeline says no more than the builder can: a filter, then `stats`, `timechart`, or `stats ... by` a field with `sort` and `head`. A StrikeQL panel stays on its dashboard and cannot go to the library. See [Write queries for dashboards and reports](/docs/strikeql/guides/dashboards-and-reports.md).
 

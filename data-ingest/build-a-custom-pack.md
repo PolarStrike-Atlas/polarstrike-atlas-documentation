@@ -11,6 +11,8 @@ The pack builder makes a pack in the Console for a source no catalog pack covers
 
 A builder pack never claims to be first-party. Atlas shows it as **Authored in this realm**: never signed, and recorded with the person who installed each version.
 
+You can also write a pack by hand in any text editor and zip it. [Pack format](../reference/pack-format.md) describes every file and field.
+
 | You want to | Read |
 | --- | --- |
 | Start a pack or continue a draft | [Open the pack builder](#open-the-pack-builder) |
@@ -118,7 +120,7 @@ On **Parsing**, the parser holds the processors an input's events run through, i
 
 1. **Add parser**: add a parser for an input whose events are written another way. It gets its own tab beside **The pack's parser**, and you choose it on the input. A pack holds up to 32 more.
 2. **Open sample events**: see what the parser produced from each sample. See [Try it on sample events](#try-it-on-sample-events).
-3. **When an event cannot be parsed**: **Keep failed events, to replay later**, the default, or **Drop failed events**. A kept event appears on the **Failed events** tab of **Collection**. See [Fix failed events](fix-failed-events.md).
+3. **When an event cannot be parsed**: kept, the default, stores it in its Index as it arrived, with the step that could not read it and why; or dropped. See [Find and fix partly parsed records](fix-partly-parsed-records.md).
 4. **Add processor**: add a step. Choose the **Processor type** and fill in its settings. A parser holds at most 256 processors.
 5. **Dissect**: a processor in the list, with the field it **Reads** and its **Status**, **Ready** or **Needs a value**. Select it to change it, move it up or down, or remove it.
 
@@ -296,8 +298,9 @@ For a code you copied from an error, see [Error codes](../reference/error-codes.
 
 ## Next steps
 
+- [Pack format](../reference/pack-format.md)
 - [Install a pack](packs.md)
 - [Upgrade, roll back or remove a pack](pack-lifecycle.md)
-- [Fix failed events](fix-failed-events.md)
+- [Find and fix partly parsed records](fix-partly-parsed-records.md)
 - [Configure sources](sources.md)
 - [Write Detection Rule and hunting queries](/docs/strikeql/guides/detections-and-hunting.md)

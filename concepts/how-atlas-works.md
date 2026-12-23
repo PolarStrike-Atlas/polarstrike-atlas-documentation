@@ -2,7 +2,7 @@
 description: "How Telemetry travels from a source to an Index, how a search and a Detection Rule read it, how alerts become cases, and the words the rest of this space uses."
 tags: [Atlas, Concepts]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-18"
 ---
 
 # How Atlas works
@@ -42,9 +42,9 @@ A source reaches an Index in one of three ways:
 | HTTP push | On the Control Plane. A sender posts records to an endpoint with its token. | An application that posts JSON |
 | API pull | On the Control Plane. Atlas reads a provider's API with a stored secret. | A cloud audit log |
 
-The Indexer parses each record with the source's pipeline and maps it to common field names such as `actor.user.name`, `src_endpoint.ip` and `auth.outcome`, so one search can cover sources from different vendors. A record that cannot be parsed is kept as a failed event, to replay after the pipeline is fixed, or dropped, as the pipeline says.
+The Indexer parses each record with the source's pipeline and maps it to common field names such as `actor.user.name`, `src_endpoint.ip` and `auth.outcome`, so one search can cover sources from different vendors. A record a step of the pipeline cannot read is still stored in its Index, with what was parsed, the event as it arrived and the step that failed and why, unless the pipeline says to drop it.
 
-See [Configure sources](../data-ingest/sources.md), [Fix failed events](../data-ingest/fix-failed-events.md) and [Install a pack](../data-ingest/packs.md).
+See [Configure sources](../data-ingest/sources.md), [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) and [Install a pack](../data-ingest/packs.md).
 
 ## Search and detect
 
@@ -52,8 +52,8 @@ A search names a source (a Data View or an Index), a time range and a StrikeQL q
 
 {% code title="Windows Data View | failed sign-ins per account" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id IN (4625, 4771)
-| stats count AS failures, dc(src_endpoint.ip) AS sources by actor.user.name
+metadata.log_source = "Security" AND metadata.event_code IN ("4625", "4771")
+| stats count AS failures, dc(src_endpoint.ip) AS sources by user.name
 | sort -failures
 ```
 {% endcode %}

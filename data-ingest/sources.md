@@ -20,7 +20,7 @@ A source is one stream of Telemetry that Atlas collects: a log file, a syslog li
 | Pause, move, quarantine or retire a source | [Pause, move, quarantine or retire a source](#pause-move-quarantine-or-retire-a-source) |
 | Let an outside system push events to Atlas | [Receive events over HTTP](#receive-events-over-http) |
 
-**Collection** sits under **Data Ingest**. Its tabs are **Sources** (this page), **Inputs** and **Collectors** (see [Add and manage telemetry inputs](collector-inputs.md)), **HTTP collectors** (below), and **Failed events** and **Parser rollouts** (see [Fix failed events](fix-failed-events.md)). You see only the tabs your permissions allow.
+**Collection** sits under **Data Ingest**. Its tabs are **Sources** (this page), **Inputs** and **Collectors** (see [Add and manage telemetry inputs](collector-inputs.md)), **HTTP collectors** (below), and **Parser rollouts** (see [Find and fix partly parsed records](fix-partly-parsed-records.md#follow-a-parser-rollout)). You see only the tabs your permissions allow.
 
 {% hint style="info" %}
 The quickest way to collect a known data source is to install its pack: the pack brings the inputs, the parser, the Index, Data Views, dashboards and Detection Rules in one step. A governed source is for a stream you want to prove and track step by step. See [Install a pack](packs.md).
@@ -57,7 +57,7 @@ The **Readiness** column shows each state with every word capitalized; the **Rea
 | **Awaiting First Event** | The source runs, but no Indexer has confirmed a stored event yet. |
 | **Awaiting Pipeline Observation** | Events are stored, but fresh proof that they match the event schema is not in yet. The filter calls this state **Awaiting schema evidence**. |
 | **Ready** | An Indexer confirmed that it stored events from this source. |
-| **Degraded** | The collector is offline, its credential is revoked, or failed events or schema drift need action. |
+| **Degraded** | The collector is offline, its credential is revoked, or schema drift needs action. |
 | **Reassigning**, **Reassignment Failed** | A move to another collector is in progress, or a collector refused it. |
 | **Pausing**, **Paused**, **Pause Failed** | A pause is being applied, is in force, or the collector refused it. |
 | **Quarantining**, **Quarantined**, **Quarantine Failed** | A quarantine is being applied, is in force, or the collector refused it. |
@@ -105,10 +105,10 @@ A draft creates no collection, exposes no secret and sends nothing to an Indexer
 | **Connection evidence** | A connection test on the collector passed. For HTTP push this check is **Receiver contract**: the first stored event proves the sender can reach Atlas. |
 | **Representative sample** | Sample records passed through the parser and schema. |
 | **Runtime activation** | The collector applied the activated configuration. |
-| **Pipeline health** | No unresolved failed events and no schema drift. |
+| **Pipeline health** | No schema drift. |
 | **First accepted event** | An Indexer confirmed that it stored an event from this source. |
 
-**Health issues** lists problems Atlas detected, such as a silent or delayed collector. Select **Raise issue** to record one it did not catch. Open an issue to acknowledge it, waive it for a set time, or verify that it recovered. **Replay** collects a bounded window of history the collector still holds again: select **Inspect retained scope**, review what was found, enter an **Operational reason** and select **Start bounded replay**. To reprocess events a parser could not read, use **Failed events** instead.
+**Health issues** lists problems Atlas detected, such as a silent or delayed collector. Select **Raise issue** to record one it did not catch. Open an issue to acknowledge it, waive it for a set time, or verify that it recovered. **Replay** collects a bounded window of history the collector still holds again: select **Inspect retained scope**, review what was found, enter an **Operational reason** and select **Start bounded replay**.
 
 ## Configure a source
 
@@ -215,7 +215,7 @@ Without the permission, an action stays visible with a tooltip that names it, fo
 | A Readiness check stays red | That step is not proven yet. Its sentence says what is missing. | Follow **Next step**, or do what the check's sentence says. |
 | **Resolve every activation blocker before continuing.** | A gate failed when the activation preview was built. | Read the blockers under **Activation gates**, fix them, then use **Preview again**. |
 | The source stays **Awaiting first event** | The collector applied the source, but nothing reached an Indexer yet. | Check that the data source is producing events and that the collector Node is online on the **Collectors** tab. |
-| Readiness shows **Degraded** after it was **Ready** | The collector is offline, or failed events or schema drift need action. | Read **Pipeline health** and **Health issues**. For failed events, see [Fix failed events](fix-failed-events.md). |
+| Readiness shows **Degraded** after it was **Ready** | The collector is offline, or schema drift needs action. | Read **Pipeline health** and **Health issues**. |
 | A sender's batches are refused | The token is wrong or the collector was deleted or switched off, or the batch is too large. | Check the collector's **Status**, use the token from the install result, and split batches above 10,000 records or 25 MiB. |
 
 To look up a code from **Copy error details**, see [Error codes](../reference/error-codes.md).
@@ -223,7 +223,7 @@ To look up a code from **Copy error details**, see [Error codes](../reference/er
 ## Next steps
 
 - [Add and manage telemetry inputs](collector-inputs.md)
-- [Fix failed events](fix-failed-events.md)
+- [Find and fix partly parsed records](fix-partly-parsed-records.md)
 - [Install a pack](packs.md)
 - [Build a custom pack](build-a-custom-pack.md)
 - [Manage Indexes](../data-management/indexes.md)

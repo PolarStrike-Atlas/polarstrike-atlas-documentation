@@ -2,12 +2,12 @@
 description: "Add an Atlas Indexer with a one-time join command, read its health and the Indexes it holds, set its ingest limits in an Indexer Policy, and drain, maintain, revoke or decommission it."
 tags: [Indexers, Infrastructure, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-15"
 ---
 
 # Manage Indexers
 
-An Indexer stores Atlas Indexes, applies ingest pipelines and answers searches. Each Indexer belongs to one product for good, so an Atlas Indexer holds Atlas Indexes. Indexers prove who they are to the Control Plane with a certificate issued when they join, and run the configuration of an Indexer Policy.
+An Indexer stores Atlas Indexes, applies ingest pipelines and answers searches. Each Indexer belongs to one product and one tenant for good, so an Atlas Indexer holds the Atlas Indexes of its tenant. Indexers prove who they are to the Control Plane with a certificate issued when they join, and run the configuration of an Indexer Policy.
 
 | You want to | Read |
 | --- | --- |
@@ -22,6 +22,7 @@ An Indexer stores Atlas Indexes, applies ingest pipelines and answers searches. 
 
 - Your role holds `indexers:read` to look. Each action needs its own permission; see [Who can do what](#who-can-do-what).
 - To add an Indexer: a host that can reach the Control Plane, and an Indexer package published under **System**, **Software**.
+- To decide where Indexers run and how many copies to keep, see [Plan your Indexers](/docs/platform/infrastructure/plan-your-indexers.md).
 
 ## Find an Indexer
 
@@ -208,6 +209,7 @@ For a code you copied from an error, see [Error codes](../reference/error-codes.
 
 ## Next steps
 
+- [Plan your Indexers](/docs/platform/infrastructure/plan-your-indexers.md)
 - [Manage Indexes](indexes.md)
 - [Track cost and capacity](cost-and-capacity.md)
 - [Change Atlas Settings](settings.md)

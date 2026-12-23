@@ -2,7 +2,7 @@
 description: "Check many Sigma files and rules at once, preview each rule's StrikeQL translation, map unknown fields, test a rule against its Indexes, and import the ones you choose as disabled Detection Rules."
 tags: [Detection Rules, Sigma, Security Operations, Atlas]
 publishedAt: "2026-11-21"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-18"
 ---
 
 # Import Sigma rules
@@ -81,24 +81,26 @@ Select a row to open the rule below the table.
 
 1. **Ready with warnings.** The rule's status and what it means: here the rule translates, but not exactly. **Ready** means it translates exactly, and **Cannot be imported** says why it cannot.
 2. **Issues.** Every issue the check reported for the rule.
-3. **Log source**, **Windows channel** and **Fields read.** What the rule reads, with its **Level** and **Sigma status**.
+3. **Log source**, **Windows channel** (**Windows channels** when it reads several) and **Fields read.** What the rule reads, with its **Level** and **Sigma status**.
 4. **StrikeQL translation.** The query Atlas would run, compiled and validated. A refused query shows the reason instead.
 
 Further down, **Import plan** says what importing would write: under **Creates**, a disabled draft that needs review and deployment, or a disabled rule deployed as written; the **Indexes** it would read; its **Data requirements**; and whether the **Rule definition** passes the rule checks. **Test run** offers **Test against the last 24 hours**, which runs the translated query on the rule's Indexes. It reads **Matches found** with the number of events, or **No matches**: the query runs, but the activity it looks for did not happen in that time.
 
-The example rule translates to the query below. Its `service: sysmon` binds it to the Sysmon channel; a rule that names only a category, such as `process_creation`, is reported as **Channel not bound** and matches every channel that carries its fields.
+The example rule translates to the query below. Its `service: sysmon` binds it to the Sysmon channel and its `EventID: 1` to process creation. Atlas reads each field where the Windows pack writes it for that event: `Image` as `process.file.path`, and `User`, which Sysmon writes as `DOMAIN\user`, as the user name and the domain apart.
 
 {% code title="Windows Data View | the StrikeQL translation of the example Sigma rule" %}
 ```strikeql
-winlog.channel = "Microsoft-Windows-Sysmon/Operational" AND (((winlog.event_id = 1 AND process.file.path ENDSWITH "\\whoami.exe" AND actor.user.name STARTSWITH "svc-")))
+metadata.log_source = "Microsoft-Windows-Sysmon/Operational" AND (((metadata.event_code = "1" AND process.file.path ENDSWITH "\\whoami.exe" AND ((NOT process.user.domain:* AND process.user.name STARTSWITH "svc-") OR (process.user.domain STARTSWITH "svc-" AND process.user.name:*)))))
 ```
 {% endcode %}
+
+A rule that names a category reads every event Sigma binds the category to, each where it holds the rule's fields: `process_creation` reads Sysmon event 1 and Security event 4688.
 
 ### Map fields the schema does not know
 
 **Field mapping** lists each Sigma field the rule reads, with its **Modifiers** and its **Translation**:
 
-- **Mapped to** a field: Atlas knows this Sigma field name, for example `Image` is read as `process.file.path`.
+- **Mapped to** a field: Atlas knows this Sigma field name, for example `Image` is read as `process.file.path`. A Windows rule names every field it reads, for example `ParentImage` as `actor.process.file.path`, and a value the Windows pack keeps as written as `unmapped.EventData.<name>`.
 - **Schema path as written**: the field already looks like a schema field, for example `file.hashes.md5`.
 - **Not mapped | matched as written**: Atlas knows no mapping, so events must carry a field of exactly that name.
 - **Mapped by you to** a field: your mapping applies. Until you check again, it ends with **check again**.
@@ -155,14 +157,17 @@ Importing the same rule again never changes the rule already imported. To change
 | A `null` value | Matches when the field is absent. |
 | The condition operators `and`, `or`, `not`, parentheses, `1 of` and `all of` with `them` or a `prefix*` | Supported. |
 | Keyword selections (bare values) | Searched as free text over every field, and reported as **Keyword search**: it is slower and broader than a field match. |
-| `logsource.service` for `product: windows` | Bound to the Windows channel it names, for example `security` to `Security` and `sysmon` to `Microsoft-Windows-Sysmon/Operational`. An unknown service is reported as **Unknown Windows service**, a category without a service as **Channel not bound**. |
+| `logsource.category` and `logsource.service` for `product: windows` | Bound to the channels and events they name, as Sigma's own Windows mappings bind them: `security` to `Security`, `sysmon` to `Microsoft-Windows-Sysmon/Operational`, `process_creation` to Sysmon event 1 and Security event 4688. An unknown service is reported as **Unknown Windows service**, a category bound to no event as **Channel not bound**, and a channel the Windows pack does not collect as **Log source not collected**. |
+| Windows fields | Read where the Windows pack writes them for each event the rule reads, and as `unmapped.EventData.<name>` where the pack keeps the value as written. An event with no counterpart for a field the rule reads, such as `ProcessId` in Security event 4689, is left out and reported as **Event left out**. |
+| Windows accounts written `DOMAIN\user` | Matched against the stored user name and domain. With `re`, a range or `base64`, only the user name is matched, and the rule reports **Account matched by user name**. |
+| Windows values the pack stores as ids | Matched by their ids, for example `LogonType: 10` as `logon_type_id = 10`, and by the text an event wrote when the pack has no id for it. |
 | Conditions that compare a `count()` | Refused. |
 | `timeframe` | Ignored, and reported as **Timeframe ignored**. |
 | Any other modifier | Refused, and reported as **Unsupported modifier**. |
 
-Atlas reads common Sigma field names as the fields its pipelines write. Any other field name is used as written, so a rule already written for those fields works unchanged.
+A Windows rule reads its fields where the Windows pack writes them, event by event, as the table above says. For other products Atlas reads common Sigma field names as the fields its pipelines write. Any other field name is used as written, so a rule already written for those fields works unchanged.
 
-<details><summary>Sigma field names and the fields Atlas reads</summary>
+<details><summary>Sigma field names and the fields Atlas reads outside Windows</summary>
 
 | Sigma field | Atlas field |
 | --- | --- |
@@ -186,7 +191,7 @@ Atlas reads common Sigma field names as the fields its pipelines write. Any othe
 | `cs-method` | `http_request.http_method` |
 | `sc-status` | `http_response.code` |
 | `query`, `QueryName` | `dns.question.name` |
-| `EventID` | `winlog.event_id` for `product: windows`, otherwise `metadata.event_code` |
+| `EventID` | `metadata.event_code` |
 | `md5`, `MD5` | `file.hashes.md5` |
 | `sha256`, `SHA256` | `file.hashes.sha256` |
 

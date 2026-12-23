@@ -12,6 +12,7 @@ updatedAt: "2026-12-05"
 | You want to | Read |
 | --- | --- |
 | Read a record's fields | [Open a record](#open-a-record) |
+| Know what a record of PolarStrike means | [Read what the record means](#read-what-the-record-means) |
 | See where it came from | [Read the lineage](#read-the-lineage) |
 | See the alerts that cite it | [See the alerts that cite it](#see-the-alerts-that-cite-it) |
 | Read what happened just before and after | [Read the surrounding events](#read-the-surrounding-events) |
@@ -31,6 +32,20 @@ Run a search in Discover, then select a row.
 **JSON** shows the record exactly as you may read it. Each search button writes StrikeQL into the query and runs the search again.
 
 A copied link opens Discover over the record's Index around the record time, with the record open, even when it is not among the results. Only stored records have a link: the rows of a pipeline are computed, not stored.
+
+## Read what the record means
+
+Records that PolarStrike writes about itself carry a code in `event.code`, such as `NODE-2004`. For these records **Table** starts with the meaning, and the original fields follow below it.
+
+| Row | What it says |
+| --- | --- |
+| **What happened** | The event in one sentence. A change that did not go through ends with **failed** or **refused**. |
+| **What it means** | What that is for your platform. For a change that did not go through, **What was tried** stands here. |
+| **Usual cause** | Why it normally happens. |
+| **Why it failed** | The reason of a failed action, in words. |
+| **What to do** | The next step. |
+
+This works for the Control Plane, Nodes, Indexers, Atlas, Frontier, Keystone, Polaris and Forecast. [Records of the platform](/docs/platform/reference/platform-records.md) lists every code.
 
 ## Read the lineage
 

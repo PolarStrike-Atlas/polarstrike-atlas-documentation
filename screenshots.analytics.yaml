@@ -169,7 +169,7 @@
 
 # Search events in Discover (analytics/discover.md)
 - file: atlas-analytics-discover.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   callouts:
     - {target: "role=button[name=/^Data view/]", side: bottom}
@@ -186,7 +186,7 @@
   alt: "Discover with the source control, the StrikeQL query box, the time range, Search, Real Time, the search actions, the field rail and the Documents tab under the histogram"
   caption: "Discover"
 - file: atlas-analytics-discover-source.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name=/^Data view/]"
@@ -202,7 +202,7 @@
   alt: "The Discover source picker open on the Data views tab, with the Indexes tab, the search box and the list of Data Views with their Indexes and time field"
   caption: "Choose what to search"
 - file: atlas-analytics-discover-time.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name=/^Time range/]"
@@ -218,7 +218,7 @@
   alt: "The Discover time range control open with Quick select, the common ranges, the Absolute range tab and the auto-refresh interval"
   caption: "Choose the time range"
 - file: atlas-analytics-actions-menu.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
@@ -240,7 +240,7 @@
 
 # Open a record and trace its lineage (analytics/event-details.md)
 - file: atlas-analytics-record.webp
-  route: "/console/atlas/discover?index=windows&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?index=windows&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name=/^Open document from/] >> nth=0"
@@ -256,7 +256,7 @@
   alt: "The Document details sheet of one record with its time, Index and field count, the view switcher and the Table view of its fields"
   caption: "Document details"
 - file: atlas-analytics-discover-results.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   callouts:
     - {target: "[data-chart-surface] >> nth=0", side: bottom}
@@ -273,27 +273,27 @@
   alt: "The Discover results with the histogram, Hide histogram, the Documents and Field statistics tabs, the interval control, Export, CSV and Table options"
   caption: "The results"
 - file: atlas-analytics-discover-values.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "[data-field-trigger]"
   steps:
     # The field list renders only the rows in view: narrow it to the field first.
-    - fill: ["input[placeholder='Search field names']", "winlog.event_id"]
-    - wait_for: "[data-field-trigger='winlog.event_id']"
-    - click: "[data-field-trigger='winlog.event_id'] >> svg >> nth=0"
-    - wait_for: "role=button[name=/^Filter for winlog.event_id/] >> nth=0"
-    - hover: "role=button[name=/^Filter for winlog.event_id/] >> nth=0"
+    - fill: ["input[placeholder='Search field names']", "metadata.event_code"]
+    - wait_for: "[data-field-trigger='metadata.event_code']"
+    - click: "[data-field-trigger='metadata.event_code'] >> svg >> nth=0"
+    - wait_for: "role=button[name=/^Filter for metadata.event_code/] >> nth=0"
+    - hover: "role=button[name=/^Filter for metadata.event_code/] >> nth=0"
     - wait_ms: 400
   callouts:
     - {target: 'text=/[Tt]op [0-9]+ values/ >> nth=0', side: right}
-    - {target: "role=button[name=/^Filter for winlog.event_id/] >> nth=0", side: right}
-    - {target: "role=button[name=/^Filter out winlog.event_id/] >> nth=0", side: bottom}
+    - {target: "role=button[name=/^Filter for metadata.event_code/] >> nth=0", side: right}
+    - {target: "role=button[name=/^Filter out metadata.event_code/] >> nth=0", side: bottom}
   replace:
     - ["wissm", "amorgan"]
     - ["WISSM", "AMORGAN"]
   alt: "The top values of one field open from the field rail, with the Filter for and Filter out buttons of one value"
   caption: "A field's top values"
 - file: atlas-analytics-discover-pipeline.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22%20%7C%20stats%20count%20by%20winlog.event_id%20%7C%20sort%20-count%20%7C%20head%2010&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22%20%7C%20stats%20count%20by%20metadata.event_code%20%7C%20sort%20-count%20%7C%20head%2010&from=now-24h&to=now"
   wait_for: "[aria-label='Pipeline execution details']"
   callouts:
     - {target: "role=button[name='Visualization']", side: bottom}
@@ -309,7 +309,7 @@
 
 # Act on search results (analytics/discover-actions.md)
 - file: atlas-analytics-action-save.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
@@ -325,7 +325,7 @@
   alt: "The Save search sheet with the Name and Description fields and Save search"
   caption: "Save search"
 - file: atlas-analytics-action-dashboard.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
@@ -343,7 +343,7 @@
   alt: "The Add to dashboard sheet with the Dashboard, Panel title and Visualization fields, More actions and Add panel"
   caption: "Add to dashboard"
 - file: atlas-analytics-action-case.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
@@ -360,7 +360,7 @@
   alt: "The Add to case sheet with the evidence kind, the records to keep and the button that adds them"
   caption: "Add to case"
 - file: atlas-analytics-action-hunt.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
@@ -382,7 +382,7 @@
   alt: "The Add to hunt sheet with the hunt, What to add, the Search title, the Investigation note and Add to hunt"
   caption: "Add to hunt"
 - file: atlas-analytics-action-inspect.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
@@ -399,7 +399,7 @@
 
 # Export search results (analytics/export-search-results.md)
 - file: atlas-analytics-export.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now&cols=winlog.event_id%2Cdevice.hostname%2Cactor.user.name"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now&cols=metadata.event_code%2Cdevice.hostname%2Cactor.user.name"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   mocks:
     - match: "**/api/v1/query/exports?*"
@@ -421,7 +421,7 @@
   alt: "The Export search results sheet with the query, Window, Columns, Format, Row limit, Queue export and Your exports"
   caption: "Export search results"
 - file: atlas-analytics-export-list.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now&cols=winlog.event_id%2Cdevice.hostname%2Cactor.user.name"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now&cols=metadata.event_code%2Cdevice.hostname%2Cactor.user.name"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   mocks:
     - match: "**/api/v1/query/exports?*"
@@ -441,7 +441,7 @@
   alt: "Your exports with a queued export waiting for the running one, an export in progress, a ready export and a limited one"
   caption: "Your exports"
 - file: atlas-analytics-export-file.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now&cols=winlog.event_id%2Cdevice.hostname%2Cactor.user.name"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now&cols=metadata.event_code%2Cdevice.hostname%2Cactor.user.name"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   mocks:
     - match: "**/api/v1/query/exports?*"
@@ -463,7 +463,7 @@
 
 # Open a record and trace its lineage (analytics/event-details.md)
 - file: atlas-analytics-record-lineage.webp
-  route: "/console/atlas/discover?index=windows&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?index=windows&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name=/^Open document from/] >> nth=0"
@@ -493,7 +493,7 @@
   alt: "The Detections view with Create Detection Rule, Add to case and the Alerts citing this record list"
   caption: "Detections"
 - file: atlas-analytics-record-surrounding.webp
-  route: "/console/atlas/discover?index=windows&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?index=windows&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name=/^Open document from/] >> nth=3"
@@ -510,7 +510,7 @@
   alt: "The Surrounding events view with Events per side, Time each side and the records before and after the selected event"
   caption: "Surrounding events"
 - file: atlas-analytics-record-case.webp
-  route: "/console/atlas/discover?index=windows&q=winlog.channel%20%3D%20%22System%22&from=now-24h&to=now"
+  route: "/console/atlas/discover?index=windows&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
   wait_for: "role=button[name=/^Open document from/] >> nth=0"
   steps:
     - click: "role=button[name=/^Open document from/] >> nth=0"
@@ -671,7 +671,7 @@
     - wait_ms: 1500
     - click: "[data-testid=visualization-editor] >> [data-slot=view-switch] >> role=button[name='StrikeQL']"
     - wait_for: "#viz-editor-pipeline-label"
-    - fill: ["[data-testid=visualization-editor] >> .monaco-editor textarea", "winlog.channel IN (\"Security\", \"System\", \"Application\")\n| timechart span=1h count by winlog.channel"]
+    - fill: ["[data-testid=visualization-editor] >> .monaco-editor textarea", "metadata.log_source IN (\"Security\", \"System\", \"Application\")\n| timechart span=1h count by metadata.log_source"]
     - wait_ms: 3500
     - scroll: "#viz-editor-pipeline-label"
   callouts:
@@ -783,7 +783,7 @@
   alt: "The Catalog tab of Packs with the Windows pack card"
   caption: "The Windows pack in the catalog"
 - file: atlas-analytics-quickstart-discover.webp
-  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=winlog.channel%20IN%20(%22Security%22%2C%20%22System%22%2C%20%22Application%22)%0A%7C%20stats%20count%20by%20winlog.channel%2C%20winlog.event_id%0A%7C%20sort%20-count&from=now-24h&to=now"
+  route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20IN%20(%22Security%22%2C%20%22System%22%2C%20%22Application%22)%0A%7C%20stats%20count%20by%20metadata.log_source%2C%20metadata.event_code%0A%7C%20sort%20-count&from=now-24h&to=now"
   wait_for: "[aria-label='Pipeline execution details']"
   callouts:
     - {target: "role=button[name=/^Data view/]", side: bottom}

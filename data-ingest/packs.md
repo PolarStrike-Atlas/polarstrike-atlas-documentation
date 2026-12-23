@@ -2,7 +2,7 @@
 description: "Install an Atlas pack from the catalog or a reviewed archive, read what it installs before you install it, and choose which pack archives your realm trusts."
 tags: [Packs, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-18"
 ---
 
 # Install a pack
@@ -42,15 +42,16 @@ The catalog runs from operating systems and network devices to cloud audit sourc
 
 | Pack | What it adds |
 | --- | --- |
-| **Atlas Essentials** | Dashboards, Data Views and a few Detection Rules over the built-in Indexes. Every realm has it. |
+| **Security Platform Essentials** | The Data Views over the built-in Indexes, the health and administration dashboards of the platform, Detection Rules for its components, and the meaning of every event and error code. Every realm has it. |
+| **Atlas Essentials** | Dashboards and Detection Rules for data ingestion and detection: silent sources, failing rules, alerts nobody handles. It comes with Atlas. |
 | **Windows** | Windows Event Log collection into the `windows` Index, with its parser, dashboards and Detection Rules |
 | **Syslog (RFC 5424 / 3164)** | A syslog listener into the `syslog` Index |
-| **Linux SSH authentication** | SSH sign-ins from Linux hosts into the `linux_auth` Index |
+| **OpenSSH** | OpenSSH server sign-ins and sessions into the `linux_auth` Index |
 | **Suricata EVE JSON** | Suricata network events into the `suricata` Index |
 | **SOC Starter App** | Dashboards and Detection Rules over Indexes you already have |
 
 {% hint style="info" %}
-**Atlas Essentials** is the default pack. Atlas installs it in every realm without waiting for an Indexer or a Node. It ships eight dashboards, seven Data Views (see [Manage Data Views](../data-management/data-views.md)), and a few Detection Rules, reports and a lookup. You can configure and upgrade it, but not uninstall it.
+**Security Platform Essentials** is the default pack. Atlas installs it in every realm without waiting for an Indexer or a Node. It ships two dashboards, six Data Views (see [Manage Data Views](../data-management/data-views.md)), Detection Rules, two reports, lookups and macros. You can configure and upgrade it, but not uninstall it. Each technology of the platform brings its own pack the same way: **Atlas Essentials**, **Frontier Essentials**, **Keystone Essentials**, **Polaris Essentials** and **Forecast Essentials**. You can remove one of these, and it then stays removed. Their Detection Rules come switched off.
 {% endhint %}
 
 ## Read what a pack installs
@@ -79,12 +80,12 @@ The **Windows** pack is a complete example:
 | Content | What the pack installs |
 | --- | --- |
 | Inputs | One Event Log input per channel, each reading from where it stopped. Security, System, Application, PowerShell, Microsoft Defender, Task Scheduler, Remote Desktop, WMI-Activity, BITS, Code Integrity and Windows Firewall collect by default; Sysmon, AppLocker, DNS Client, WinRM, NTLM, SMB, Print Service, OpenSSH, LSA and others each have their own switch. |
-| Parser | Reads each event into `winlog.*` fields and common fields such as `actor.user.name`, `src_endpoint.ip`, `process.cmd_line` and `auth.outcome`. |
+| Parser | Reads each event into OCSF 1.10: its class, where it came from under `metadata`, and attributes such as `user.name`, `src_endpoint.ip` and `process.cmd_line`. A value OCSF has no attribute for is kept under `unmapped.EventData`. |
 | Data View | **Windows**, over the `windows` Index |
 | Dashboards | Overview, Authentication, Microsoft Defender, Persistence and other Windows dashboards |
 | Detection Rules | Rules mapped to MITRE ATT&CK, for example **Password spray from one source** (T1110.003) |
 | Reports | Daily and weekly reviews such as **Daily Windows Security Review** |
-| Lookups | Windows event codes, logon types, logon failure codes and Kerberos encryption types |
+| Lookups | The LAPS password attributes, and the exceptions an operator adds to its Detection Rules |
 | Saved search | **Account creation and deletion** |
 
 ### The sign-in outcome field
@@ -99,10 +100,10 @@ Every source pack that reads sign-ins records the result in `auth.outcome`: `suc
 | **Microsoft 365 audit** | UserLoggedIn | UserLoginFailed, or a UserLoggedIn whose result failed |
 | **Duo authentication** | An authentication result of success, or an administrator sign-in | denied, failure, error, fraud, and failed administrator sign-ins or second factors |
 | **Google Workspace audit** | A successful login or SAML login | A failed login |
-| **Linux SSH authentication** | Accepted | Failed, and logins refused by policy |
+| **OpenSSH** | Accepted | Failed, and logins refused by policy |
 | **OpenVPN authentication** | A successful authentication or session start | A failed authentication, a certificate error or a rejected client |
 | **Linux auditd** | USER_AUTH or USER_LOGIN records that succeeded | The same records that failed |
-| **Linux sudo** | Not set | A failed password authentication |
+| **Sudo, su and pkexec** | Not set | A failed password authentication |
 
 The identity, SSH, machine learning and SOC starter applications count sign-ins with this field, so one search compares every source:
 
@@ -138,8 +139,8 @@ To check the install, open **Discover**, choose the pack's Data View (for the Wi
 
 {% code title="Windows Data View | recent logon failures per account and address" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id IN (4625, 4771)
-| stats count by actor.user.name, src_endpoint.ip
+metadata.log_source = "Security" AND metadata.event_code IN ("4625", "4771")
+| stats count by user.name, src_endpoint.ip
 ```
 {% endcode %}
 {% endhint %}

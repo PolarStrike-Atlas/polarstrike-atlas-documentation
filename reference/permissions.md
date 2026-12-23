@@ -136,14 +136,13 @@ The triage queue is the **Triage queue** view of **Alerts**, and Vela proposals 
 | Manage and test API pull sources | `pullers:manage`, `pullers:test` |
 | Read and manage HTTP collectors | `collectors:read`, `collectors:manage` |
 | Store a credential a source or pack needs | `secrets:manage` |
-| Open **Failed events** and **Parser rollouts** | `pipelines:read` |
-| Replay failed events | `pipelines:replay` |
+| Open **Parser rollouts** | `pipelines:read` |
 | Cancel a parser rollout | `pipelines:deploy` |
 | Test parsing (pack builder, **Test parsing**) | `pipelines:simulate` |
 | Read packs | `packs:read` |
 | Install, configure, upgrade, roll back, uninstall and import packs; build a custom pack; download an installed pack | `packs:manage` |
 
-See [Sources](../data-ingest/sources.md#who-can-do-what), [Fix failed events](../data-ingest/fix-failed-events.md#who-can-do-what) and [Packs](../data-ingest/packs.md#who-can-do-what) for the same actions in context.
+See [Sources](../data-ingest/sources.md#who-can-do-what), [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md#who-can-do-what) and [Packs](../data-ingest/packs.md#who-can-do-what) for the same actions in context.
 
 ## Data Management
 

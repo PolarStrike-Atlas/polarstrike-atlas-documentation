@@ -2,7 +2,7 @@
 description: "Find and open Atlas dashboards, narrow every panel with the query and time range, work with one panel, set your default, share a dashboard, restore an earlier version and copy a pack dashboard to change it."
 tags: [Dashboards, Analytics]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-15"
 ---
 
 # Use dashboards
@@ -42,7 +42,7 @@ Some tags come from the dashboard itself. Point at one to read what it means.
 | **Real Time** | It opens in Real Time: the time range follows the current moment and the panels refresh on their own. |
 | **Your default** | It opens first for you. Only you see this tag. |
 
-**Atlas Essentials**, in every realm, brings dashboards such as **Security Overview**, **Detection Operations** and **Real-Time Operations**. Each pack you install adds its own, such as **Windows | Authentication**. See [Install a pack](../data-ingest/packs.md).
+**Security Platform Essentials**, in every realm, brings **Security Platform Essentials | Platform Health** and **Security Platform Essentials | Platform Administration**. **Atlas Essentials** adds **Atlas Essentials | Data Ingestion** and **Atlas Essentials | Detection Operations**. Each pack you install adds its own, such as **Windows | Authentication**. See [Install a pack](../data-ingest/packs.md).
 
 ## Read a dashboard
 

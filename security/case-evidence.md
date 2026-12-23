@@ -23,13 +23,19 @@ A case keeps five kinds of material: linked alerts, evidence captured from Disco
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-security-case-alerts-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-case-alerts.webp" alt="The Linked alerts section of a case with each alert's severity, status, source and evidence review, and the actions of one alert: Open alert, Review linked evidence, Open in Discover and Unlink"></picture><figcaption><p>Linked alerts</p></figcaption></figure>
 
+The table shows every alert as it stands now: its severity, its status, how often the problem was seen and when last. **Other cases** names the other cases that work on the same alert. An alert can be in many cases, and closing it in one place closes it everywhere.
+
 Each linked alert keeps a snapshot of its evidence. Before the case closes or merges, record a decision on its current evidence. The **Evidence review** column says whether the alert's current evidence was reviewed, excluded or not yet looked at. Select an alert's row to open its actions:
 
-1. **Open alert** opens the alert itself. **Review linked evidence** opens the alert's evidence for review, **Open in Discover** searches the alert's records in Discover, and **Unlink** removes the alert from the case.
+1. **Open alert** opens the alert itself. **Review evidence** opens the alert's evidence for review, **Open in Discover** searches the alert's records in Discover, and **Remove from the case** takes the alert out of the case.
 
-To review, select **Review linked evidence**, read the snapshot, choose the **Decision**, **Reviewed for this investigation** or **Exclude with reason**, enter **Review findings and reason** and select **Record review**. When the source alert is gone, the button reads **Acknowledge unavailable evidence**: acknowledging records the gap, and does not restore the evidence. If the alert's evidence changes after your review, review it again.
+To review, select **Review evidence**, read the snapshot, choose the **Decision**, **Reviewed for this investigation** or **Exclude with reason**, enter **Review findings and reason** and select **Record review**. When the source alert is gone, the button reads **Acknowledge unavailable evidence**: acknowledging records the gap, and does not restore the evidence. If the alert's evidence changes after your review, review it again.
 
 To add alerts, select them on [Alerts](alerts.md) and choose **Add to case**. One sheet adds at most 100 alerts.
+
+### Add the alerts Atlas suggests
+
+**Alerts that may belong here** lists alerts that are not closed and name the same user, host or address as an alert of this case, the most severe first. **Same as in this case** says what they have in common. Select **Add** to put one into the case, or its row to open it. The list shows 20 alerts; adding one brings the next.
 
 ## Capture search results from Discover
 
@@ -43,6 +49,8 @@ Use this to keep several records, or one query result, from a search as fixed ev
 6. Select **Add N records to case**. A message confirms it, with **View case**.
 
 Atlas checks each record against your search and keeps a fingerprint of its content. Under **Discover evidence**, select an item to read its **Query**, **Window**, **Records** and when it was captured. The content is checked against its fingerprint before it is shown.
+
+The case keeps the content even after its Index deleted the events. Because no Index guards it any more, the content is shown only to people whose role reads whole events, and to the person who added it. Everyone else sees that it exists and who added it.
 
 | Limit | Value |
 | --- | --- |
@@ -65,6 +73,8 @@ Use this to add a single stored record, for example one opened from an alert or 
 6. Select **Add record**, or **Create case with this record**.
 
 The case keeps the record by its identity: its ID, Index and time. Atlas reads the record again with your current access before attaching it, and it shows under **Attached records**. Attaching shares nothing: each reader of the case sees the record with their own access.
+
+When the Index deletes the event, the case still opens it from its own copy and says so. If your role hides fields, the copy is kept without them.
 
 ## Attach files
 

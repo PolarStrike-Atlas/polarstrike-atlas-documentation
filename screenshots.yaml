@@ -1,5 +1,5 @@
-# Screenshots for the Atlas documentation space. Captured from the seeded local stack (Atlas Essentials
-# and the Windows pack on the composed collector Node, Index windows). Each entry also captures the
+# Screenshots for the Atlas documentation space. Captured from the seeded local stack (Security Platform
+# Essentials, Atlas Essentials and the Windows pack on the composed collector Node, Index windows). Each entry also captures the
 # dark variant (<file>-dark.webp).
 # Investigate and close an alert (security/alerts.md)
 - file: atlas-alerts-list.webp

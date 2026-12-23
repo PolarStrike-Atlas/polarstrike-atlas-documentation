@@ -2,7 +2,7 @@
 description: "Change an installed pack's configuration, upgrade it, roll it back, stage its Detection Rules in rings, read its health, and uninstall it."
 tags: [Packs, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-15"
 ---
 
 # Upgrade, roll back or remove a pack
@@ -150,7 +150,7 @@ Open the pack and select the **Health** tab. Health is evaluated again by itself
 
 Each input is judged by its own evidence, not by its Index. The Windows pack writes every channel to the `windows` Index, so a **Sysmon** input on hosts without Sysmon shows **Silent** while the **Security** input shows **Healthy**.
 
-An input that runs on the Indexers, such as a syslog listener, shows **Failing** when an Indexer cannot start its listener, for example because another program holds the port. The evidence names the Indexer and the number of attempts. Records the pipeline cannot parse go to **Failed events**. See [Fix failed events](fix-failed-events.md).
+An input that runs on the Indexers, such as a syslog listener, shows **Failing** when an Indexer cannot start its listener, for example because another program holds the port. The evidence names the Indexer and the number of attempts. A record the pipeline can only partly parse is stored in its Index with the step that failed and why. **Event maps** links to those records in Discover. See [Find and fix partly parsed records](fix-partly-parsed-records.md).
 
 ## Uninstall a pack
 
@@ -158,7 +158,7 @@ An input that runs on the Indexers, such as a syslog listener, shows **Failing**
 2. Read what the removal does: **Dependents** (content outside the pack that uses it), **Removed** (what is deleted with the pack), **Kept** (what stays) and the Indexes the pack writes to. If it may have changed, select **Assess the impact again** under **More actions**.
 3. Select **Uninstall** and confirm.
 
-To remove several packs, select their rows and **Uninstall selected**. They are removed one at a time, and removal stops at the first error. Atlas Essentials always stays installed.
+To remove several packs, select their rows and **Uninstall selected**. They are removed one at a time, and removal stops at the first error. Security Platform Essentials always stays installed.
 
 Data already stored stays in its Index and follows the Index's retention.
 
@@ -188,7 +188,7 @@ Someone with only `packs:read` sees every control greyed out, with **You have re
 | **This revision's archive is not retained, so it cannot be restored.** | Atlas no longer keeps that revision's archive. | Configure or upgrade from the current revision. |
 | **Finish or recover the pending pack operation first.** | An earlier change has not finished. | Wait, or recover the pending operation on **Packs**. |
 | **Removal is blocked** | Another pack, a report schedule or a Detection Rule outside the pack uses its content. | Remove what the sheet names first. |
-| **Atlas essentials is the default pack and can't be uninstalled.** | Every realm keeps Atlas Essentials. | Configure or upgrade it instead. |
+| **Security Platform Essentials is the default pack and can't be uninstalled.** | Every realm keeps Security Platform Essentials. | Configure or upgrade it instead. |
 | **Finish or halt the active rollout before starting another.** | A rollout is already active. | Complete or halt it first. |
 | **The gate is not met** | The rules enabled so far have not met the gate yet. | Wait for the soak time and evidence, or force the promotion with a reason. |
 | **This cannot be done in the current state** after **Edit in pack builder** | The pack was installed before Atlas kept installed archives. | Rebuild the pack in the pack builder with the same identifier and install it as a new version. |
@@ -204,5 +204,5 @@ For a code you copied from an error, see [Error codes](../reference/error-codes.
 
 - [Install a pack](packs.md)
 - [Build a custom pack](build-a-custom-pack.md)
-- [Fix failed events](fix-failed-events.md)
+- [Find and fix partly parsed records](fix-partly-parsed-records.md)
 - [Configure sources](sources.md)

@@ -42,7 +42,7 @@ Select **Open case**, then:
 1. **Title.** What is being investigated, up to 200 characters.
 2. **Description.** What you know so far.
 3. **Priority.** **Low**, **Medium**, **High** or **Critical**. It sets the response target.
-4. **Severity.** **Info**, **Low**, **Medium**, **High** or **Critical**.
+4. **Severity.** **As its alerts**, **Info**, **Low**, **Medium**, **High** or **Critical**. **As its alerts** keeps it at the severity of the worst alert in the case.
 5. **Open case** opens the case and takes you to it.
 
 Cases also start from other places:
@@ -62,7 +62,7 @@ Cases also start from other places:
 | Action | What you choose | What to know |
 | --- | --- | --- |
 | **Assign selected** | The **Owner**: **Unassigned queue**, **Me** or another active user. Then **Assign N cases**. | Assigning grants no access: the owner must be able to read cases. |
-| **Change status** | The **New status**. Closing needs a **Disposition**, **Resolution and actions taken** and **Residual risk and follow-up**; reopening needs a **Reason for reopening**. Then **Move N cases to** the status. | Holds, open required tasks and unreviewed evidence are checked for each case. |
+| **Change status** | The **New status**. Closing needs a **Disposition**, **Resolution and actions taken** and **Residual risk and follow-up**; reopening needs a **Reason for reopening**. **Close their alerts too** is on when you close. Then **Move N cases to** the status. | Holds, open required tasks and unreviewed evidence are checked for each case. |
 | **Archive** | **Archive N cases**. | Only closed cases can be archived. Archived cases leave the list and accept no changes until restored. |
 | **Restore** | **Restore N cases**, when the selection holds an archived case. | Restored cases return to the list with their history. |
 
@@ -102,7 +102,7 @@ The realm can also notify when three quarters of a target is used, and escalate 
 
 1. **Case status.** Moves the case to **Status: open**, **Status: investigating**, **Status: contained** or **Status: closed**.
 2. **Assign.** The owner. Search for a person, or choose yourself. Without access to people's names, choose **Assign to me** or **Unassign**.
-3. **Edit** changes the **Title**, **Description**, **Priority**, **Severity** or **Tags**. The tag `incident` and tags that start with `entity:` belong to risk scoring and cannot be removed.
+3. **Edit** changes the **Title**, **Description**, **Priority**, **Severity** or **Tags**. The tag `incident` and tags that start with `entity:` belong to risk scoring and cannot be removed. With the severity **As its alerts**, the case always has the severity of its worst alert, and **Medium** while it has none.
 4. **Merge**, **Split** and **Archive** regroup the case. See [Merge, split and archive](#merge-split-and-archive).
 5. **Hold investigation** places a hold. See [Place an investigation hold](#place-an-investigation-hold).
 6. **Export evidence package** downloads the case. See [Export a case](#export-a-case).
@@ -147,7 +147,10 @@ When Vela serves your realm, it can propose a change to one case: a new status, 
 1. In **Case status**, choose **Status: closed**.
 2. In **Close case**, choose the **Disposition**.
 3. Enter **Resolution and actions taken** and **Residual risk and follow-up**, each up to 16,384 characters. Say so explicitly when there is no residual risk.
-4. Select **Close case**.
+4. **Close N alerts too** is on: the alerts of the case close with it and take the disposition. Switch it off to leave them as they are. It shows only when an alert of the case is still open and you may close alerts.
+5. Select **Close case**.
+
+Two kinds of alert stay open, and the sheet names them before you close: an alert that is also in another open case, for example **2 of 7 alerts are also in CASE-57 and stay open.**, and an alert this case left out as evidence. **History** says how many alerts closed with the case.
 
 | Disposition | Choose it when |
 | --- | --- |
@@ -190,6 +193,8 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | **Edit**, change the status, close, reopen, tasks, holds, **Merge**, **Reverse grouping** | `cases:update` |
 | **Split** | `cases:update` and `cases:create` |
 | **Assign**, **Assign to me**, **Unassign**, **Assign selected** | `cases:assign` |
+| Close the alerts together with the case | `alerts:close` |
+| See the alerts of a case and the suggested ones | `alerts:read` |
 | Comment | `cases:comment` |
 | **Archive**, **Restore** | `cases:delete` |
 | See owner names and choose another owner | `users:read` |

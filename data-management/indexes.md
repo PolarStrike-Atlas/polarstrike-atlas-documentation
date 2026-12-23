@@ -26,7 +26,7 @@ Open **Indexes** under **Data Management**. Type part of a name or description i
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-indexes-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-indexes.webp" alt="The Indexes page: a search box, the Type filter, the Create index button and the Indexes with their description, retention, storage stages and last change"></picture><figcaption><p>Indexes lists every Index in the realm. Badges mark the system and retired Indexes.</p></figcaption></figure>
 
 1. **Request cryptographic erase**: destroy the realm's Control Plane key and the encryption keys on every Indexer, so that none of its stored data can be read again. A second administrator must approve. See [Delete an Index](#delete-an-index).
-2. **Retired**: marks `main`, `security` or `alerts` in a realm that held them before they were retired. See [Retired Indexes](#retired-indexes).
+2. **Retired**: marks `main` or `security` in a realm that held them before they were retired. See [Retired Indexes](#retired-indexes).
 3. **System**: marks a built-in Index. **Read-only** and **Legal hold** badges appear beside a name when either applies.
 
 Select a row to open the Index. **Tiering** shows the storage stages in use, for example `W7 | C30 | F90` for Warm after 7 days, Cold after 30 and Frozen after 90. **None** means data stays in the first stage until it is deleted.
@@ -35,13 +35,25 @@ Each row also has **Edit**, **Duplicate**, **Open in Discover** and **Delete**. 
 
 | Badge | Indexes | What you can do with them |
 | --- | --- | --- |
-| **System** | `internal`, `metrics` and `audit` | Receive platform Telemetry. Cannot be edited, deleted or made read-only. You can duplicate them. |
-| **Retired** | `main`, `security` and `alerts`, in a realm that held them | Take no new records and stay read-only. You can search and delete them. |
+| **System** | `internal`, `metrics` and `audit` | Receive what the platform writes about itself. Cannot be edited, deleted or made read-only. You can duplicate them. |
+| **Retired** | `main`, `security`, `access` and `alerts`, in a realm that held them | Take no new records and stay read-only. You can search and delete them. |
 | None | Indexes you or a pack created, for example `windows` from the Windows pack | Everything on this page |
+
+### System Indexes
+
+| Index | What it holds | Kept for |
+| --- | --- | --- |
+| `internal` | What the Control Plane, Nodes, Indexers and products report about themselves | 14 days |
+| `metrics` | Their measurements | 1 year |
+| `audit` | What people did, changed, searched or were refused | 1 year |
+
+What an application finds or decides, alerts and their history included, is kept in no Index. Atlas shows its alerts on the **Alerts** page.
+
+None of them counts toward your license. Every record carries a code. See [Records of the platform](/docs/platform/reference/platform-records.md).
 
 ### Retired Indexes
 
-Earlier releases had three more built-in Indexes: `main`, `security` and `alerts`. Every product integration now writes to its own pack's Index, and alerts live on **Alerts**. In a realm that held them, each one is read-only: Indexers refuse new records for it, and Node routes skip it. What it holds stays searchable until you delete the Index.
+Earlier releases had four more built-in Indexes. `main` and `security` held product data: every product integration now writes to its own pack's Index, and Indexers refuse new records for these two names. `access` held who searched which data, which is now in `audit`, and `alerts` held every change of an alert, which no Index keeps now. In a realm that held them, each one is read-only and Node routes skip it. What it holds stays searchable until you delete the Index. Once it is deleted, you can use the name `access` or `alerts` for an Index of your own.
 
 ## Open an Index
 
@@ -105,7 +117,7 @@ Records under a legal hold are kept past retention.
 
 ## Make an Index read-only
 
-A read-only Index stays searchable, but nothing writes to it: sources, HTTP collectors, failed event replays, pack installs and Node routes stop writing.
+A read-only Index stays searchable, but nothing writes to it: sources, HTTP collectors, pack installs and Node routes stop writing.
 
 1. Open the Index. Under **Writing** on **Overview**, select **Make read-only**.
 2. Enter the **Reason**. It is kept in the Index's history and the audit trail.

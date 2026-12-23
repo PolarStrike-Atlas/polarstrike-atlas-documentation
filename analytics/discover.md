@@ -2,7 +2,7 @@
 description: "Search stored Telemetry and Security Events with StrikeQL in Discover: choose what to search and when, read the records and the histogram, build the query from values, and follow new records in Real Time."
 tags: [Discover, Search, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-08"
+updatedAt: "2026-12-18"
 ---
 
 # Search events in Discover
@@ -44,7 +44,7 @@ A query is a filter, such as this one:
 
 {% code title="Windows Data View | successful interactive sign-ins, without computer accounts" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id = 4624 AND NOT actor.user.name = "*$" AND NOT logon_type_id IN (0, 5)
+metadata.log_source = "Security" AND metadata.event_code = "4624" AND NOT user.name = "*$" AND NOT logon_type_id IN (1, 5)
 ```
 {% endcode %}
 
@@ -129,8 +129,8 @@ A query with a pipeline returns a table instead of records:
 
 {% code title="Windows Data View | the ten most frequent System event IDs" %}
 ```strikeql
-winlog.channel = "System"
-| stats count by winlog.event_id
+metadata.log_source = "System"
+| stats count by metadata.event_code
 | sort -count
 | head 10
 ```

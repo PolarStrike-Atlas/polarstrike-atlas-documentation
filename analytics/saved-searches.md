@@ -2,7 +2,7 @@
 description: "Save a Discover search, give it parameters, run it again, share it with people and groups, and go back to an earlier version."
 tags: [Saved searches, Discover, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-18"
 ---
 
 # Save and run searches
@@ -88,7 +88,7 @@ A parameter lets one saved search serve many values, such as one host at a time.
 
 {% code title="Windows Data View | failed sign-ins on the host the $host parameter names" %}
 ```strikeql
-winlog.channel = "Security" AND winlog.event_id IN (4625, 4771) AND device.hostname:$host
+metadata.log_source = "Security" AND metadata.event_code IN ("4625", "4771") AND device.hostname:$host
 ```
 {% endcode %}
 

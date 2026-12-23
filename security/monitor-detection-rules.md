@@ -2,7 +2,7 @@
 description: "Read the Detection Rules list and its health, filter it, act on several rules at once, and use Detection health to fix what keeps rules from detecting, cause by cause."
 tags: [Detection Rules, Health, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-18"
 ---
 
 # Monitor and manage Detection Rules
@@ -133,7 +133,7 @@ A note above the table says when you see less than everything, for example **Sou
 
 ## Rules from packs
 
-A pack installs its rules with the origin **Pack**, for example the Windows pack and the Linux SSH authentication pack. Its rules read the Index you chose when you installed the pack. A pack rule changes only with its pack: to adapt one, open it and select **Clone as draft**. See [Install a pack](../data-ingest/packs.md).
+A pack installs its rules with the origin **Pack**, for example the Windows pack and the OpenSSH pack. Its rules read the Index you chose when you installed the pack. A pack rule changes only with its pack: to adapt one, open it and select **Clone as draft**. See [Install a pack](../data-ingest/packs.md).
 
 A rule that Forecast delivered keeps its package origin. When Forecast withdraws the package of a live rule, the rule shows **Recall requested**: decide whether it should keep running. See [Working with other products](../working-with-other-products.md).
 
