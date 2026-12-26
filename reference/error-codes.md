@@ -2,7 +2,7 @@
 description: "Look up an Atlas error code you copied with Copy error details: what it means in plain words and the page that explains the fix."
 tags: [Atlas, Reference, Errors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-16"
+updatedAt: "2026-12-24"
 ---
 
 # Error codes
@@ -26,7 +26,7 @@ Most refusals use a few shared codes. The sentence the Console shows tells you t
 | --- | --- | --- |
 | `VALIDATION_001` | A value is outside what Atlas accepts, for example more than 500 alerts in one bulk action, or fewer than 1 or more than 100 records added as evidence. The message names the value and the limit. | Correct the value and try again. |
 | `CONFLICT` | The record changed after you opened it, or its state does not allow the action, for example acknowledging an alert that is no longer open. | Reload the page, check the record, then repeat the action. |
-| `NOT_FOUND` | The record does not exist in this realm, or you may not know that it exists. | Check the realm you are working in. |
+| `NOT_FOUND` | The record does not exist in this tenant, or you may not know that it exists. | Check the tenant you are working in. |
 | `FORBIDDEN` | Your roles do not hold the permission. | Ask an administrator for the permission named on the [Permissions](permissions.md) page. |
 | `LIST_SORT_INVALID`, `LIST_ORDER_INVALID` | A list was asked for a sort it does not offer. | Reload the list; pick a column the list can sort by. |
 | `LIST_CURSOR_INVALID` | The link to a later page of a list is no longer valid, for example after the sort changed. | Go back to the first page. |
@@ -45,11 +45,10 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `DASHBOARD_VIEW_ONLY` | The dashboard is shared with you for viewing only. | [Use dashboards](../analytics/dashboards.md) |
 | `DASHBOARD_OWNER_REQUIRED` | Only the owner can share or delete the dashboard. | [Use dashboards](../analytics/dashboards.md) |
 | `DASHBOARD_REFERENCED_BY_REPORTS` | A report schedule renders this dashboard, so it cannot be deleted. | [Use dashboards](../analytics/dashboards.md) |
-| `DASHBOARD_NOT_REALM_VISIBLE` | A realm default must be visible to the whole realm. | [Use dashboards](../analytics/dashboards.md) |
-| `DASHBOARD_DEFAULT_RESTRICTED` | Only the owner or a realm administrator can set the realm default. | [Use dashboards](../analytics/dashboards.md) |
-| `DASHBOARD_ALREADY_DEFAULT` | The dashboard already is the realm default. | [Use dashboards](../analytics/dashboards.md) |
+| `DASHBOARD_NOT_REALM_VISIBLE` | A tenant default must be visible to the whole tenant. | [Use dashboards](../analytics/dashboards.md) |
+| `DASHBOARD_DEFAULT_RESTRICTED` | Only the owner or a tenant administrator can set the tenant default. | [Use dashboards](../analytics/dashboards.md) |
+| `DASHBOARD_ALREADY_DEFAULT` | The dashboard already is the tenant default. | [Use dashboards](../analytics/dashboards.md) |
 | `DASHBOARD_NO_EARLIER_VERSION` | The dashboard has only one version, so there is nothing to go back to. | [Use dashboards](../analytics/dashboards.md) |
-| `DASHBOARD_BUILTIN_READ_ONLY` | An older built-in dashboard stays read-only until the Security Platform Essentials pack manages it. | [Use dashboards](../analytics/dashboards.md) |
 | `DISCOVER_READ_NOT_GRANTED` | Your roles do not grant `discover:read`. | [Search events in Discover](../analytics/discover.md) |
 | `DISCOVER_READ_DENIED` | One of your roles explicitly denies `discover:read`. | [Search events in Discover](../analytics/discover.md) |
 | `DISCOVER_ACCOUNT_INACTIVE` | Your account is disabled or must change its password first. | [Search events in Discover](../analytics/discover.md) |
@@ -70,14 +69,11 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `SAVED_SEARCH_EDIT_DENIED` | You can read the search but may not change it. | [Save and run searches](../analytics/saved-searches.md) |
 | `SAVED_SEARCH_OWNER_REQUIRED` | Only the owner may change sharing or delete the search. | [Save and run searches](../analytics/saved-searches.md) |
 | `SAVED_SEARCH_PARAMETERS_INVALID` | A stored parameter value no longer matches the parameter's type. | [Save and run searches](../analytics/saved-searches.md) |
-| `SAVED_SEARCH_SCHEDULE_OWNER_UNAUTHORIZED` | The schedule owner lost their account, realm access, permission or share. The schedule paused. | [Schedule a saved search](../analytics/schedule-a-saved-search.md) |
+| `SAVED_SEARCH_SCHEDULE_OWNER_UNAUTHORIZED` | The schedule owner lost their account, tenant access, permission or share. The schedule paused. | [Schedule a saved search](../analytics/schedule-a-saved-search.md) |
 | `SAVED_SEARCH_SCHEDULE_CHANGED` | The schedule was switched off, changed or removed after the run was queued. | [Schedule a saved search](../analytics/schedule-a-saved-search.md) |
-| `SAVED_SEARCH_SCHEDULE_UNSUPPORTED` | No product in this deployment runs schedules for this kind of search. | [Schedule a saved search](../analytics/schedule-a-saved-search.md) |
+| `SAVED_SEARCH_SCHEDULE_UNSUPPORTED` | Nothing in this deployment runs schedules for this kind of search. | [Schedule a saved search](../analytics/schedule-a-saved-search.md) |
 | `REPORT_EXECUTION_IDENTITY_REQUIRED` | Nobody has approved the report yet. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
-| `REPORT_OWNER_INACTIVE` | The owner's account is disabled, deleted or must change its password. The report paused. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
-| `REPORT_OWNER_ACCESS_REVOKED` | The owner can no longer search in this realm. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
-| `REPORT_SERVICE_ACCOUNT_UNAVAILABLE` | The service account is disabled, expired or can no longer search. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
-| `REPORT_PAUSE_REQUIRED` | Who the report runs as changes only while the report is paused. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
+| `REPORT_PLATFORM_GRANT_UNAVAILABLE` | The access the report was approved with no longer holds. The report paused. Review and resume it. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
 | `REPORT_RUN_IN_PROGRESS` | The report is rendering or delivering right now. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
 | `REPORT_RETIRED` | The report is retired. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
 | `REPORT_NOTHING_TO_RETRY` | Every recipient received the report, or the run had no recipients. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
@@ -89,12 +85,11 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 
 | Code | What it means | Read |
 | --- | --- | --- |
-| `CASE_ATTACHMENT_TOO_LARGE` | The file is larger than 64 MiB. | [Collect and review case evidence](../security/case-evidence.md) |
-| `DETECTION_RULE_REVIEW_SEPARATION` | The realm requires an independent reviewer, and you wrote or submitted this version. | [Review and deploy a Detection Rule version](../security/detection-rule-details.md) |
+| `DETECTION_RULE_REVIEW_SEPARATION` | The tenant requires an independent reviewer, and you wrote or submitted this version. | [Review and deploy a Detection Rule version](../security/detection-rule-details.md) |
 | `INDEXER_QUERY_001` | An Indexer refused or failed the query while a rule ran or was tested. | [Create a Detection Rule](../security/detection-rules.md) |
 | `EXCHANGE_RECEIVER_UNAVAILABLE` | Forecast did not answer a question asked from a case. Select **Send again** later. | [Manage cases](../security/cases.md) |
 | `INTELLIGENCE_REQUEST_SUBJECT_INVALID`, `INTELLIGENCE_REQUEST_QUESTION_TOO_LONG` | The value or the question is empty, malformed or too long. Correct it and ask again. | [Manage cases](../security/cases.md) |
-| `VELA_PROPOSAL_NOT_PENDING` | The proposal was already decided or has expired. Reload the list. | [Approve or reject a Vela proposal](/docs/vela/atlas/decide-a-proposal.md) |
+| `APPROVAL_NOT_PENDING`, `APPROVAL_EXPIRED` | The proposal was already decided or has expired. Reload the list. | [Approve or reject a Vela proposal](/docs/vela/atlas/decide-a-proposal.md) |
 | `VELA_PROPOSAL_INVALID` | The stored proposal no longer matches what Atlas accepts. Reject it and ask Vela to propose the change again on the case. | [Approve or reject a Vela proposal](/docs/vela/atlas/decide-a-proposal.md) |
 | `CASE_CHANGED` | Vela proposed against an older state of the case. Ask it to propose again from the current case. | [Approve or reject a Vela proposal](/docs/vela/atlas/decide-a-proposal.md) |
 | `CASE_NOT_EDITABLE` | An archived or merged case keeps its history and cannot change. | [Approve or reject a Vela proposal](/docs/vela/atlas/decide-a-proposal.md) |
@@ -104,7 +99,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `RISK_SETTINGS_OUT_OF_RANGE` | A risk scoring value is outside its bounds. The message names the first one, for example the notable threshold or the decay days. | [Tune risk scoring](../security/risk-scoring.md) |
 | `RISK_SETTINGS_CHANGED` | Risk scoring changed after you opened it. Reload it and apply your changes again. | [Tune risk scoring](../security/risk-scoring.md) |
 | `RISK_CONTRIBUTION_INVALID` | A manual contribution has an empty or too long value or reason, points out of range, an unknown severity, an expiry that is not in the future or too far away, or an entity of another type. | [Add a manual risk contribution](../security/add-risk-contribution.md) |
-| `RISK_CANONICAL_ENTITY_NOT_FOUND` | No entity in this realm has that identity. | [Add a manual risk contribution](../security/add-risk-contribution.md) |
+| `RISK_CANONICAL_ENTITY_NOT_FOUND` | No entity in this tenant has that identity. | [Add a manual risk contribution](../security/add-risk-contribution.md) |
 | `RISK_CONTRIBUTION_NOT_MANUAL` | Only a manual contribution can be withdrawn. Close the alert or tune its Detection Rule instead. | [Triage entity risk](../security/risk.md) |
 | `RISK_NOTABLE_CLOSED` | A closed notable cannot be acknowledged. | [Triage entity risk](../security/risk.md) |
 | `RISK_QUERY_INVALID` | A risk list filter is invalid: an unknown entity type or notable status, or search text that is too long. | [Triage entity risk](../security/risk.md) |
@@ -130,7 +125,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | --- | --- | --- |
 | `COLLECTOR_NAME_TAKEN` | Another HTTP collector already has this name. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_FIELDS_REQUIRED` | The name or the destination Index is missing. | [Configure sources](../data-ingest/sources.md) |
-| `COLLECTOR_NOT_FOUND` | The HTTP collector does not exist in this realm. | [Configure sources](../data-ingest/sources.md) |
+| `COLLECTOR_NOT_FOUND` | The HTTP collector does not exist in this tenant. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_TOKEN_INVALID` | The sender's token is wrong, or the HTTP collector was deleted. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_NO_RECORDS` | The batch the sender posted contained no records. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_BODY_INVALID` | The batch is neither JSON nor UTF-8 text. | [Configure sources](../data-ingest/sources.md) |
@@ -154,22 +149,12 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `ATLAS_SOURCE_REASSIGNMENT_IN_PROGRESS` | A move to another collector is already in progress. | [Configure sources](../data-ingest/sources.md) |
 | `ATLAS_SOURCE_VERSION_CONFLICT` | Someone changed the source while you worked on it. Reload it. | [Configure sources](../data-ingest/sources.md) |
 
-### Parsing and parser rollouts
+### Parsing
 
 | Code | What it means | Read |
 | --- | --- | --- |
-| `PIPELINE_ROLLOUT_NOT_CANCELLABLE` | The parser rollout can no longer be cancelled. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
-| `PIPELINE_ROLLOUT_SUPERSEDED` | A newer parser rollout replaced this one. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
-| `PIPELINE_ROLLOUT_PREVIEW_STALE`, `PIPELINE_ROLLOUT_TARGET_CHANGED` | The Indexers the rollout reaches changed after the preview. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
-| `PIPELINE_EVALUATION_REQUIRED` | The new parser version has not been tested against sample events yet. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
-| `PIPELINE_EVALUATION_NEW_FAILURES` | The test found events that the new version fails to read. A rollout waits until the newest test finds none. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
-| `PIPELINE_EVALUATION_STALE` | The active parser version changed after the test. Test again. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
-| `PIPELINE_DEFINITION_INVALID` | A processor or routing rule in a parser draft is invalid. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
+| `PIPELINE_DEFINITION_INVALID` | A processor or routing rule of a parser is invalid. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PIPELINE_DEFINITION_TOO_LARGE` | The parser definition is larger than 256 KiB. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
-| `PIPELINE_VERSION_ALREADY_ACTIVE` | That parser version is already active. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
-| `PIPELINE_SCHEMA_VERSION_NOT_ACTIVE` | The event schema version the parser uses is not active. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
-| `PIPELINE_PACK_OWNED` | The parser belongs to an installed pack. Change it through the pack. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
-| `PIPELINE_ACTIVATED` | A parser version that was rolled out cannot be deleted. | [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md) |
 
 ### Packs
 
@@ -177,11 +162,10 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | --- | --- | --- |
 | `PACK_ALREADY_INSTALLED` | The same version is already installed. | [Install a pack](../data-ingest/packs.md) |
 | `PACK_DOWNGRADE` | The archive is older than the installed version. | [Install a pack](../data-ingest/packs.md) |
+| `PACK_OLDER_THAN_BUILT_IN` | The catalog of the Control Plane has a newer version of the pack than the archive. | [Install a pack](../data-ingest/packs.md) |
 | `PACK_DEPENDENCY_MISSING` | A pack this one needs is not installed. | [Install a pack](../data-ingest/packs.md) |
-| `PACK_SIGNATURE_REQUIRED` | The realm accepts only signed packs, and the archive is unsigned. | [Install a pack](../data-ingest/packs.md) |
-| `PACK_PUBLISHER_UNTRUSTED` | The archive is signed by a publisher the realm does not trust. | [Install a pack](../data-ingest/packs.md) |
-| `PACK_SIGNATURE_INVALID` | The signature does not match the archive. | [Install a pack](../data-ingest/packs.md) |
-| `PACK_UPLOAD_TOO_LARGE` | The archive is larger than 256 MiB. | [Install a pack](../data-ingest/packs.md) |
+| `PACK_SIGNATURE_REQUIRED` | The tenant accepts only signed packs, and the archive is unsigned. | [Install a pack](../data-ingest/packs.md) |
+| `PACK_SIGNATURE_INVALID` | The archive was changed after it was signed, or PolarStrike did not sign it. | [Install a pack](../data-ingest/packs.md) |
 | `PACK_ZIP_INVALID`, `PACK_MANIFEST_MISSING`, `PACK_MANIFEST_INVALID` | The file is not a valid pack archive. | [Install a pack](../data-ingest/packs.md) |
 | `PACK_INPUT_KIND_UNSUPPORTED` | The archive declares an input type that no Node or Indexer can receive. | [Install a pack](../data-ingest/packs.md) |
 | `PACK_URL_HTTPS_REQUIRED` | The pack URL does not use HTTPS. | [Install a pack](../data-ingest/packs.md) |
@@ -192,8 +176,8 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `PACK_DRAFT_OPEN` | Another draft already continues this installed pack. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PACK_DRAFT_VERSIONS_FULL` | The draft already keeps 500 versions. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PACK_REALM_AUTHORED_SIGNED` | A pack built in the pack builder carries a signature. Such packs are never signed. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
-| `PACK_AUTHORING_REALM_MISMATCH` | The pack was built in another realm. Build it in this realm's pack builder to install it here. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
-| `PACK_REALM_AUTHORED_DISALLOWED` | The realm's **Pack trust** setting does not allow packs built in the pack builder. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
+| `PACK_AUTHORING_REALM_MISMATCH` | The pack was built in another tenant. Build it in this tenant's pack builder to install it here. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
+| `PACK_REALM_AUTHORED_DISALLOWED` | The tenant's **Pack trust** setting does not allow packs built in the pack builder. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PACK_BUILDER_SOURCE_UNEXPECTED` | The archive carries pack builder source, but it was not built in a pack builder. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PACK_BUILDER_SOURCE_INVALID` | The pack builder source inside the archive is unreadable, too large or damaged. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
 | `PACK_ARCHIVE_NOT_RETAINED` | The pack was installed before Atlas kept pack archives, so it cannot be downloaded or opened in the pack builder. | [Build a custom pack](../data-ingest/build-a-custom-pack.md) |
@@ -218,7 +202,9 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `COST_BUDGET_CHANGED` | Someone changed the budget after you opened it. Reload it and apply your change again. | [Track cost and capacity](../data-management/cost-and-capacity.md) |
 | `PACK_MANAGED_ASSET` | A pack manages the Data View. Duplicate it to change a copy you own. | [Manage Data Views](../data-management/data-views.md) |
 | `INDEXER_ENROLLMENT_IN_PROGRESS` | Another enrollment with this token is running. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_ENROLLMENT_FAILED` | The Indexer could not finish enrolling. | [Manage Indexers](../data-management/indexers.md) |
+| `INDEXER_COMPONENT_MISMATCH` | The token was made for another Indexer than the installed one. Make a token for this one. | [Manage Indexers](../data-management/indexers.md) |
+| `INDEXER_NAME_IN_USE` | Another Indexer already has this name. Choose another name and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
+| `INDEXER_ADDRESS_LOCAL` | Only the computer of the Indexer understands the address it gives. Set a public address and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEXER_REVOKED` | The Indexer's identity is revoked. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEXER_IDENTITY_RECOVERY_REQUIRED` | The Indexer's identity expired and must be recovered. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEXER_RENEWAL_IN_PROGRESS` | A certificate renewal is already running. | [Manage Indexers](../data-management/indexers.md) |
@@ -226,7 +212,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `INDEXER_STORAGE_KEY_CUSTODY_UNAVAILABLE` | The service that keeps storage keys did not answer. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_READ_ONLY` | Something tried to write to a read-only Index. | [Manage Indexes](../data-management/indexes.md) |
-| `INDEX_READ_ONLY_REFUSED` | A system Index cannot be made read-only, and a retired Index (`main`, `security`) cannot be made writable. | [Manage Indexes](../data-management/indexes.md) |
+| `INDEX_READ_ONLY_REFUSED` | A system Index cannot be made read-only. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_RETENTION_PREVIEW_REQUIRED`, `INDEX_RETENTION_PREVIEW_STALE` | Retention was changed without a current preview. Preview the change again. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_MUTATION_PENDING` | A redaction, deletion or hold change on the Index is still running. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_MUTATION_SCOPE_CHANGED` | The Indexers that hold the Index changed during the action. | [Manage Indexes](../data-management/indexes.md) |

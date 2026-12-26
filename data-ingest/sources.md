@@ -2,7 +2,7 @@
 description: "See what sends data to Atlas on the Collection page, take a governed source from draft to its first stored event, receive events over HTTP, and pause, move, quarantine or retire a source."
 tags: [Sources, Data Ingest, Collector, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-24"
 ---
 
 # Configure sources
@@ -30,7 +30,7 @@ The quickest way to collect a known data source is to install its pack: the pack
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-sources-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-sources.webp" alt="The Sources tab of Collection: a search box, Lifecycle, Readiness and Type filters, the New source draft button and five sources with their lifecycle, readiness and health"></picture><figcaption><p>The Sources tab lists every governed source and how far it is from collecting.</p></figcaption></figure>
 
-1. **Sources**: the first tab of **Collection**, with every governed source in the realm. **Search sources** above the list finds a source by its name or its destination Index.
+1. **Sources**: the first tab of **Collection**, with every governed source in the tenant. **Search sources** above the list finds a source by its name or its destination Index.
 2. **Lifecycle**: narrows the list. **Readiness** and **Type** work the same way. Each filter is a checklist; choose one or more values.
 3. **New source draft**: starts a new source. See [Create a source draft](#create-a-source-draft).
 4. **Proxy access logs**: a source, with its **Type**, where it **Receives at**, its **Lifecycle**, **Readiness** and **Health**. Select a source's name to open its page, where you configure, test and activate it.
@@ -108,7 +108,7 @@ A draft creates no collection, exposes no secret and sends nothing to an Indexer
 | **Pipeline health** | No schema drift. |
 | **First accepted event** | An Indexer confirmed that it stored an event from this source. |
 
-**Health issues** lists problems Atlas detected, such as a silent or delayed collector. Select **Raise issue** to record one it did not catch. Open an issue to acknowledge it, waive it for a set time, or verify that it recovered. **Replay** collects a bounded window of history the collector still holds again: select **Inspect retained scope**, review what was found, enter an **Operational reason** and select **Start bounded replay**.
+**Health issues** lists problems Atlas detected, such as a silent or delayed collector. Select **Raise issue** to record one it did not catch. Open an issue to acknowledge it, waive it for a set time, or verify that it recovered. **Replay** collects a bounded window of history the collector still holds again: select **Inspect retained scope**, review what was found, enter an **Operational reason** and select **Start replay**.
 
 ## Configure a source
 
@@ -117,7 +117,7 @@ A draft creates no collection, exposes no secret and sends nothing to an Indexer
 On the source's page, select **Configure**.
 
 1. **Destination index**: the Index the source writes to.
-2. **Pipeline version**: the parser version that reads the events. The list offers the versions that write to the chosen Index. Parsers come from packs: install the source's pack, or build one. See [Build a custom pack](build-a-custom-pack.md).
+2. **Pipeline version**: the parser version that reads the events. The list offers the parsers that write to the chosen Index now. Parsers come from packs: install the source's pack, or build one. See [Build a custom pack](build-a-custom-pack.md).
 3. **Create testing version**: saves the configuration as a new testing version. Nothing collects for production yet.
 
 Further down the sheet:
@@ -131,7 +131,7 @@ Further down the sheet:
 
 From **Next step**, or from **Connection tests** and **Sample evaluations** on the page:
 
-- **Test connection** runs a short test on the assigned collector. Choose the **Network policy** (public addresses only, or also the realm's own networks) and the **Probe timeout**, give a **Reason** and select **Run connection test**. The result appears under **Connection tests**.
+- **Test connection** runs a short test on the assigned collector. Choose the **Network policy** (public addresses only, or also the tenant's own networks) and the **Probe timeout**, give a **Reason** and select **Run connection test**. The result appears under **Connection tests**.
 - **Evaluate sample** runs 1 to 100 sample records, pasted as JSON objects, through the chosen parser and schema. Enter a **Reason** and select **Evaluate sample**. The result shows how many records Atlas **Would store**, **Would drop** or **Would quarantine**, and lets you open each record to see what the parser made of it. Nothing is stored, and the sample values are not kept.
 
 An HTTP push source needs no connection test: its first stored event proves the connection.
@@ -167,7 +167,7 @@ On the source's page, select **More source actions** (the button with three dots
 | **Move to another collector** | Moves an active source to another collector Node in one step. Choose the destination collector, review the impact, give a reason and select **Move source**. |
 | **Pause collection** | Stops collecting but keeps the configuration, position and evidence. Resume with **Reactivate**. |
 | **Quarantine source** | Withdraws a suspect source from collection and switches off its HTTP receiver. Nothing already collected is deleted. Review the rules, findings and reports that used the source before you release it. A quarantined source shows **Release from quarantine** here; release returns it to **Paused**. |
-| **Retire source** | Ends collection for good. Its history and evidence stay. |
+| **Retire source** | Ends collection for good. Its history stays as long as the [audit trail](../data-management/indexes.md#change-retention) is kept. |
 
 An HTTP push source also has **Rotate sender credential**: it stops the old token at once and shows a new one a single time.
 
@@ -186,12 +186,12 @@ Open the **HTTP collectors** tab of **Collection**.
 3. **URL**: the address every HTTP collector receives at. The token is never part of it.
 4. **Switched off**: this collector refuses events until someone switches it on again.
 
-Select a row to open its actions. **Switch off** stops accepting events without removing the collector; a switched-off collector offers **Switch on** instead. **Delete** removes it: its token stops working at once, and a pack that created it does not bring it back on later upgrades. Tick several rows and select **Delete selected** to remove them together.
+Select a row to open its actions. **Switch off** stops accepting events without removing the collector; a switched-off collector offers **Switch on** instead. **Replace token** gives the collector a new token and shows it once; the present one stops working at once, so give the new one to every sender. **Delete** removes it: its token stops working at once, and a pack that created it does not bring it back on later upgrades. Tick several rows and select **Delete selected** to remove them together.
 
 The sender posts each batch to the **URL** with the token as a bearer token in the request's authorization header, and may compress the batch with gzip. A batch is a JSON array (one record per element), one JSON object, or text with one record per line. One batch holds at most 10,000 records and 25 MiB. Atlas accepts a batch once it is stored durably, which can be before it is searchable.
 
 {% hint style="danger" %}
-The token lets anyone write to the collector's Index. Keep it secret. If it leaks, delete the collector (or, for a governed HTTP push source, use **Rotate sender credential**).
+The token lets anyone write to the collector's Index. Keep it secret. If it leaks or gets lost, use **Replace token** (for a governed HTTP push source, **Rotate sender credential**).
 {% endhint %}
 
 ## Who can do what
@@ -201,7 +201,7 @@ The token lets anyone write to the collector's Index. Keep it secret. If it leak
 | See sources, their pages and history | `collector_sources:read` |
 | Create, configure, test, activate, pause, quarantine, release, move, recover, replay or retire a source | `collector_sources:manage` |
 | See the HTTP collectors tab | `collectors:read` |
-| Switch an HTTP collector off or on, or delete it | `collectors:manage` |
+| Switch an HTTP collector off or on, replace its token, or delete it | `collectors:manage` |
 | Choose a destination Index | `indexes:read` |
 | Store a credential a source needs | `secrets:manage` |
 

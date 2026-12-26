@@ -2,7 +2,7 @@
 description: "The pack format, file by file and field by field: the archive, the manifest, inputs, install settings, Indexes and the original event. Write a pack by hand in any editor, zip it, and import it."
 tags: [Packs, Pack format, Parsing, Normalization, Reference, Atlas]
 publishedAt: "2026-12-16"
-updatedAt: "2026-12-16"
+updatedAt: "2026-12-24"
 ---
 
 # Pack format
@@ -134,7 +134,7 @@ There is no limit on how many log types, event map rows, dashboards, Detection R
 | `install_settings` | No | What an installer chooses. See [Install settings](#install-settings). |
 | `indexes` | No | Indexes the pack creates. See [Indexes](#indexes). |
 | `contents` | Yes | The files the pack installs, by kind, as paths or `*.json` patterns: `log_types`, `event_maps`, `data_views`, `dashboards`, `detection_rules`, `saved_searches`, `reports`, `lookups`, `macros`, `models`. |
-| `requires` | No | What the pack needs: `control_plane` and `indexer` version ranges, and `packs`, each pack `id` it needs installed first with its version range. |
+| `requires` | No | What the pack needs: `control_plane` and `indexer` version ranges, and `packs`, each pack `id` it needs installed first with its version range. After an update, a pack that needs the new version of the Control Plane can be installed 14 days after every Control Plane and Indexer has it, because until then the update can be taken back. |
 | `superseded_by` | No | The `id` of the pack that replaces this one for new installations. |
 | `signature`, `sha256` | No | Written by PolarStrike's release process on signed packs. Leave them out of a pack you write. |
 
@@ -188,7 +188,9 @@ No collector reads `flow`, `snmp_trap`, `otlp`, `database` or `gelf` inputs yet.
 
 `units` and `identifiers` pick the journal entries a `journald` input reads: an entry is read when it is in one of the `units`, its `_SYSTEMD_UNIT`, or has one of the `identifiers`, its `SYSLOG_IDENTIFIER`. A program that logs through syslog(3) and runs in no unit of its own, such as `sudo` or `su`, is picked by its identifier. With neither, the whole journal is read. Each list holds up to 64 values, and an identifier has no `=`. `max_priority` then keeps the entries whose `PRIORITY` is that number or lower.
 
-`start_at_end` says where an input's first read starts: `true` (the default) with new events, `false` with the oldest events the source still holds. It applies to `file`, `windows_event_log`, `journald`, `macos_unified_log` and `http_api` inputs. A later read always continues where the last one stopped, and a file that appears later is read from its start.
+`start_at_end` says where an input's first read starts: `true` (the default) with new events, `false` with the oldest events the source still holds. It applies to `file`, `windows_event_log`, `journald`, `macos_unified_log` and `http_api` inputs. A later read always continues where the last one stopped, and a file that appears later is read from its start. An `http_api` input that starts with new events starts behind the first answer of the source, so its request must ask for recent events.
+
+`interval_seconds` is the time between two requests to an HTTP API. An answer that holds as many records as `query` asks for, in `limit`, `maxResults`, `per_page`, `page_size`, `pageSize` or `$top`, is followed by the next request at once, so a busy source does not fall behind.
 
 `records_pointer` splits a list of records into events before any log type reads them, so every event has its own `raw_data`. Without it, an API response that is a JSON array gives one event for each item, a response of lines one for each line, an object one for each line, and a Kafka message one event.
 
@@ -233,14 +235,18 @@ Atlas reads the whole archive before it installs anything, and lists every probl
 | Check | What is checked |
 |---|---|
 | Shape | Every file has the keys this reference gives, with the right types and values. |
-| OCSF names | Every class, activity, attribute and value a log type or event map writes is in the OCSF schema Atlas follows. |
+| OCSF names | Every class, activity and attribute a log type or event map writes is in the OCSF schema Atlas follows. An Indexer checks this during the installation. |
 | References | Every path in `contents` exists, every `${key}` names an install setting, every log type an input names exists, every event map a log type names exists, every report names a dashboard of the pack. |
-| Parsing | Every sample in `tests/acceptance.json` runs through its log type, and the stored document is compared with the expected one. |
-| Normalization | Every stored document carries the required OCSF attributes. See [Pack log types](pack-log-types.md). |
-| Content | Every query in the pack's content reads only attributes its log types produce, or attributes OCSF defines. |
-| Indexes | No pack writes to or declares a built-in Index, and only `platform` packs read one. |
+| Content | Every Detection Rule, dashboard, report, Data View, lookup and macro follows the rules it would follow if you saved it in the Console, and every query is valid StrikeQL. |
+| Indexes | No input writes to a built-in Index. |
 
 A pack with an error is not installed. Coverage results, such as events no event map row covers, are shown with the pack and do not stop the installation.
+
+Three things are yours to check, because the import does not:
+
+- That the samples in `tests/acceptance.json` give the documents they expect. The import does not run them. Paste events in the [pack builder](../data-ingest/build-a-custom-pack.md#try-it-on-sample-events) to see how they are parsed.
+- That every document carries the [required attributes](pack-log-types.md#required-attributes).
+- That the queries read attributes the log types write. A query that reads another name is valid and finds nothing.
 
 ## Next steps
 

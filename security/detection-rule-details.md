@@ -2,7 +2,7 @@
 description: "Read a Detection Rule's page, save a draft version, take it through review, deploy it live or staged, roll it back, retire the rule, and read the record of every run."
 tags: [Detection Rules, Versions, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-24"
 ---
 
 # Review and deploy a Detection Rule version
@@ -47,7 +47,7 @@ A rule that a content pack installed belongs to that pack, as the pack's dashboa
 
 A Detection Rule has no owner. The Control Plane runs it with platform access, as it runs report schedules, and enabling or deploying it approves that access with yours. When a platform update retires a permission from a role, rules keep running with the narrower role. Only a change that could widen a role, such as an added permission, stops the rule until someone enables or deploys it again.
 
-**Source** shows **Installed by a content pack**, **Prebuilt**, or **From** and the product that sent the rule, for example Forecast. For **Exceptions**, **Backfills**, **Gap review**, **Data coverage**, **Outcomes** and **Tuning**, see [Tune a Detection Rule](detection-rule-tuning.md).
+**Source** shows **Custom**, **Installed by a content pack**, **Sigma**, or **From** and the technology that sent the rule, for example Forecast. For **Exceptions**, **Backfills**, **Gap review**, **Data coverage**, **Outcomes** and **Tuning**, see [Tune a Detection Rule](detection-rule-tuning.md).
 
 ## Save a draft
 
@@ -85,9 +85,9 @@ To take a draft through review:
 | **Approved** | May be deployed. It stays approved after deployment. |
 | **Rejected** | Final. Save a new draft that addresses the reason. |
 | **Superseded** | Final. A newer draft replaced it before it was deployed. |
-| **Deployed as written** | Came from a trusted path and was deployed without review: rule creation, a pack, a Forecast handoff, or a Sigma import when your realm exempts Sigma imports from review. See [Import Sigma rules](import-sigma-rules.md). |
+| **Deployed as written** | Came from a trusted path and was deployed without review: rule creation, a pack, a Forecast handoff, or a Sigma import when your tenant exempts Sigma imports from review. See [Import Sigma rules](import-sigma-rules.md). |
 
-By default an author may approve their own version, and Atlas records it as self-approved. When your realm requires an independent review, the reviewer must be neither the author nor the submitter. See [Settings](../data-management/settings.md).
+By default an author may approve their own version, and Atlas records it as self-approved. When your tenant requires an independent review, the reviewer must be neither the author nor the submitter. See [Settings](../data-management/settings.md).
 
 ### Compare versions
 
@@ -100,7 +100,7 @@ When the banner reads **Version N is approved**, select **Deploy**. The **Deploy
 1. **Deployment readiness** shows what Atlas checks before the version can run: its data coverage and whether a validation run is required. A **Deployment blocked** message must be resolved first.
 2. Under **Validate this version**, optionally set **History in hours** (1 to 2,160) and **Samples** (1 to 24), and select **Run validation**. It samples past windows without creating alerts.
 3. Choose the **Deployment mode**: **Live | publish alerts**, or **Staged | record signals for observation**.
-4. For a staged deployment, set the **Clean days** (1 to 30), the **Error limit** (1 to 100) and the **Daily output limit**, choose whether to **Promote to live automatically after the clean period**, and enter a **Deployment reason (optional)**. Leave a limit blank to use your realm's default.
+4. For a staged deployment, set the **Clean days** (1 to 30), the **Error limit** (1 to 100) and the **Daily output limit**, choose whether to **Promote to live automatically after the clean period**, and enter a **Deployment reason (optional)**. Leave a limit blank to use your tenant's default.
 5. Select **Deploy live** or **Deploy staged**.
 
 An enabled rule runs the new version from its next window; running windows finish first. Deploying does not enable a disabled rule. A first deployment leaves the rule disabled until you enable it. See [Enable the rule](detection-rules.md#enable-the-rule).
@@ -150,7 +150,7 @@ Each row is one window, newest first. The pager moves through the retained runs.
 3. **Matches** and **Alerts.** The events or rows the query matched, and the alerts the run published.
 4. **Table options**, then **Columns**, adds the hidden columns: **Suppressed**, **Over the limit**, **Signals**, **Revision**, **Attempt**, **Queries**, **Rows scanned** and **Bytes read**.
 
-**Engine work** is how long the query engine worked on the run, and **Error** gives the reason a run failed. Select a failed scheduled or backfill run to open it under **Gap review**. A manual run does not close a failed scheduled window. See [Review a failed window](detection-rule-tuning.md#review-a-failed-window).
+**Engine work** is how long the query engine worked on the run, and **Error** gives the reason a run failed. Select a failed scheduled or backfill run to open it under **Gap review**. When some data could not be searched, the run publishes what it found and says what was missing, and the window runs again until it was complete once or its data is no longer stored. Rules that need all of the data, for example averages and absences, publish nothing until then. A manual run does not close a failed scheduled window. See [Review a failed window](detection-rule-tuning.md#review-a-failed-window).
 
 | Outcome | Meaning |
 | --- | --- |
@@ -185,7 +185,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| The review is refused because the reviewer must be independent | Your realm requires an independent review and you wrote or submitted the version. | Ask another reviewer with `detection_rules:approve`. |
+| The review is refused because the reviewer must be independent | Your tenant requires an independent review and you wrote or submitted the version. | Ask another reviewer with `detection_rules:approve`. |
 | The draft is refused because it has no changes | The draft is identical to the version it was opened from. | Change the definition before saving. |
 | Submit or deploy is refused because the version changed | Another draft replaced it, or it is not approved yet. | Reload **Versions** and act on the current draft. |
 | Deploy is refused while a window runs | A window is running or being retried. | Wait for it to finish, or disable the rule. |
@@ -193,7 +193,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | **Only a version that was approved or deployed can be rolled back to.** | The version was never approved. | Choose an approved or deployed-as-written version. |
 | The rule changed after the page loaded | Someone else changed it. Nothing was changed by your request. | Reload the page and try again. |
 | **This rule is retired; its history is read-only.** | The rule is retired. | Clone it to start a new rule. |
-| **Detection rule not found** | The rule was deleted, or belongs to another realm. | Select **Open Detection Rules**. |
+| **Detection rule not found** | The rule was deleted, or belongs to another tenant. | Select **Open Detection Rules**. |
 
 ## Next steps
 

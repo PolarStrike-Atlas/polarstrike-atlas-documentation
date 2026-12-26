@@ -2,12 +2,12 @@
 description: "Read the Detection Rules list and its health, filter it, act on several rules at once, and use Detection health to fix what keeps rules from detecting, cause by cause."
 tags: [Detection Rules, Health, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Monitor and manage Detection Rules
 
-**Detection Rules** lists every Detection Rule of your realm with its health, so you can see which rules run on schedule, which failed and which never ran. **Detection health** gathers what keeps rules from detecting by cause, such as a field missing from events, and says what fixes each cause.
+**Detection Rules** lists every Detection Rule of your tenant with its health, so you can see which rules run on schedule, which failed and which never ran. **Detection health** gathers what keeps rules from detecting by cause, such as a field missing from events, and says what fixes each cause.
 
 | You want to | Read |
 | --- | --- |
@@ -35,7 +35,7 @@ Select a rule to open its page. See [Review and deploy a Detection Rule version]
 
 ## Filter and sort
 
-Atlas filters, searches and sorts the whole list, so every page covers every rule of the realm. **Search name, description or tags** finds a rule by any part of its name, description or tags.
+Atlas filters, searches and sorts the whole list, so every page covers every rule of the tenant. **Search name, description or tags** finds a rule by any part of its name, description or tags.
 
 | Filter | Shows |
 | --- | --- |
@@ -44,7 +44,7 @@ Atlas filters, searches and sorts the whole list, so every page covers every rul
 | **Status** | **Enabled**, **Disabled**, **Retired**. |
 | **Health** | **Failed**, **Gaps or warnings**, **Never run**, **Schedule current**, **Disabled**. |
 | **Data coverage** | **Live**, **Degraded**, **Blind**, **Unknown**, **Pending**, **Not running**. See [Watch the rule's data requirements](detection-rule-tuning.md#watch-the-rules-data-requirements). |
-| **Origin** | **Custom**, **Pack**, **Prebuilt**, **Sigma**. |
+| **Origin** | **Custom**, **Pack**, **Sigma**. |
 | **Recall** | **Recall requested**, **No recall requested**. |
 
 Each filter starts with every value ticked. Untick values to narrow the list, or select **Show all** to tick them all again. **Quality debt** is listed only when you may read alerts. Select a column header such as **Severity**, **Health** or **Last run** to sort by it, and again to reverse the order. The list starts with the most severe rules first. The filters stay in the page address, so a link to the page keeps them.
@@ -135,7 +135,7 @@ A note above the table says when you see less than everything, for example **Sou
 
 A pack installs its rules with the origin **Pack**, for example the Windows pack and the OpenSSH pack. Its rules read the Index you chose when you installed the pack. A pack rule changes only with its pack: to adapt one, open it and select **Clone as draft**. See [Install a pack](../data-ingest/packs.md).
 
-A rule that Forecast delivered keeps its package origin. When Forecast withdraws the package of a live rule, the rule shows **Recall requested**: decide whether it should keep running. See [Working with other products](../working-with-other-products.md).
+A rule that Forecast delivered keeps its package origin. When Forecast withdraws the package of a live rule, the rule shows **Recall requested**: decide whether it should keep running. See [Working with other technologies](../working-with-other-products.md).
 
 ## Who can do what
 
@@ -156,7 +156,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **No detection rules** | The realm has no rules yet. | Create a rule, import Sigma rules, or install a pack. |
+| **No detection rules** | The tenant has no rules yet. | Create a rule, import Sigma rules, or install a pack. |
 | **No rules match** | The search or filters leave out every rule. | Select **Clear filters**, or **Show all** in each filter. |
 | **Select up to 100 rules.** | A command takes at most 100 rules. | Select fewer rules. |
 | **Enter a retirement reason.** | **Retire** needs a reason. | Fill in **Retirement reason**. |

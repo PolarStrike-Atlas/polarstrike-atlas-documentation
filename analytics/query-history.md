@@ -1,8 +1,8 @@
 ---
-description: "Find a search you ran, read what it searched and answered, run it again, link it to a hunt, compare two runs and see the realm's heaviest searches."
+description: "Find a search you ran, read what it searched and answered, run it again, link it to a hunt, compare two runs and see the tenant's heaviest searches."
 tags: [Query history, Discover]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-24"
 ---
 
 # Review your query history
@@ -15,17 +15,17 @@ updatedAt: "2026-12-05"
 | See what a search read and answered | [Open an entry](#open-an-entry) |
 | Run it again, or link it to a hunt | [Run it again or link it to a hunt](#run-it-again-or-link-it-to-a-hunt) |
 | See what changed between two runs | [Compare two entries](#compare-two-entries) |
-| Find the searches that load the Indexers | [See the realm's workload](#see-the-realms-workload) |
+| Find the searches that load the Indexers | [See the tenant's workload](#see-the-tenants-workload) |
 
 Open **Analytics**, then **Query History**.
 
 ## Find a past search
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-history-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-history.webp" alt="Query History with the Search queries box, the Purpose filter, Realm workload, Running jobs, the list of searches and the pager"></picture><figcaption><p>Query History</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-history-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-history.webp" alt="Query History with the Search queries box, the Purpose filter, Tenant workload, Running jobs, the list of searches and the pager"></picture><figcaption><p>Query History</p></figcaption></figure>
 
 1. **Search queries** finds entries whose query contains what you type.
 2. **Purpose** shows only searches made for the purposes you tick: **Discover**, **Saved search**, **Dashboard**, **Detection rule** or **Investigation**. One stays ticked.
-3. **Realm workload** shows the heaviest searches of everyone in the realm. See [See the realm's workload](#see-the-realms-workload).
+3. **Tenant workload** shows the heaviest searches of everyone in the tenant. See [See the tenant's workload](#see-the-tenants-workload).
 4. **Running jobs** lists your background searches while they run. See [Run a search as a background job](discover-actions.md#run-a-search-as-a-background-job).
 5. Select a row to open the entry.
 6. **Table options** chooses the columns and saves the layout as a view.
@@ -80,15 +80,15 @@ Tick two rows, then select **Compare** above the table.
 
 **Compare** stays unavailable until exactly two rows are ticked. Your ticks stay when you change pages.
 
-## See the realm's workload
+## See the tenant's workload
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-workload-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-workload.webp" alt="The Realm query workload sheet with the window, the ranking, the Source and Person filters, the heaviest completed executions and the Active background jobs section"></picture><figcaption><p>Realm workload</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-workload-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-workload.webp" alt="The Tenant query workload sheet with the window, the ranking, the Source and Person filters, the heaviest completed executions and the Active background jobs section"></picture><figcaption><p>Tenant workload</p></figcaption></figure>
 
-Select **Realm workload**. It is there when you may manage Indexers.
+Select **Tenant workload**. It is there when you may manage Indexers.
 
 1. **Window** and **Rank by.** The last hour, 6 hours or 24 hours, ranked by duration, rows scanned or bytes read.
 2. **Source** and **Person** narrow the list to one kind of search or one person.
-3. **Completed executions.** The 50 heaviest searches of everyone in the realm: search pages, dashboard panels, saved searches and Detection Rules. Open your own to read its receipt with **Open my execution**.
+3. **Completed executions.** The 50 heaviest searches of everyone in the tenant: search pages, dashboard panels, saved searches and Detection Rules. Open your own to read its receipt with **Open my execution**.
 4. **Active background jobs.** The background searches running now. **Cancel my job** stops one of yours.
 
 Use it to find the dashboard panel or Detection Rule that keeps the Indexers busy.
@@ -100,14 +100,14 @@ Use it to find the dashboard panel or Detection Rule that keeps the Indexers bus
 | Open **Query History**, read entries, compare | `discover:read` |
 | **Rerun**, **Open in Discover** | `discover:read` |
 | **Link to hunt** | `hunts:read` and `hunts:manage` |
-| **Realm workload** | `indexers:manage` |
-| See people's names in **Realm workload** | `users:read` |
+| **Tenant workload** | `indexers:manage` |
+| See people's names in **Tenant workload** | `users:read` |
 
 ## If something goes wrong
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **No query history** | You have not run a search in this realm, or none you can still read. | Select **Open Discover** and run a search. |
+| **No query history** | You have not run a search in this tenant, or none you can still read. | Select **Open Discover** and run a search. |
 | **No matching executions** | Nothing matches the search text and purposes. | Change the search or tick more purposes. |
 | **No accessible executions on this page** | Your access changed, so these entries are held back. | Go to the first page. |
 | An entry no longer opens | You can no longer read the data it searched. | Run the search again with your current access. |

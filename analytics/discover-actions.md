@@ -34,6 +34,7 @@ Run a search, then select **Search actions**, the wrench at the right end of the
 6. **Run as background job** starts the search at once, on the server, and keeps it running after you leave the page.
 7. **Explain query** shows what the search would read, before it runs.
 8. **Inspect search** shows how the last run went.
+9. **Search by ingestion time** runs the search again over the time each record was stored instead of the time its event happened. Use it to find records that arrived late. The page says so while it is on, and **Search by event time** goes back. Pipelines, the live view and searches opened from an alert read by event time.
 
 When Forecast is licensed, **Ask Forecast about this search** asks Forecast about a value in the results. When you opened a saved search, **Update saved search** saves your change as its next version. An action that cannot run now stays in the list: point at it to read why.
 

@@ -2,12 +2,12 @@
 description: "Open and find cases, work several at once, track response targets, export the list, and close, regroup or archive a case."
 tags: [Cases, Security Operations, Investigation, Response targets]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-25"
 ---
 
 # Manage cases
 
-A case is one investigation, numbered per realm as CASE-1, CASE-2 and so on. It groups linked alerts, evidence from Discover, attachments, tasks, stakeholders, external tickets, response requests, comments and a history, with an owner, a priority and a response target. A case moves through **Open**, **Investigating**, **Contained** and **Closed**.
+A case is one investigation, numbered per tenant as CASE-1, CASE-2 and so on. A letter behind the number, as in CASE-42-B, says that the case was opened while two buildings of the platform could not reach each other; it is part of the number. A case groups linked alerts, evidence from Discover, attachments, tasks, stakeholders, external tickets, response requests, comments and a history, with an owner, a priority and a response target. A case moves through **Open**, **Investigating**, **Contained** and **Closed**.
 
 | You want to | Read |
 | --- | --- |
@@ -61,7 +61,7 @@ Cases also start from other places:
 
 | Action | What you choose | What to know |
 | --- | --- | --- |
-| **Assign selected** | The **Owner**: **Unassigned queue**, **Me** or another active user. Then **Assign N cases**. | Assigning grants no access: the owner must be able to read cases. |
+| **Assign selected** | The **Owner**: **Unassigned queue**, **Me** or another active user. Then **Assign N cases**. | Assigning grants no access: the owner must be able to read cases. They get one notification for all the cases. |
 | **Change status** | The **New status**. Closing needs a **Disposition**, **Resolution and actions taken** and **Residual risk and follow-up**; reopening needs a **Reason for reopening**. **Close their alerts too** is on when you close. Then **Move N cases to** the status. | Holds, open required tasks and unreviewed evidence are checked for each case. |
 | **Archive** | **Archive N cases**. | Only closed cases can be archived. Archived cases leave the list and accept no changes until restored. |
 | **Restore** | **Restore N cases**, when the selection holds an archived case. | Restored cases return to the list with their history. |
@@ -94,15 +94,15 @@ An administrator can change the targets, from 5 to 43,200 minutes each, in Atlas
 | **Missed** | Closed after the due time. |
 | **No response target** | Opened before response targets applied, or merged into another case, whose target applies. |
 
-The realm can also notify when three quarters of a target is used, and escalate a breached target to the realm's queue.
+The tenant can also notify when three quarters of a target is used, and escalate a breached target to the tenant's queue.
 
 ## Work a case
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-security-case-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-case-page.webp" alt="A case with its status menu, owner, Edit, Merge, Split, Archive, Hold investigation and Export evidence package, its status, priority, severity, linked alerts, assignee and response target, and links to its sections"></picture><figcaption><p>A case</p></figcaption></figure>
 
 1. **Case status.** Moves the case to **Status: open**, **Status: investigating**, **Status: contained** or **Status: closed**.
-2. **Assign.** The owner. Search for a person, or choose yourself. Without access to people's names, choose **Assign to me** or **Unassign**.
-3. **Edit** changes the **Title**, **Description**, **Priority**, **Severity** or **Tags**. The tag `incident` and tags that start with `entity:` belong to risk scoring and cannot be removed. With the severity **As its alerts**, the case always has the severity of its worst alert, and **Medium** while it has none.
+2. **Assign.** The owner. Search for a person, or choose yourself. Without access to people's names, choose **Assign to me** or **Unassign**. The new owner is told with a notification.
+3. **Edit** changes the **Title**, **Description**, **Priority**, **Severity** or **Tags**. With the severity **As its alerts**, the case always has the severity of its worst alert, and **Medium** while it has none.
 4. **Merge**, **Split** and **Archive** regroup the case. See [Merge, split and archive](#merge-split-and-archive).
 5. **Hold investigation** places a hold. See [Place an investigation hold](#place-an-investigation-hold).
 6. **Export evidence package** downloads the case. See [Export a case](#export-a-case).
@@ -113,7 +113,7 @@ The menu below lists every section, in groups: **Overview**; **Linked alerts**, 
 
 ### Follow a handoff or response
 
-Open **Investigation handoffs** and expand **Items and receiver receipt** to see which items reached the receiving product and the outcome it returned. An updated receipt appears by itself.
+A new handoff has **Open for**: one, three, seven or thirty days. After that time the technology that receives it no longer takes up what still waits. Open **Investigation handoffs** and select a handoff to see its **Items** and the answer of the technology that received it. An updated answer appears by itself.
 
 For a playbook action you requested, open **Responses** and compare **Requested outcome**, **Last recorded outcome** and **Current evidence** on the same row. Opening its execution journal needs access to SOAR. See [Follow an execution](../response/soar.md#follow-an-execution).
 
@@ -124,7 +124,7 @@ For a playbook action you requested, open **Responses** and compare **Requested 
 3. Optionally, choose an **Assignee** and a **Due date (UTC, optional)**.
 4. Select **Record task**.
 
-Open a task to change its **Status**: open, in progress, blocked, completed or waived. A blocked task needs **Blocker and next action**, and a completed or waived one needs **Completion or waiver outcome**. Each change needs a **Reason for this change**. A task past its due date shows **Overdue**.
+The person you give a task to is told with a notification. Open a task to change its **Status**: open, in progress, blocked, completed or waived. A blocked task needs **Blocker and next action**, and a completed or waived one needs **Completion or waiver outcome**. Each change needs a **Reason for this change**. A task past its due date shows **Overdue**.
 
 ### Place an investigation hold
 
@@ -140,7 +140,7 @@ A hold stops the case from being closed or merged, and its evidence and attachme
 
 ### Changes Vela proposes
 
-When Vela serves your realm, it can propose a change to one case: a new status, a new priority or a note. Nothing changes until someone approves the proposal in **Approvals**, and the change is then made as that person. See [Approve or reject a request](/docs/platform/approvals/decide-a-request.md) and [Atlas tools for Vela](/docs/vela/atlas/vela-in-atlas.md).
+When Vela serves your tenant, it can propose a change to one case: a new status, a new priority or a note. Nothing changes until someone approves the proposal in **Approvals**, and the change is then made as that person. See [Approve or reject a request](/docs/platform/approvals/decide-a-request.md) and [Atlas tools for Vela](/docs/vela/atlas/vela-in-atlas.md).
 
 ## Close or reopen a case
 
@@ -161,7 +161,7 @@ Two kinds of alert stay open, and the sheet names them before you close: an aler
 
 A case closes only when it has no investigation hold, every required task is completed or waived, the current evidence of every linked alert is reviewed or excluded, and every response outcome is reviewed. Until then **Case status** is unavailable and says what is left, for example **Review the current evidence of 6 linked alerts, or acknowledge its unavailability, before closing this case.**
 
-When Forecast runs in the same deployment, closing a case tells Forecast the verdict for the Forecast rules whose alerts are linked to the case: **Resolved** as a true positive, **False positive** and **Benign** as such. See [Working with other products](../working-with-other-products.md).
+When Forecast runs in the same deployment, closing a case tells Forecast the verdict for the Forecast rules whose alerts are linked to the case: **Resolved** as a true positive, **False positive** and **Benign** as such. See [Working with other technologies](../working-with-other-products.md).
 
 To reopen a closed case, choose another status, enter the **Reason for reopening** and select **Reopen case**.
 
@@ -179,7 +179,7 @@ Archived and merged cases keep their history and accept no changes. A merged cas
 
 ## Review case history
 
-**History** lists every change, newest first, with **Time**, **Change**, **By**, **Status after** and **Details**. Older entries without a recorded status show **Not recorded**. Select an entry to read the recorded change and any link to a source or target case. Discussion stays under **Comments**.
+**History** lists every change, newest first, with **Time**, **Change**, **By**, **Status after** and **Details**. A change that did not touch the status shows **Not recorded**. Select an entry to read the recorded change and any link to a source or target case. Discussion stays under **Comments**, newest first; **Show older comments** reads on.
 
 ## Who can do what
 
@@ -204,7 +204,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | You see | Why | What to do |
 | --- | --- | --- |
 | **Requires cases:create.** | Your role cannot open cases. | Ask an administrator for the permission. |
-| **Case access changed. Reload first.** | Your account, realm or permissions changed after the page opened. | Reload the page. |
+| **Case access changed. Reload first.** | Your account, tenant or permissions changed after the page opened. | Reload the page. |
 | **Select at most 100 cases.** | One action takes at most 100 cases. | Select fewer. |
 | **Narrow the list to 1,000 or fewer cases to export it.** | The list is too long to export. | Add filters. |
 | **Release the investigation hold before closing this case.** | The case is on hold. | Review and release the hold. |
@@ -219,4 +219,4 @@ An administrator grants these in roles. The names are the ones listed under **Id
 - [Collect and review case evidence](case-evidence.md)
 - [Investigate and close an alert](alerts.md)
 - [Run a hunt](hunts.md)
-- [Working with other products](../working-with-other-products.md)
+- [Working with other technologies](../working-with-other-products.md)

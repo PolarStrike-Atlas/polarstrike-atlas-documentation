@@ -2,7 +2,7 @@
 description: "Find an alert, work the triage queue, read what the alert matched and why, add it to a case and close it with a disposition."
 tags: [Alerts, Triage, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-25"
 ---
 
 # Investigate and close an alert
@@ -23,15 +23,16 @@ Open **Security Operations**, then **Alerts**.
 
 ## Find an alert
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-alerts-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alerts-list.webp" alt="The Alerts page with the search box, the Status, Severity and Queue filters, the alert table and the pager"></picture><figcaption><p>Alerts</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-alerts-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-alerts-list.webp" alt="The Alerts page with the search box, the Status, Severity, Owner and Queue filters, the alert table and the pager"></picture><figcaption><p>Alerts</p></figcaption></figure>
 
 1. **Search titles, rules and entities.** Finds alerts by their title or summary, by the name of the Detection Rule that opened them, or by a user, host or address they are about.
 2. **Status** shows only alerts in the states you pick.
 3. **Severity** shows only alerts of the severities you pick.
-4. **Queue** switches between the alerts that still need work and the closed ones. See [Work the triage queue](#work-the-triage-queue).
-5. The alert title opens the alert.
-6. **Table options** chooses the columns and saves the current layout as a view.
-7. **Rows per page** shows 10, 25, 50 or 100 alerts. The arrows move between pages.
+4. **Owner** shows only the alerts assigned to you, or only those nobody has taken.
+5. **Queue** switches between the alerts that still need work and the closed ones. See [Work the triage queue](#work-the-triage-queue).
+6. The alert title opens the alert.
+7. **Table options** chooses the columns and saves the current layout as a view.
+8. **Rows per page** shows 10, 25, 50 or 100 alerts. The arrows move between pages.
 
 The newest alerts come first. The search and the filters cover every alert, not only the page on screen. The list updates by itself while it is open. Select **Alert**, **Severity**, **Risk**, **Seen**, **Last seen** or **Created** to sort by that column.
 
@@ -52,7 +53,7 @@ To act on alerts without opening them, tick them. See [Act on several alerts](#a
 
 ### Save a layout as a view
 
-Open **Table options**, then **Views**, to save the current filters, sort and queue as a view. Keep it to yourself, share it with chosen people or share it with everyone in the realm. From the same menu, apply a saved view, rename it, mark it as a favorite, make it your default or delete it.
+Open **Table options**, then **Views**, to save the current filters, sort and queue as a view. Keep it to yourself, share it with chosen people or share it with everyone in the tenant. From the same menu, apply a saved view, rename it, mark it as a favorite, make it your default or delete it.
 
 ## Work the triage queue
 
@@ -146,7 +147,7 @@ Depending on the kind of rule, Evidence shows more:
 1. Select **Assign to me**. You become the owner.
 2. Select **Acknowledge**. The status becomes **Acknowledged** and **History** records it.
 
-**Acknowledge** shows only while the alert is open. **Assign to me** hides when you already own the alert or when it is closed.
+**Acknowledge** shows only while the alert is open. **Assign to me** hides when you already own the alert or when it is closed. To give the alert to somebody else, choose them in the list beside it; **Unassigned** gives it back to the queue. The person you choose is told, and must be allowed to read alerts.
 
 ## Add the alert to a case
 
@@ -172,13 +173,24 @@ A message confirms the case with a **View case** link. When you add several aler
 | **False positive** | The rule matched something it should not have. |
 | **Benign (authorized activity)** | The activity is real but allowed or expected. |
 
-Your realm can add its own dispositions in [Atlas settings](../data-management/settings.md). Dispositions show up in the rule's quality figures, which tell you which rules need tuning. See [Tune a Detection Rule](detection-rule-tuning.md).
+Your tenant can add its own dispositions in [Atlas settings](../data-management/settings.md). Dispositions show up in the rule's quality figures, which tell you which rules need tuning. See [Tune a Detection Rule](detection-rule-tuning.md).
 
 {% hint style="info" %}
-When a rule that Forecast wrote opened the alert, the disposition also goes back to Forecast as a verdict on that intelligence. See [Working with other products](../working-with-other-products.md).
+When a rule that Forecast wrote opened the alert, the disposition also goes back to Forecast as a verdict on that intelligence. See [Working with other technologies](../working-with-other-products.md).
 {% endhint %}
 
 To bring a closed alert back, select **Reopen alert**, then **Reopen**. It returns to the triage queue with its evidence and history.
+
+## Delete old closed alerts
+
+Atlas keeps every alert unless your tenant chooses otherwise. To delete closed alerts after some time, open **Settings**, then **Detection**, and enter the days in **Delete closed alerts after (days, 0 keeps them)**, 90 at least. Select **Simulate** to see how many alerts the change would delete.
+
+A deleted alert is gone for good, with its history, its copies of the events and the record of what was sent for it. The audit trail keeps how many alerts were deleted and when. These alerts stay:
+
+* Alerts that are open or acknowledged
+* Alerts in a case
+* Alerts with an event in an Index under a legal hold
+* Alerts that something still belongs to, for example a playbook that has not finished
 
 ## Work with Forecast
 
@@ -210,7 +222,7 @@ Open **Intelligence requests** and select **Ask Forecast**.
 4. **Question.** Optional. What you want to know, for the person who answers in Forecast.
 5. **Ask Forecast** sends it.
 
-Only you see the answer. The request stays on the alert: select it to read the answer, **Check for an update** while it waits, or **Send again** if it was not delivered. When no product answers intelligence requests, the section says so.
+Only you see the answer. The request stays on the alert: select it to read the answer, **Check for an update** while it waits, or **Send again** if it was not delivered. When nothing in the deployment answers intelligence requests, the section says so.
 
 ## Statuses
 
@@ -218,10 +230,9 @@ Only you see the answer. The request stays on the alert: select it to read the a
 | --- | --- |
 | **Open** | Nobody has taken it yet. In the triage queue. |
 | **Acknowledged** | Someone is working on it. In the triage queue. |
-| **Closed** | Finished. Evidence and history stay. |
-| **Suppressed** | Kept without anyone working on it. **Reopen alert** makes it open again. |
+| **Closed** | Finished. Evidence and history stay. **Reopen alert** makes it open again. |
 
-**History** names who made each change: a person, **Service identity** for a change another product made, such as Polaris writing back a status, or **Detection engine** for the run that opened the alert.
+**History** names who made each change: a person, **Service identity** for a change another technology made, such as Polaris writing back a status, or **Detection engine** for the run that opened the alert.
 
 ## Who can do what
 
@@ -244,7 +255,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **Alert not found** | The alert is not in the realm you are working in. | Check the realm in the top bar. |
+| **Alert not found** | The alert is not in the tenant you are working in. | Check the tenant in the top bar. |
 | The alert changed and your action was refused | A colleague changed it after your page loaded. | Look at the updated alert, then repeat the action if it still makes sense. |
 | **Acknowledge** is missing | The alert is no longer open. | Nothing to do: someone already has it, or it is closed. |
 | You cannot take a closed alert | Closed alerts have no owner. | Select **Reopen alert** first. |
@@ -257,4 +268,4 @@ An administrator grants these in roles. The names are the ones listed under **Id
 - [Search events in Discover](../analytics/discover.md)
 - [Triage entity risk](risk.md)
 - [Tune a Detection Rule](detection-rule-tuning.md)
-- [Working with other products](../working-with-other-products.md)
+- [Working with other technologies](../working-with-other-products.md)

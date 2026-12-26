@@ -2,7 +2,7 @@
 description: "Build a SOAR playbook of ordered response steps that runs by hand, on an alert or on a gateway threat match, enable automatic playbooks to run with your access, and follow every run step by step."
 tags: [SOAR, Response, Automation, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-24"
 ---
 
 # Run SOAR playbooks
@@ -11,12 +11,12 @@ A SOAR playbook is an ordered list of response steps that Atlas carries out for 
 
 | You want to | Read |
 | --- | --- |
-| See the playbooks of your realm | [Find a playbook](#find-a-playbook) |
+| See the playbooks of your tenant | [Find a playbook](#find-a-playbook) |
 | Build a new playbook | [Create a playbook](#create-a-playbook) |
 | Let a playbook start on its own | [Enable an automatic playbook](#enable-an-automatic-playbook) |
 | Run a playbook now | [Run a playbook by hand](#run-a-playbook-by-hand) |
 | See what a run did | [Follow an execution](#follow-an-execution) |
-| See which alerts and threat matches started playbooks | [Review trigger admissions](#review-trigger-admissions) |
+| See which alerts and threat matches started playbooks | [Review automatic runs](#review-automatic-runs) |
 
 Open **Intelligence & Response**, then **SOAR**.
 
@@ -24,13 +24,13 @@ Open **Intelligence & Response**, then **SOAR**.
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-security-soar-playbooks-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-soar-playbooks.webp" alt="The Playbooks tab of SOAR with the Status and Trigger filters, Create playbook, and four response playbooks with their purpose, trigger, number of steps and status"></picture><figcaption><p>Response playbooks</p></figcaption></figure>
 
-1. **Playbooks** lists every playbook of the realm. **Executions** lists every run, newest first: see [Follow an execution](#follow-an-execution). **Trigger admissions** lists the alerts and threat matches that started playbooks: see [Review trigger admissions](#review-trigger-admissions).
+1. **Playbooks** lists every playbook of the tenant. **Executions** lists every run, newest first, and finds the runs of a playbook by its name: see [Follow an execution](#follow-an-execution). **Automatic runs** lists the alerts and threat matches that started playbooks: see [Review automatic runs](#review-automatic-runs).
 2. **Status** shows only **Enabled** or **Disabled** playbooks.
 3. **Trigger** shows only playbooks that start by hand (**Manual**), on an alert (**Alert**) or on a gateway threat match (**Threat match**).
 4. **Create playbook** builds a new playbook. See [Create a playbook](#create-a-playbook).
 5. **Trigger.** How the playbook starts.
 
-**Search playbooks** finds a playbook by its name, purpose or trigger. Select a playbook to open it. To delete several playbooks, select their check boxes and choose **Delete** in the bar above the table, then confirm. A playbook with retained execution history may refuse deletion: disable it instead to stop new runs.
+**Search playbooks** finds a playbook by its name, purpose or trigger. Select a playbook to open it. To delete several playbooks, select their check boxes and choose **Delete** in the bar above the table, then confirm. A playbook that still has runs in its history cannot be deleted: disable it so that it starts no more. Finished runs leave the history after the days in **Settings**, **Integrations and handoffs** (365 at first), and the playbook can be deleted then. A run that belongs to a case stays with the case.
 
 ## Create a playbook
 
@@ -48,13 +48,13 @@ Select **Create playbook**, then:
 
 | Action | Fields | What it does |
 | --- | --- | --- |
-| **Notify** | **Notification title**, **Severity**, **Message** | Raises a notification in the realm with the title, the message and the alert that started the run. |
+| **Notify** | **Notification title**, **Severity**, **Message** | Raises a notification in the tenant with the title, the message and the alert that started the run. |
 | **Webhook** | **Endpoint URL**, **Method** (**POST**, **PUT** or **PATCH**) | Calls an outside receiver, such as a ticketing system. The address must start with `http` or `https` and be allowed by the Control Plane's outbound rules. |
 | **Add indicator** | **Indicator type** (**IP address**, **Domain**, **URL**, **File hash** or **Email**), **Indicator value**, **Severity** | Adds the indicator to Forecast, tagged `soar`, with this run recorded as where it came from. |
 | **Execution note** | **Execution note** | Writes the note into the run's record. |
 
 {% hint style="info" %}
-**Add indicator** writes to Forecast. When the Forecast License's indicator limit is reached, the step records that the indicator was left out and the run goes on. See [Working with other products](../working-with-other-products.md).
+**Add indicator** writes to Forecast. When the Forecast License's indicator limit is reached, the step records that the indicator was left out and the run goes on. See [Working with other technologies](../working-with-other-products.md).
 {% endhint %}
 
 ## Enable an automatic playbook
@@ -74,9 +74,9 @@ The approval covers this version. Editing the steps needs the playbook disabled,
 
 ## Run a playbook by hand
 
-Open the playbook and select **Run**. The run starts at once and a message confirms that it was admitted. Follow it on **Executions**. A playbook must be enabled to run.
+Open the playbook and select **Run**. The run starts at once and a message confirms that it was accepted. Follow it on **Executions**. A playbook must be enabled to run.
 
-If the browser loses the answer while you run a playbook, the sheet shows **Run admission** with the revision you ran. Select **Retry the same operation** to find the run without starting a second one, or **Abandon unconfirmed request** to make sure it never starts.
+If the browser loses the answer while you run a playbook, the sheet shows **Run request** with the revision you ran. Select **Retry the same operation** to find the run without starting a second one, or **Abandon unconfirmed request** to make sure it never starts.
 
 ## Follow an execution
 
@@ -108,14 +108,14 @@ Atlas never repeats a step that was sent without a saved result, because the rec
 
 1. Open the run, select the step, then **Review step recovery**.
 2. Choose the **Decision**, for example **Record completion with evidence**, **Retry this unsent step and continue** or **Close without confirming completion**. Only the decisions that fit the step are offered.
-3. Enter the **Reason** and the **Case ID or receiver receipt reference**.
+3. Enter the **Reason** and the **Evidence reference**, for example a case ID or the receiver's reference.
 4. Select **Record decision**.
 
 Recording a completion does not start the later steps by itself. Choose **Resume later steps after recorded completion** to continue the run.
 
-## Review trigger admissions
+## Review automatic runs
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-security-soar-admissions-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-soar-admissions.webp" alt="The Trigger admissions tab of SOAR listing the alerts and gateway threat matches that started playbooks, with the playbooks they started and their state"></picture><figcaption><p>Trigger admissions</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-security-soar-admissions-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-soar-admissions.webp" alt="The Automatic runs tab of SOAR listing the alerts and gateway threat matches that started playbooks, with the playbooks they started and their state"></picture><figcaption><p>Automatic runs</p></figcaption></figure>
 
 Each row is one alert or threat match that Atlas accepted for the automatic playbooks, newest first.
 
@@ -126,7 +126,7 @@ Each row is one alert or threat match that Atlas accepted for the automatic play
 
 Select a row to see each playbook it started with its step journal.
 
-A Node with the Frontier `gateway` role matches traffic against the indicators Forecast publishes. Each match reaches Atlas once, even when the gateway retries, and starts every enabled **On threat match** playbook. The match carries the indicator, its type, severity and confidence, whether the gateway blocked the request, the client address and the request path, never the request content, headers or credentials. See [Working with other products](../working-with-other-products.md).
+A Node with the Frontier `gateway` role matches traffic against the indicators Forecast publishes. Each match reaches Atlas once, even when the gateway retries, and starts every enabled **On threat match** playbook. The match carries the indicator, its type, severity and confidence, whether the gateway blocked the request, the client address and the request path, never the request content, headers or credentials. See [Working with other technologies](../working-with-other-products.md).
 
 ## Who can do what
 
@@ -134,13 +134,13 @@ An administrator grants these in roles. The names are the ones listed under **Id
 
 | To | You need |
 | --- | --- |
-| See playbooks, executions, journals and admissions | `soar:read` |
+| See playbooks, executions, their steps and automatic runs | `soar:read` |
 | Create, enable, disable or delete a playbook | `soar:manage` |
 | Enable an automatic playbook | `soar:manage` and `soar:run`, held without conditions |
 | Run a playbook | `soar:run` |
 | Record a decision for a step | `soar:read` and `soar:reconcile_steps` |
 
-**SOAR** is listed only when the realm has SOAR switched on in **Feature switches**. It is on by default. See [Change Atlas Settings](../data-management/settings.md).
+**SOAR** is listed only when the tenant has SOAR switched on in **Feature switches**. It is on by default. See [Change Atlas Settings](../data-management/settings.md).
 
 ## If something goes wrong
 
@@ -153,11 +153,11 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | **Enabling an automatic playbook approves it to run with your access, and your access does not include running playbooks.** | You may manage playbooks but not run them. | Ask an administrator for `soar:run`, or have someone who holds it enable the playbook. |
 | **Your permission to run playbooks holds only under conditions, which an automatic run cannot meet.** | The role that lets you run playbooks has conditions, such as a time or address. | Ask an administrator for `soar:run` without conditions, or have someone who holds it enable the playbook. |
 | A step shows **Uncertain** | The step was sent but its result was not saved. | Check the receiver, then record a decision. See [Resolve an uncertain step](#resolve-an-uncertain-step). |
-| An admission shows **Blocked** | The playbook could not start, for example because its approved access changed. | Read **Problem**. When it says the approved access is missing or has changed, disable the playbook and enable it again. Run it by hand if needed. |
+| An automatic run shows **Blocked** | The playbook could not start, for example because its approved access changed. | Read **Problem**. When it says the approved access is missing or has changed, disable the playbook and enable it again. Run it by hand if needed. |
 
 ## Next steps
 
 - [Investigate and close an alert](../security/alerts.md)
 - [Manage cases](../security/cases.md)
 - [Ask Forecast about a value](intelligence-requests.md)
-- [Working with other products](../working-with-other-products.md)
+- [Working with other technologies](../working-with-other-products.md)

@@ -1,5 +1,5 @@
 # Screenshots for the Security Operations and Intelligence & Response pages of the Atlas space
-# (security/* except alerts.md, and response/*). Captured by scripts/docs/capture_docs_screenshots.py;
+# (security/* except alerts.md, and response/*). Captured by polarstrike-tests/scripts/docs/capture_docs_screenshots.py;
 # each entry also writes its dark variant (<file stem>-dark.webp).
 #
 # Mocks: the local stack has no risk notables, hunts, baseline profiles, assets, playbooks or received
@@ -369,15 +369,15 @@
   wait_for: "table tbody tr"
   mocks: *soar-mocks
   steps:
-    - click: "role=tab[name='Trigger admissions']"
-    - wait_for: "role=table[name='Automatic trigger admissions'] >> tbody tr"
+    - click: "role=tab[name='Automatic runs']"
+    - wait_for: "role=table[name='Automatic runs'] >> tbody tr"
   callouts:
-    - {target: "role=table[name='Automatic trigger admissions'] >> tbody tr >> nth=-1 >> td >> nth=1", side: left}
-    - {target: "role=table[name='Automatic trigger admissions'] >> tbody tr >> nth=-1 >> td >> nth=2", side: bottom}
-    - {target: "role=table[name='Automatic trigger admissions'] >> tbody tr >> nth=-1 >> td >> nth=3 >> span >> nth=0", side: left}
-    - {target: "role=table[name='Automatic trigger admissions'] >> tbody tr >> nth=-1 >> td >> nth=4", side: left}
-  alt: "The Trigger admissions tab of SOAR listing the alerts and gateway threat matches that started playbooks, with the playbooks they started and their state"
-  caption: "Trigger admissions"
+    - {target: "role=table[name='Automatic runs'] >> tbody tr >> nth=-1 >> td >> nth=1", side: left}
+    - {target: "role=table[name='Automatic runs'] >> tbody tr >> nth=-1 >> td >> nth=2", side: bottom}
+    - {target: "role=table[name='Automatic runs'] >> tbody tr >> nth=-1 >> td >> nth=3 >> span >> nth=0", side: left}
+    - {target: "role=table[name='Automatic runs'] >> tbody tr >> nth=-1 >> td >> nth=4", side: left}
+  alt: "The Automatic runs tab of SOAR listing the alerts and gateway threat matches that started playbooks, with the playbooks they started and their state"
+  caption: "Automatic runs"
 
 # Manage assets and identities (response/assets-and-identities.md)
 - file: atlas-security-assets-list.webp

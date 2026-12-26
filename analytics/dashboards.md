@@ -2,7 +2,7 @@
 description: "Find and open Atlas dashboards, narrow every panel with the query and time range, work with one panel, set your default, share a dashboard, restore an earlier version and copy a pack dashboard to change it."
 tags: [Dashboards, Analytics]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-15"
+updatedAt: "2026-12-24"
 ---
 
 # Use dashboards
@@ -38,11 +38,11 @@ Some tags come from the dashboard itself. Point at one to read what it means.
 | Tag | Means |
 | --- | --- |
 | **Managed** | A pack keeps the dashboard. It changes only with its pack. To change it, copy it. |
-| **Global default** | Everyone in the realm opens it first, unless they chose their own default. |
+| **Global default** | Everyone in the tenant opens it first, unless they chose their own default. |
 | **Real Time** | It opens in Real Time: the time range follows the current moment and the panels refresh on their own. |
 | **Your default** | It opens first for you. Only you see this tag. |
 
-**Security Platform Essentials**, in every realm, brings **Security Platform Essentials | Platform Health** and **Security Platform Essentials | Platform Administration**. **Atlas Essentials** adds **Atlas Essentials | Data Ingestion** and **Atlas Essentials | Detection Operations**. Each pack you install adds its own, such as **Windows | Authentication**. See [Install a pack](../data-ingest/packs.md).
+**Security Platform Essentials**, in every tenant, brings **Security Platform Essentials | Platform Health** and **Security Platform Essentials | Platform Administration**. **Atlas Essentials** adds **Atlas Essentials | Data Ingestion** and **Atlas Essentials | Detection Operations**. Each pack you install adds its own, such as **Windows | Authentication**. See [Install a pack](../data-ingest/packs.md).
 
 ## Read a dashboard
 
@@ -52,7 +52,7 @@ Some tags come from the dashboard itself. Point at one to read what it means.
 2. **Favorite** keeps it among your favorites.
 3. **Full screen** shows only the panels.
 4. **Export** downloads the dashboard as a **PDF** report, or as **JSON** to import elsewhere.
-5. **More actions**: **Set as my default**, **Set as global default**, **Duplicate**, **Version history** and, for your own dashboards, **Share with people** and **Delete dashboard**.
+5. **More actions**: **Set as my default** (or **Remove as my default**), **Set as global default**, **Duplicate**, **Version history** and, for your own dashboards, **Share with people** and **Delete dashboard**.
 6. **The query box** narrows every panel with a StrikeQL filter, as in Discover.
 7. **Time range** sets the period of every panel.
 8. **Real Time** refreshes every panel over a rolling window, such as **Last 15 minutes**.
@@ -74,15 +74,15 @@ Open the panel's **More actions**.
 
 ## Set your default dashboard
 
-Open **More actions** on a dashboard and select **Set as my default**. It then opens first when you open Atlas, and shows **Personal default** next to its title.
+Open **More actions** on a dashboard and select **Set as my default**. It then opens first when you open Atlas, and shows **Personal default** next to its title. Select **Remove as my default** to go back to the tenant's default.
 
-**Set as global default** makes it the realm's default for everyone who has not chosen their own. It shows only to the dashboard's owner and realm administrators, and the dashboard must be shared with the whole realm first.
+**Set as global default** makes it the tenant's default for everyone who has not chosen their own. It shows only to the dashboard's owner and tenant administrators, and the dashboard must be shared with the whole tenant first.
 
 ## Share a dashboard
 
 Open **More actions** on a dashboard you own and select **Share with people**.
 
-1. **Visibility.** **Only me**, **Specific users and groups** or **Everyone in the realm**.
+1. **Visibility.** **Only me**, **Specific users and groups** or **Everyone in the tenant**.
 2. **Add people or groups.** Choose **Users** or **Groups**, search by name and add them.
 3. Give each one **Can view** or **Can edit**.
 4. Select **Save sharing**.
@@ -106,7 +106,7 @@ Open **More actions** and select **Duplicate**. Atlas copies the dashboard into 
 
 ## Delete a dashboard
 
-Open **More actions** on a dashboard you own and select **Delete dashboard**, then confirm. Deleting removes every version and cannot be undone. The realm default, a pack dashboard and a dashboard that a report schedule uses cannot be deleted.
+Open **More actions** on a dashboard you own and select **Delete dashboard**, then confirm. Deleting removes every version and cannot be undone. The tenant default, a pack dashboard and a dashboard that a report schedule uses cannot be deleted.
 
 ## Who can do what
 

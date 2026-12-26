@@ -2,7 +2,7 @@
 description: "Register hosts and accounts with an owner and a business criticality, so every search is enriched and entity risk is weighted, and follow which entity held an address, name or account over time."
 tags: [Assets, Identities, Enrichment, Risk, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-25"
 ---
 
 # Manage assets and identities
@@ -24,14 +24,14 @@ Open **Intelligence & Response**, then **Assets & Identities**.
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-security-assets-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-assets-list.webp" alt="The Assets tab of Assets & Identities with the Criticality and Environment filters, Import CSV, Add asset, and hosts listed with their IP address, hostname, owner, criticality and environment"></picture><figcaption><p>The asset inventory</p></figcaption></figure>
 
-1. **Assets** lists the hosts, **Identities** the accounts and **Entities over time** the hosts and users whose addresses and names change. Each tab shows how many rows it holds.
+1. **Assets** lists the hosts, **Identities** the accounts and **Entities over time** the hosts and users whose addresses and names change.
 2. **Criticality** shows only hosts of one business criticality.
 3. **Environment** shows only hosts of one environment, such as **Production**.
 4. **Import CSV** loads many hosts from a file. See [Import from a CSV file](#import-from-a-csv-file).
 5. **Add asset** registers a host. See [Add an asset](#add-an-asset).
 6. **Criticality.** How much the host matters to the business: **Low**, **Medium**, **High** or **Critical**.
 
-**Search assets** finds a host by its address, hostname, owner, environment or tags. Select a row to open the host: its sheet shows its **Identity** and **Inventory context**, with **Edit** and, under **More actions**, **Delete**. To delete several hosts, select their check boxes and choose **Delete selected**.
+**Search assets** finds a host by its address, hostname, owner, environment or tags. Select a row to open the host: its sheet shows the **Host** and its **Context**, with **Edit** and, under **More actions**, **Delete**. To delete several hosts, select their check boxes and choose **Delete selected**.
 
 ## Add an asset
 
@@ -39,12 +39,15 @@ Open **Intelligence & Response**, then **Assets & Identities**.
 
 Select **Add asset**, then:
 
-1. **IP address.** The address the host uses, for example 198.51.100.10. A host is known by its address: saving an address that is already listed updates that host.
+1. **IP address.** The address the host uses, for example 198.51.100.10. An IPv4 or IPv6 address. A host is known by its address, so an address that is already listed is refused: open that host to change it.
 2. **Hostname.** The host's name, up to 253 characters.
 3. **Owner.** The team that answers for the host, for example **Payments team**.
 4. **Criticality.** **Low**, **Medium**, **High** or **Critical**. It starts at **Medium**.
 5. **Environment.** Where the host runs, for example **Production**.
-6. **Add asset** saves the host.
+6. **Tags** and **Notes.** Words to find the host by, separated by commas, and whatever the next analyst has to know about it.
+7. **Add asset** saves the host.
+
+**Edit** changes only the fields that you change. What a file import or somebody else wrote into the others in the meantime stays.
 
 Saving a host also records its address and hostname on its entity. See [Track entities over time](#track-entities-over-time).
 
@@ -59,15 +62,17 @@ Saving a host also records its address and hostname on its entity. See [Track en
 
 To add an account, select **Add identity**, then:
 
-1. Under **Account identity**, enter the **Username**, up to 128 characters, and the **Email**. An account is known by its username: saving a username that is already listed updates that account.
-2. Under **Operational context**, enter the **Department**, choose the **Criticality**, and select **Privileged account** for an administrator account.
+1. Under **Account identity**, enter the **Username**, up to 256 characters, and the **Email**. An account is known by its username, so a username that is already listed is refused: open that account to change it.
+2. Under **Operational context**, enter the **Department** and the **Job title**, choose the **Criticality**, and select **Privileged account** for an administrator account. **Tags** and **Notes** work as they do for a host.
 3. Select **Add identity**.
 
-**Privileged account** is context for the analyst. It does not change risk scores: only the criticality does. Accounts can also come from directory sync: they show **Directory sync** as their source.
+**Privileged account** is context for the analyst. It does not change risk scores: only the criticality does. Accounts can also come from the directory that people sign in with. Atlas reads it every hour and keeps the email address, the department, the job title and the privilege as the directory has them. An account is privileged there when one of its groups has the word **Admin**, **Admins**, **Administrator** or **Administrators** in its name. The criticality, the tags and the notes are yours: the directory never changes them.
 
 ## Import from a CSV file
 
-Select **Import CSV** on **Assets** or **Identities**, and choose a CSV file. The first row names the columns, in any order. Unknown columns are ignored, and a file holds at most 10,000 rows. A row whose address or username is already listed updates it.
+Select **Import CSV** on **Assets** or **Identities**, and choose a CSV file. The first row names the columns, in any order. Unknown columns are ignored, and a file may have any length. A row whose address or username is already listed updates it: a column that the file does not have leaves its field as it is, and an empty cell clears the field. The criticality and the privilege stay when their cell is empty.
+
+The sheet says how many rows are in the inventory. A row that cannot be stored does not stop the others: it is listed with its line in the file and the reason. Correct those rows and import the file again. Rows that say what is stored already change nothing.
 
 | Tab | Required column | Optional columns |
 | --- | --- | --- |
@@ -130,11 +135,11 @@ An entity is a host or a user whose addresses, names and accounts change over ti
 
 1. **Kind** shows only **Hosts** or only **Users**.
 2. **State** shows only **Active** entities, or only those **Merged** into another entity.
-3. **Find a past holder** tells you which entity held an address, name or account at a given time. Choose the **Alias type**, enter the **Value** and, optionally, the time in **At (local time; empty = now)**, then select **Look up**. **Holders of this value over time** lists every holder.
+3. **Find a past holder** tells you which entity held an address, name or account at a given time. Choose the **Alias type**, enter the **Value** and, optionally, the time in **At (empty = now)**, then select **Look up**. **Holders of this value over time** lists every holder.
 4. **Current aliases.** The addresses, names and accounts the entity holds now.
 5. **Decisions.** How many merges and splits name the entity.
 
-**Search entities and aliases** finds an entity by its name or any of its current aliases. Select an entity to open its history.
+**Search entities and aliases** finds an entity by its name or by any address, name or account it holds or held. Select an entity to open its history.
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-security-entity-history-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-entity-history.webp" alt="The history of a host entity with its summary, every address and name it held and when, the merge that moved an address to it, and the Add alias button"></picture><figcaption><p>An entity's history</p></figcaption></figure>
 

@@ -76,6 +76,8 @@ The case keeps the record by its identity: its ID, Index and time. Atlas reads t
 
 When the Index deletes the event, the case still opens it from its own copy and says so. If your role hides fields, the copy is kept without them.
 
+A record that does not belong to the case can be taken off again. Select it under **Attached records**, choose **Take off the case**, enter the **Reason** and confirm. The case loses its copy, and its history keeps who did it and why. The record in its Index stays, and you can attach it again.
+
 ## Attach files
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-security-case-attach-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-case-attach.webp" alt="The Attach file sheet of a case with the file to upload, its description and Upload to quarantine"></picture><figcaption><p>Attach a file</p></figcaption></figure>
@@ -84,7 +86,7 @@ An uploaded file starts in quarantine, and another analyst records the scan resu
 
 1. **File.** The file to attach, up to 64 MiB.
 2. **Description (optional).** What the file is.
-3. **Upload to quarantine** uploads it.
+3. **Upload to quarantine** uploads it. If the connection breaks for longer than two minutes, upload the same file again: only the missing part is sent.
 
 A second analyst then opens the attachment, selects **Record scan result**, chooses **Release as clean** or **Reject; never serve this content**, enters the **Scan or reputation result** and confirms.
 
@@ -137,7 +139,7 @@ When Forecast runs in the same deployment, **Intelligence requests** asks it wha
 4. **Question.** Optionally, what you want to know.
 5. **Ask Forecast** sends the request.
 
-Select a request to read the answer. See [Working with other products](../working-with-other-products.md) and the [Forecast documentation](/docs/forecast/README.md).
+Select a request to read the answer. See [Working with other technologies](../working-with-other-products.md) and the [Forecast documentation](/docs/forecast/README.md).
 
 ## Who can do what
 

@@ -2,7 +2,7 @@
 description: "Create a behavioural baseline profile that learns each entity's normal event rate, flags statistical deviations as findings and adds risk to the entity."
 tags: [Baselines, UEBA, Risk, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Create a behavioural baseline
@@ -97,7 +97,7 @@ The approval covers this revision. Editing the profile needs it disabled, and en
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-security-baselines-findings-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-baselines-findings.webp" alt="The Findings tab of Behavioural Baselines with the Profile and Severity filters and findings with the entity, the events observed, its baseline, the deviation and the risk added"></picture><figcaption><p>Baseline findings</p></figcaption></figure>
 
-The newest findings come first.
+The newest findings come first. **Search findings** finds an entity, or a profile by its name, among all of them.
 
 1. **Profile** shows only the findings of one profile. **Severity** filters by the profile's severity.
 2. **Entity.** The entity type and value, for example `ip:203.0.113.45` for a profile on `src_endpoint.ip`.
@@ -127,8 +127,8 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | --- | --- |
 | See profiles and findings | `baselines:read` |
 | **Create profile**, **Edit**, **Delete**, **Disable** | `baselines:manage` |
-| **Run** | `baselines:run`, and Discover access in this realm |
-| **Enable** | `baselines:manage`, and Discover access in this realm, which the profile then reads with |
+| **Run** | `baselines:run`, and Discover access in this tenant |
+| **Enable** | `baselines:manage`, and Discover access in this tenant, which the profile then reads with |
 | **Create draft rule** | `baselines:manage`, `detection_rules:read` and `detection_rules:manage` |
 
 A button you may not use stays visible and says why when you point at it, for example **Requires baselines:manage.**
@@ -137,7 +137,7 @@ A button you may not use stays visible and says why when you point at it, for ex
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **Enabling a baseline profile approves it to read with your Discover access, which you do not have in this realm.** | You may manage profiles but not read events in Discover. | Ask an administrator for Discover access, or have someone who has it enable the profile. |
+| **Enabling a baseline profile approves it to read with your Discover access, which you do not have in this tenant.** | You may manage profiles but not read events in Discover. | Ask an administrator for Discover access, or have someone who has it enable the profile. |
 | **This baseline profile's approved data access is missing or has changed.** | An administrator deleted or widened a role its approval uses. | Open **More actions**, select **Disable**, then **Enable**. |
 | **Disable the profile before editing it.** | An enabled profile cannot be edited or deleted. | Select **Disable** in **More actions**, then edit. |
 | **Fix the StrikeQL errors before saving the profile.** | The filter has errors. | Correct the marked errors. |

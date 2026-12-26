@@ -53,7 +53,7 @@ This works for the Control Plane, Nodes, Indexers, Atlas, Frontier, Keystone, Po
 
 Select **Lineage**. It shows only what the record and its receipt prove.
 
-1. **The path of the record**: **Source**, **Node**, **Pipeline**, **Index** and **Indexers**. Each name opens its page. The Node shows its **Node Policy** and its **Atlas role**, and the pipeline the pack that ships it.
+1. **The path of the record**: **Source**, **Node**, **Pipeline**, **Index** and **Indexers**. Each name opens its page. The Node shows its **Node Policy** and its **Atlas role**, and the pipeline is named by its pack and version.
 2. **Details.** What the record says about how it was collected and stored, such as when it was stored and when the Indexer received it.
 3. **What this record does not prove.** Each fact the record cannot show, such as a source that no longer exists or a name you may not read.
 
@@ -76,7 +76,7 @@ Select **Detections**.
 
 1. **Create Detection Rule** opens a new rule built from the record's event and Index.
 2. **Add to case** keeps this record in a case. See [Add the record to a case](#add-the-record-to-a-case).
-3. **Alerts citing this record.** The alerts whose matching records include this one, with their status and the case each is worked in. Select one to open it.
+3. **Alerts citing this record.** The alerts whose matching records include this one, with their status and the case each is worked in, the newest first. Select one to open it. **Show older alerts** adds the ones before them.
 
 When no alert cites the record, the view reads **No captured alert evidence cites this record**.
 

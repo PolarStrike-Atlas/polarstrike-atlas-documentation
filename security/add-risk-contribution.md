@@ -2,7 +2,7 @@
 description: "Raise or lower an entity's risk by hand from its risk sheet, with a reason, an optional expiry and a severity label, and withdraw the contribution later."
 tags: [Risk, Contributions, Security Operations, Atlas]
 publishedAt: "2026-11-21"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-24"
 ---
 
 # Add a manual risk contribution
@@ -19,7 +19,7 @@ Select **Add contribution** at the top of the entity's risk sheet, then:
 
 1. **Entity.** The type and value of the entity the points go to.
 2. **Points.** A whole number from -1,000,000 to 1,000,000, not zero. Positive points raise risk, negative points lower it.
-3. **Expiry.** Optional, in local time, within 36,500 days. Leave it blank to keep the points until someone withdraws the contribution.
+3. **Expiry.** Optional, within 36,500 days, in the time zone of your account. Leave it blank to keep the points until someone withdraws the contribution.
 4. **Severity.** Optional: **Info**, **Low**, **Medium**, **High** or **Critical**. It labels the contribution and does not change the points.
 5. **Reason.** Why the entity deserves the points, up to 2,000 characters. Everyone who opens the entity sees it.
 6. **Add contribution** adds the points.
@@ -28,7 +28,7 @@ A message confirms the new score, for example **Contribution added. 203.0.113.45
 
 ## How a manual contribution counts
 
-- The points count in full. The entity's business criticality does not weight them, and the realm's **Decay window** and **Decay mode** do not apply: only the expiry you set ends them.
+- The points count in full. The entity's business criticality does not weight them, and the tenant's **Decay window** and **Decay mode** do not apply: only the expiry you set ends them.
 - Atlas works out the entity's score again at once. When the score reaches the **Notable threshold** and the entity has no open or acknowledged notable, Atlas raises one.
 - The entity's **Contributions** count includes manual contributions.
 
@@ -65,7 +65,7 @@ Without `risk:contribute`, **Add contribution** and **Withdraw contribution** st
 | **Choose a future expiry within 36,500 days.** | **Expiry** is in the past or too far away. | Pick a later time in range, or leave it blank. |
 | **Give a reason for the contribution.** | **Reason** is empty. | Say why the entity deserves the points. |
 | **Withdraw contribution** is not shown on a contribution | The contribution came from an alert or a baseline finding. | Suppress it instead. See [Review a contribution](risk.md#review-a-contribution). |
-| **Risk** is missing from the navigation | The realm has risk switched off in **Feature switches**, or you lack `alerts:read`. | Ask an administrator. See [Change Atlas Settings](../data-management/settings.md). |
+| **Risk** is missing from the navigation | The tenant has risk switched off in **Feature switches**, or you lack `alerts:read`. | Ask an administrator. See [Change Atlas Settings](../data-management/settings.md). |
 
 ## Next steps
 

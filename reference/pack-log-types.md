@@ -2,7 +2,7 @@
 description: "Log types in a pack: every log format Atlas parses and its options, mapping source values to OCSF attributes, steps, the event map that gives every event its OCSF class and activity, and the samples that test it all."
 tags: [Packs, Pack format, Parsing, Normalization, OCSF, Reference, Atlas]
 publishedAt: "2026-12-16"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Pack log types
@@ -67,7 +67,7 @@ The pack's samples in `tests/acceptance.json` test both. See [Samples and tests]
 | `mapping` | Yes | Source values to OCSF attributes. See [Mapping to OCSF](#mapping-to-ocsf). |
 | `steps` | No | Further steps, in order. See [Steps](#steps). |
 | `event_map` | Yes | The path of the log type's event map. |
-| `ocsf` | Yes | `product`, written to `metadata.product`, left out only for a log that holds several products' records, whose `steps` then set `metadata.product.name` and `metadata.product.vendor_name` for each event; `profiles`, the OCSF profiles the documents follow, which Atlas writes to `metadata.profiles`; `observables`, `true` to fill the OCSF `observables` list (off when left out). An attribute that exists only through a profile needs that profile here: `device` and `actor` need `host`; `action_id`, `disposition_id` and `firewall_rule` need `security_control`. |
+| `ocsf` | Yes | `product`, written to `metadata.product`, left out only for a log that holds the records of more than one product, whose `steps` then set `metadata.product.name` and `metadata.product.vendor_name` for each event; `profiles`, the OCSF profiles the documents follow, which Atlas writes to `metadata.profiles`; `observables`, `true` to fill the OCSF `observables` list (off when left out). An attribute that exists only through a profile needs that profile here: `device` and `actor` need `host`; `action_id`, `disposition_id` and `firewall_rule` need `security_control`. |
 | `routing` | No | Rules applied before parsing, each with a `when` [condition](#conditions); the first that holds decides, and the rest are not tried. `{ "when": "...", "action": "drop" }` discards the event; `{ "when": "...", "action": "route", "index": "..." }` stores it in another Index. A log type has up to 64 rules. |
 | `on_parse_failure` | No | What happens to an event a step cannot fully parse (a format layer, a step or the schema check): `keep` (the default) stores it in its Index, partly parsed, with the failed step in `_pipeline.failed_step`, the reason in `_pipeline.error` and the event as it arrived in `raw_data`; `drop` discards it, for a log that also carries lines that are not its own. See [Find and fix partly parsed records](../data-ingest/fix-partly-parsed-records.md). |
 
@@ -87,7 +87,7 @@ Atlas runs these on every event, in order:
 
 You name source values as this page gives them for each format, such as `cef.device_event_class_id` or `EventData.TargetUserName`, in `mapping`, in `steps` and their `when` conditions, and in the event map's `id_fields`. A log type's own `when` and its routing rules run before the format layers, so they read only the event as it arrived and the values its input added, such as `input` and `message`. A key of `mapping` is always an OCSF attribute. Everywhere else, a name the event has as a source value is that source value, and any other name is the OCSF attribute, so a step after the mapping reads `src_endpoint.ip`. A source value no mapping takes is stored under `unmapped` with the same name, so `cef.cs1` becomes `unmapped.cef.cs1`.
 
-A collector input adds source values of its own to every event: `host`, the host name of the Node that collected it; `input`, the `key` of the input it arrived on; `source`, where it was read: the file's path, `journald:<unit>`, `winevent:<channel>` or `syslog:<listen address>`; for a `file` input, the values its `path_fields` capture; and for a `syslog_udp` or `syslog_tcp` input, `device.ip`, the address that sent it, which is the event's `device.ip` when nothing in the event gives one. `mapping` takes them like any other source value, such as `"device.hostname": "host"` for a log with no host name of its own, and those it does not take are stored under `unmapped`. When the input read no time from the event, it adds `ts_source`: `collector`, which is stored under `unmapped` only when the log type maps no `time` either, so the event's time is when it was collected.
+A collector input adds source values of its own to every event: `host`, the host name of the Node that collected it; `input`, the `key` of the input it arrived on; `source`, where it was read: the file's path, `journald:<unit>`, `winevent:<channel>` or `syslog:<listen address>`; for a `file` input, the values its `path_fields` capture; and for a `syslog_udp` or `syslog_tcp` input, `device.ip`, the address that sent it, which is the event's `device.ip` when nothing in the event gives one. `mapping` takes them like any other source value, such as `"device.hostname": "host"` for a log with no host name of its own, and those it does not take are stored under `unmapped`. A syslog message above 1 MiB and a long event of replayed history come in several records, which `message_part` numbers from 1. When the input read no time from the event, or one later than the moment it was collected, it adds `ts_source`: `collector`, which is stored under `unmapped` only when the log type maps no `time` either, so the event's time is when it was collected.
 
 ## Formats
 
@@ -230,7 +230,7 @@ Use OCSF attributes exactly as the schema names them, such as `src_endpoint.ip`,
 
 ### Required attributes
 
-Every document of a `technology` or `format` pack carries these. Atlas refuses a pack whose samples miss one.
+Every document of a `technology` or `format` pack carries these. The import does not check it, so look at the parsed samples in the [pack builder](../data-ingest/build-a-custom-pack.md#try-it-on-sample-events) before you install the pack.
 
 | Attribute | Where it comes from |
 |---|---|
@@ -238,7 +238,7 @@ Every document of a `technology` or `format` pack carries these. Atlas refuses a
 | `severity_id` | The source's severity, or the event map row. |
 | `time` | The time the event happened, from the source. |
 | `metadata.version` | Written by Atlas: the OCSF version. |
-| `metadata.product.name`, `metadata.product.vendor_name` | The log type's `ocsf.product`, or the steps that set them where one log holds several products' records, such as the authentication log that sudo, su and pkexec write to. |
+| `metadata.product.name`, `metadata.product.vendor_name` | The log type's `ocsf.product`, or the steps that set them where one log holds the records of more than one product, such as the authentication log that sudo, su and pkexec write to. |
 | `metadata.event_code` | The source's own event identifier, where it has one. |
 | `metadata.log_name` | Written by Atlas: the Index the document is stored in. OCSF defines it as the log's name for the consumer of the event, such as a SIEM index. |
 | `metadata.log_source`, `metadata.log_provider` | Where the source has them: the log the event came from, such as the Windows channel or the file path, and the provider that logged it, such as `Microsoft-Windows-Security-Auditing`. |
@@ -446,7 +446,7 @@ OCSF 1.10.0 deprecates these classes. A pack never uses them, and uses the class
 
 ## Samples and tests
 
-`tests/acceptance.json` holds real samples of every event the pack's log types document, and what Atlas must store for each. Take samples from the vendor's documentation or from your own systems, with names, addresses and other personal values replaced.
+`tests/acceptance.json` holds real samples of every event the pack's log types document, and what Atlas must store for each. Take samples from the vendor's documentation or from your own systems, with names, addresses and other personal values replaced. PolarStrike runs them before it releases one of its own packs. The import does not run them.
 
 ```json
 {
@@ -492,7 +492,7 @@ Each case:
 | `must_trigger`, `must_not_trigger` | No | Keys of the pack's Detection Rules that must, or must not, find these events, with every install setting at its default. |
 | `lookup_rows` | No | Rows added to the pack's lookup tables for this case only. |
 
-Every row of every event map needs a case with an event the row matches. The acceptance run names each row no case reaches, and a pack with one is not final.
+Every row of every event map needs a case with an event the row matches. A pack with a row that no case reaches is not final.
 
 ## Next steps
 

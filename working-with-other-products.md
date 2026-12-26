@@ -1,13 +1,13 @@
 ---
-description: "Use Atlas with Forecast, Polaris, Frontier and Keystone: what flows between the products, where it appears in Atlas, and the licenses and permissions each feature needs."
-tags: [Atlas, Cross-product, Forecast, Polaris, Frontier]
+description: "Use Atlas with Forecast, Polaris, Frontier and Keystone: what flows between them, where it appears in Atlas, and the licenses and permissions each feature needs."
+tags: [Atlas, Technologies, Forecast, Polaris, Frontier]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-24"
 ---
 
-# Working with other products
+# Working with other technologies
 
-Atlas exchanges data with the other PolarStrike products installed on the same Control Plane. Forecast gives it live threat intelligence indicators and gets verdicts, sightings and questions back, Polaris triages its alerts, Frontier writes Telemetry into it, and one Node can collect for Atlas next to roles of other products. Each feature below works only when every product it names is licensed.
+Atlas exchanges data with the other technologies of the deployment. Forecast gives it live threat intelligence indicators and gets verdicts, sightings and questions back, Polaris triages its alerts, Frontier writes Telemetry into it, and one Node can collect for Atlas next to roles of the others. Each feature below works only when every technology it names is licensed.
 
 | You want to | Read |
 | --- | --- |
@@ -18,13 +18,13 @@ Atlas exchanges data with the other PolarStrike products installed on the same C
 | Check an alert against Forecast, or send values to Forecast | [Alerts and Forecast](#alerts-and-forecast) |
 | Let Polaris triage Atlas alerts | [Atlas alerts in Polaris](#atlas-alerts-in-polaris) |
 | Search Frontier decisions | [Frontier Telemetry and content](#frontier-telemetry-and-content) |
-| Run Atlas collection on a Node that serves other products | [One Node for several products](#one-node-for-several-products) |
+| Run Atlas collection on a Node that serves other technologies | [One Node for several technologies](#one-node-for-several-technologies) |
 
 ## Before you begin
 
-- Atlas and each product you connect are licensed. See [Import a license](/docs/platform/administration/import-a-license.md).
+- Atlas and each technology you connect are licensed. See [Import a license](/docs/platform/administration/import-a-license.md).
 - Your role holds the permissions named in each section. See [Permissions](reference/permissions.md).
-- For the platform view of every cross-product feature, see [Cross-product features](/docs/platform/cross-product-features.md).
+- For the platform view of every feature across technologies, see [Features across technologies](/docs/platform/cross-product-features.md).
 
 ## At a glance
 
@@ -40,7 +40,7 @@ Atlas exchanges data with the other PolarStrike products installed on the same C
 | Threat matches from the gateway | Frontier to Atlas | **SOAR** trigger **On threat match** |
 | Atlas alerts in Polaris | Atlas to Polaris, status back | Alert **History** shows **Service identity** |
 | Frontier Telemetry and content | Frontier to Atlas | The Index its Node Policy names, pack **AI/LLM Security App** |
-| One Node for several products | Shared | **Collection**, Node Policy editor |
+| One Node for several technologies | Shared | **Collection**, Node Policy editor |
 
 ## Threat intelligence indicators
 
@@ -85,7 +85,7 @@ Records carry no indicator fields, and the indicator list is not a lookup table 
 | --- | --- | --- |
 | Matches | On an alert page, Forecast picks out the values in the evidence and matches them against its published indicators. See [Check the alert against Forecast intelligence](security/alerts.md#check-the-alert-against-forecast-intelligence). | `forecast:read` |
 | Promotion | **Promote to indicators** creates Forecast indicators from those values, staged for review or published. See [Promote values to Forecast indicators](security/alerts.md#promote-values-to-forecast-indicators). | `forecast:manage`, and `forecast:publish` to promote as **Published (matchable)** |
-| Verdicts and sightings | Closing an alert raised by a `forecast-intel` rule with a disposition sends the disposition to Forecast as a verdict. Closing a case does the same for every `forecast-intel` rule behind its alerts, up to 50 rules; a case closed as a duplicate sends nothing. Alerts from those rules, and every **Indicator match** alert on a Forecast indicator, also report sightings. | `alerts:close` or `cases:update` |
+| Verdicts and sightings | Closing an alert raised by a `forecast-intel` rule with a disposition sends the disposition to Forecast as a verdict. While Forecast does not run, verdicts and sightings wait and reach it later. Closing a case does the same for every `forecast-intel` rule behind its alerts, up to 50 rules; a case closed as a duplicate sends nothing. Alerts from those rules, and every **Indicator match** alert on a Forecast indicator, also report sightings. | `alerts:close` or `cases:update` |
 | Questions | From an alert, a case or a Discover record, ask Forecast about a value. Forecast answers within your own access, and only you see the answer. See [Ask Forecast about a value](security/alerts.md#ask-forecast-about-a-value) and [Follow a request](response/intelligence-requests.md#follow-a-request). | `discover:read`, read access to the record, and a clearance assigned to you in Forecast |
 | SOAR **Add indicator** | A playbook step adds an IP address, domain, URL, file hash or email address to Forecast, tagged `soar`. When the Forecast License's indicator limit is reached, the step records **indicator left out** and the run goes on. See [Run SOAR playbooks](response/soar.md). | `soar:manage` to add the step |
 | SOAR trigger **On threat match** | A Node with the Frontier `gateway` role matches traffic against Forecast indicators and reports each match to Atlas, which starts every enabled **On threat match** playbook. | Frontier and Forecast licensed, and a `gateway` Node |
@@ -94,31 +94,31 @@ Records carry no indicator fields, and the indicator list is not a lookup table 
 
 Polaris reads Atlas alerts through its **PolarStrike Atlas** connector and writes its triage status back. When Polaris triages or escalates an alert, Atlas shows it as acknowledged; when Polaris closes or suppresses it, Atlas shows it as closed. In the alert's **History**, these changes show **Service identity** as the actor.
 
-1. Create an API key from the preset **Polaris Atlas connector key**. It grants only `internal:alerts:read` and `internal:alerts:write`. See [Create an API key](/docs/platform/identity/create-an-api-key.md).
+1. Create an API key from the preset **Polaris Atlas connector key**. It grants only `internal:alerts:read` and `internal:alerts:write`. You need `alerts:read` and `alerts:manage` yourself. See [Create an API key](/docs/platform/identity/create-an-api-key.md).
 2. Store the key as a secret. See [Store and rotate secrets](/docs/platform/administration/manage-secrets.md).
 3. In Polaris, connect **PolarStrike Atlas** with that secret. See [Connect Atlas to Polaris](/docs/polaris/siem-connectors/connect-atlas.md).
 
 {% hint style="danger" %}
-The connector key can read every Atlas alert in the realm and change its status. Keep it only as a stored secret, and revoke it when you remove the connector.
+The connector key can read every Atlas alert in the tenant and change its status. Keep it only as a stored secret, and revoke it when you remove the connector.
 {% endhint %}
 
-**Needs**: Polaris and Atlas licensed, and permission to create API keys and secrets.
+**Needs**: Polaris and Atlas licensed, permission to create API keys and secrets, and `alerts:read` and `alerts:manage`.
 
 ## Frontier Telemetry and content
 
 A Node with Frontier roles writes its gateway and engine decisions, requests and audit records to the Atlas Index that its Node Policy names in **Default Index**. Until a policy names one, they wait on the Node and are not stored. Frontier pages open Atlas **Discover** with a search over the decisions. The Atlas pack **AI/LLM Security App** reads Frontier gateway Telemetry.
 
-Install the pack from **Packs** and open its dashboards, or search the decisions in Discover. See [Install a pack](data-ingest/packs.md) and [Frontier and other products](/docs/frontier/working-with-other-products.md).
+Install the pack from **Packs** and open its dashboards, or search the decisions in Discover. See [Install a pack](data-ingest/packs.md) and [Frontier and other technologies](/docs/frontier/working-with-other-products.md).
 
 **Needs**: Frontier and Atlas licensed, `discover:read`, and `packs:manage` to install the pack.
 
-## One Node for several products
+## One Node for several technologies
 
-One Node Policy can give one host roles of several products. The Atlas `collector` role runs next to the Keystone `scanner` and the Frontier `gateway` and `engine` roles. Every Node also writes its own logs and metrics to the Atlas Indexes `internal` and `metrics`.
+One Node Policy can give one host roles of several technologies. The Atlas `collector` role runs next to the Keystone `scanner` and the Frontier `gateway` and `engine` roles. Every Node also writes its own logs and metrics to the Atlas Indexes `internal` and `metrics`.
 
 In the Node Policy editor, add the `collector` role and set the Atlas inputs in its Atlas part. See [Add an input in a Node Policy](data-ingest/collector-inputs.md#add-an-input-in-a-node-policy). The **Collectors** tab of **Collection** then shows the Node and the inputs it runs. See [Add and manage telemetry inputs](data-ingest/collector-inputs.md#check-the-collector-nodes), [Create and publish a Node Policy](/docs/platform/infrastructure/publish-a-node-policy.md) and [Node roles](/docs/platform/reference/node-roles.md).
 
-**Needs**: a License for each product whose role the Node runs.
+**Needs**: a License for each technology whose role the Node runs.
 
 ## Next steps
 
@@ -126,4 +126,4 @@ In the Node Policy editor, add the `collector` role and set the Atlas inputs in 
 - [Investigate and close an alert](security/alerts.md)
 - [Forecast and Atlas](/docs/forecast/other-products/atlas.md)
 - [Connect Atlas to Polaris](/docs/polaris/siem-connectors/connect-atlas.md)
-- [Cross-product features](/docs/platform/cross-product-features.md)
+- [Features across technologies](/docs/platform/cross-product-features.md)

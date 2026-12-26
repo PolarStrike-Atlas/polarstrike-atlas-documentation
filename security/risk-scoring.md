@@ -1,13 +1,13 @@
 ---
-description: "Change the realm's risk scoring in Atlas Settings: the notable threshold, how long and how contributions count, and the points each alert severity adds."
+description: "Change the tenant's risk scoring in Atlas Settings: the notable threshold, how long and how contributions count, and the points each alert severity adds."
 tags: [Risk, Settings, Security Operations, Atlas]
 publishedAt: "2026-11-21"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-24"
 ---
 
 # Tune risk scoring
 
-Risk scoring decides how many points an alert adds to the entity it names, how long those points count, and the score at which Atlas raises a risk notable. Each realm has one risk scoring configuration. To see how scores and notables are used, read [Triage entity risk](risk.md).
+Risk scoring decides how many points an alert adds to the entity it names, how long those points count, and the score at which Atlas raises a risk notable. Each tenant has one risk scoring configuration. To see how scores and notables are used, read [Triage entity risk](risk.md).
 
 Open **Settings** (the **Settings** group of the Atlas navigation), then **Risk scoring** under **Detection** in the section list.
 
@@ -67,7 +67,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | See the risk scoring values | `risk:read` |
 | Save or discard changes | `risk:manage` |
 
-Without `risk:manage`, the section shows a **Read only** banner and the fields cannot be changed. When the realm has risk switched off in **Feature switches**, the **Risk scoring** section is not listed. See [Change Atlas Settings](../data-management/settings.md).
+Without `risk:manage`, the section shows a **Read only** banner and the fields cannot be changed. When the tenant has risk switched off in **Feature switches**, the **Risk scoring** section is not listed. See [Change Atlas Settings](../data-management/settings.md).
 
 ## If something goes wrong
 

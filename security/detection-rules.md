@@ -2,7 +2,7 @@
 description: "Create a Detection Rule: write and test its StrikeQL query, choose its rule type, schedule and alerting, map it to MITRE ATT&CK, and enable it."
 tags: [Detection Rules, StrikeQL, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Create a Detection Rule
@@ -101,7 +101,7 @@ Alerts of Threshold, New terms, Sequence, Correlation and Anomaly rules name the
 
 An **Indicator match** rule checks your Telemetry against every live indicator of the sources under **Threat Intelligence**: Forecast, TAXII servers, MISP instances, vendor lists and files. See [Match logs against threat intelligence](../response/threat-intelligence.md). An indicator is live until its source withdraws it or it expires. Indicators marked TLP:RED are never matched.
 
-**Use the matching settings** takes the fields, the confidence and the times from the realm's **Threat intelligence matching** settings. Turn it off to choose them for this rule only. A value you leave empty still comes from the settings.
+**Use the matching settings** takes the fields, the confidence and the times from the tenant's **Threat intelligence matching** settings. Turn it off to choose them for this rule only. A value you leave empty still comes from the settings.
 
 Each run reads the distinct values that the rule's query and mapped fields held in its window, and the Control Plane checks each value against the live indicators. The indicator list is never copied into the Indexers, so every live indicator is checked however many there are. A value matches an indicator of a kind its field holds:
 

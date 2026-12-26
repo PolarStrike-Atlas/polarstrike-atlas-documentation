@@ -2,12 +2,12 @@
 description: "Ask Forecast about an indicator or entity you found in an alert, a case or a Discover record, and follow the request to its answer."
 tags: [Intelligence requests, Forecast, Threat intelligence, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-24"
 ---
 
 # Ask Forecast about a value
 
-When an alert, a case or a Discover record holds a value you want to know more about, ask Forecast, the PolarStrike threat intelligence product. Forecast answers within your own access, and the request stays with the record you asked from.
+When an alert, a case or a Discover record holds a value you want to know more about, ask Forecast, the threat intelligence technology of the platform. Forecast answers within your own access, and the request stays with the record you asked from.
 
 | You want to | Read |
 | --- | --- |
@@ -54,20 +54,20 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | --- | --- |
 | Ask Forecast and read your requests | `discover:read`, read access to the alert or case, and a clearance assigned to you in Forecast |
 
-**Ask Forecast** shows only when the realm has **Intelligence requests** switched on in **Feature switches**. It is on by default. See [Change Atlas Settings](../data-management/settings.md).
+**Ask Forecast** shows only when the tenant has **Intelligence requests** switched on in **Feature switches**. It is on by default. See [Change Atlas Settings](../data-management/settings.md).
 
 ## If something goes wrong
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **Ask Forecast** is unavailable and says **No product that answers intelligence requests is part of this deployment.** | Forecast is not installed, licensed or running. | Ask an administrator to check Forecast. |
+| **Ask Forecast** is unavailable and says **No technology that answers intelligence requests is part of this deployment.** | Forecast is not installed, licensed or running. | Ask an administrator to check Forecast. |
 | A request shows **Refused** | Forecast refused it, for example because you have no clearance in Forecast. | Ask a Forecast administrator to assign you a clearance, then ask again. |
 | A request shows **Not delivered** | Forecast was not reachable when you asked. | Ask again unchanged once Forecast is available. |
-| **Reload to ask for intelligence** | Your account, realm or permissions changed since the page opened. | Select **Reload**. |
+| **Reload to ask for intelligence** | Your account, tenant or permissions changed since the page opened. | Select **Reload**. |
 
 ## Next steps
 
-- [Working with other products](../working-with-other-products.md)
+- [Working with other technologies](../working-with-other-products.md)
 - [Investigate and close an alert](../security/alerts.md)
 - [Manage cases](../security/cases.md)
 - [Run SOAR playbooks](soar.md)

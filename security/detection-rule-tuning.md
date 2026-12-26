@@ -2,7 +2,7 @@
 description: "Leave known activity out of a Detection Rule with exceptions, run it again over a past range with a backfill, recover failed windows, watch its data requirements and tune it from analyst outcomes."
 tags: [Detection Rules, Tuning, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Tune a Detection Rule
@@ -121,7 +121,7 @@ Declare a requirement when the rule depends on data its query does not show, or 
 2. **Index**, **Field path** or **Event type (field=value)**. The target, for example the Index `windows`, the field `unmapped.EventData.TicketEncryptionType` or `metadata.log_source=Security`.
 3. **Maximum data age in minutes (optional).** How recent its events must be. Left empty, it follows the rule's schedule.
 4. **Minimum Index retention in days (optional).** For an Index only: how long it must keep its data.
-5. **Accountable owner.** Who answers for the requirement. The owner needs read access to Detection Rules in this realm.
+5. **Accountable owner.** Who answers for the requirement. The owner needs read access to Detection Rules in this tenant.
 6. **Reason (optional).** Why the rule depends on this data.
 7. **Declare requirement** saves it. The current observation is discarded until the next check.
 

@@ -2,7 +2,7 @@
 description: "Pack content, file by file: Data Views, dashboards and panels, Detection Rules of every type, saved searches, reports, lookup tables, macros, models and the setup guide, and the use cases a final pack covers."
 tags: [Packs, Pack format, Dashboards, Detection Rules, Reference, Atlas]
 publishedAt: "2026-12-16"
-updatedAt: "2026-12-17"
+updatedAt: "2026-12-24"
 ---
 
 # Pack content
@@ -181,20 +181,21 @@ In a drilldown's `query` or `url`, `$value$` is the clicked value, `$field$` the
 |---|---|---|
 | `key` | Yes | The rule's identifier in the pack. It never changes, so an upgrade updates the installed rule. |
 | `name`, `description` | Yes | What the rule finds. |
-| `enabled` | No | Whether the rule runs as soon as the pack is installed. Default `false`. |
+| `enabled` | No | Whether the pack recommends the rule. A recommended rule comes switched off too. Whoever updates the pack can switch on all recommended rules that the new version adds. Default `false`. |
+| `on_from_start` | No | Whether the rule is on without anybody switching it on. It counts only in the packs of PolarStrike: those that come with the Control Plane, and those with its signature. In your own pack the rule comes switched off. Default `false`. |
 | `severity` | Yes | `low`, `medium`, `high` or `critical`. |
 | `risk_score` | No | 0 to 100. |
 | `type` | Yes | See the table below. Its settings sit under a key of the same name. |
 | `query` | For `query`, `threshold`, `new_terms`, `building_block`, `anomaly` and `indicator_match` | A StrikeQL filter on OCSF attributes. A `query` rule may run a whole search instead, whose result rows each raise an alert. |
 | `alternative_query` | No | The query the rule runs instead when an install setting has a value: `when_setting` (`{ "setting": "<key>", "equals": "<value>" }`, an `enum` setting), `query`, and `indexes` when it reads other Indexes. |
-| `indexes` | No | The Indexes it reads. A rule names `indexes` or a `data_view`, or neither to read every Index of the realm, as a `use_case` rule does. |
+| `indexes` | No | The Indexes it reads. A rule names `indexes` or a `data_view`, or neither to read every Index of the tenant, as a `use_case` rule does. |
 | `data_view` | No | The `key` of one of the pack's Data Views, instead of `indexes`. |
 | `group_by` | No | The attributes one alert is about, such as `user.name`. A `threshold`, `new_terms`, `building_block` or `anomaly` rule names exactly one. A `sequence` or `correlation` follows the same entity across its stages or conditions. |
-| `schedule` | No | How often it runs: `interval_seconds` or `cron`. Without it, as the realm's Detection Rule settings say. |
-| `lookback_seconds` | No | How far back each run reads. Without it, as the realm's Detection Rule settings say. |
+| `schedule` | No | How often it runs: `interval_seconds` or `cron`. Without it, as the tenant's Detection Rule settings say. |
+| `lookback_seconds` | No | How far back each run reads. Without it, as the tenant's Detection Rule settings say. |
 | `suppression` | No | `fields` and `window_seconds`: repeated alerts about the same values within the window become one. |
 | `max_alerts_per_run` | No | The most alerts one run raises. |
-| `notify_on_alert` | No | Whether an alert notifies the realm's alert recipients. |
+| `notify_on_alert` | No | Whether an alert notifies the tenant's alert recipients. |
 | `mitre_tactics`, `mitre_techniques` | For the Security group | MITRE ATT&CK identifiers, such as `TA0006` and `T1110.001`. |
 | `tags` | No | Labels. |
 | `references` | No | Links to the technique and the vendor's documentation. |
@@ -211,7 +212,7 @@ In a drilldown's `query` or `url`, `$value$` is the clicked value, `$field$` the
 | `anomaly` | Values far above what each entity usually has | `anomaly`: `z_score_threshold`, `min_events`, `flag_new_entities`, `baseline_window_seconds` |
 | `indicator_match` | Values that match live threat indicators | `indicator_match`: `fields` (each a `field` and the `value_types` it holds: `ip`, `domain`, `url`, `email`, `account_sid`, `md5`, `sha1`, `sha256`, `file_hash`), `min_confidence`, `settle_seconds`, `lookback_days` |
 
-`sequence` and `correlation` follow the attributes in `group_by`. A correlation condition on another rule's alerts names that rule by its identity in the realm, so it is added in the realm after the pack is installed: a `building_block` rule a pack ships is there for it.
+`sequence` and `correlation` follow the attributes in `group_by`. A correlation condition on another rule's alerts names that rule by its identity in the tenant, so it is added in the tenant after the pack is installed: a `building_block` rule a pack ships is there for it.
 
 ## Saved searches
 
@@ -263,7 +264,7 @@ In a drilldown's `query` or `url`, `$value$` is the clicked value, `$field$` the
 | `schedule` | No | How often it runs, as `interval_seconds`. Default once a day. |
 | `time_range` | No | The time it covers, ending `now`. |
 
-A pack never names recipients or the time of day. The realm's operators choose who receives each report, and when, after the pack is installed.
+A pack never names recipients or the time of day. The tenant's operators choose who receives each report, and when, after the pack is installed.
 
 ## Lookup tables
 
@@ -283,7 +284,7 @@ A pack never names recipients or the time of day. The realm's operators choose w
 
 | Field | Required | What it holds |
 |---|---|---|
-| `key` | Yes | The table's name in StrikeQL, unique in the realm: `lookup <key> <attribute>`. |
+| `key` | Yes | The table's name in StrikeQL, unique in the tenant: `lookup <key> <attribute>`. |
 | `name` | Yes | The name people see. |
 | `columns` | Yes | The column names. A `lookup` matches on the first one. Every row holds only these columns. |
 | `rows` | No | The rows the pack ships: facts from the vendor's documentation. |

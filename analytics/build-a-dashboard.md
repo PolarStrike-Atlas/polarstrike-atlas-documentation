@@ -2,7 +2,7 @@
 description: "Create a dashboard, add chart, table and text panels from the builder or a StrikeQL pipeline, add controls that filter every panel, set its options and save it as a new version."
 tags: [Dashboards, Visualizations, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Build a dashboard
@@ -18,7 +18,7 @@ You build a dashboard in edit mode: add panels, arrange them, add controls that 
 | Let readers filter every panel | [Add controls](#add-controls) |
 | Name it and set how its panels look | [Set dashboard options](#set-dashboard-options) |
 | Keep your changes | [Save the dashboard](#save-the-dashboard) |
-| Bring in a dashboard from another realm | [Import a dashboard](#import-a-dashboard) |
+| Bring in a dashboard from another tenant | [Import a dashboard](#import-a-dashboard) |
 
 ## Create a dashboard
 
@@ -176,7 +176,7 @@ On **Dashboards**, select **Import JSON**.
 2. **Or paste the export** instead of choosing a file.
 3. **Import dashboard** creates a dashboard you own from it.
 
-Atlas checks the export against this realm first. When a Data View or library visualization it needs is missing here, **What blocks the import** says which, and **Choose a data view** lets you pick one of yours instead.
+Atlas checks the export against this tenant first. When a Data View or library visualization it needs is missing here, **What blocks the import** says which, and **Choose a data view** lets you pick one of yours instead.
 
 ## Who can do what
 

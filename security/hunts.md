@@ -121,11 +121,10 @@ Pinned evidence and linked searches are read with your current permissions. The 
 | **Unavailable** | The source, the kept search or a readable record could not be found. The link is kept. |
 | **Access changed** | The original search no longer has the access it was recorded with. Run the search again to capture new evidence. |
 | **Removed** | It was removed from the hunt. Its place in the history is kept. |
-| **Version changed** | The saved search version reads differently now. Review and save a new version before you run it. |
 
 ## Pivot on evidence
 
-Open a pinned item from **Timeline** to read **Captured records visible to you**, with an **Evidence receipt** of its digests. Every value that names a host, user, address, process, hash or other single value has a **Pivot** button.
+Open a pinned item from **Timeline** to read **Captured records visible to you**. **Evidence record** shows when your access was checked and how many of the records you can see. Every value that names a host, user, address, process, hash or other single value has a **Pivot** button.
 
 1. Select **Pivot** beside the value.
 2. Read the **StrikeQL** it writes, for example `src_endpoint.ip = "203.0.113.45"`.
@@ -191,7 +190,7 @@ When Forecast runs in the same deployment, it can deliver hunt packages built fr
 - The package's StrikeQL queries are checked against the scope's Indexes when it arrives. On the hunt's **Overview**, each proposed query offers **Add as step** and **Open in Discover**. Queries in other languages are kept as reference only.
 - When Forecast recalls the package and nobody has worked the hunt yet, the hunt is archived and read-only, with the reason in the **Archived** banner. An archived hunt leaves the **Hunts** list, but still opens from its package. When the hunt is already in use, Atlas keeps it and shows **Intelligence withdrawn**.
 
-A package Atlas refuses shows **Refused** and the reason: it has no StrikeQL query, a query is empty, too long or not valid for its scope, the scope names an unknown Index, the hypothesis, title or techniques are not valid, or the content does not match its digest. See [Working with other products](../working-with-other-products.md).
+A package Atlas refuses shows **Refused** and the reason: it has no StrikeQL query, a query is empty, too long or not valid for its scope, the scope names an unknown Index, the hypothesis, title or techniques are not valid, or the content does not match its digest. See [Working with other technologies](../working-with-other-products.md).
 
 ## What each state allows
 
@@ -240,4 +239,4 @@ An administrator grants these in roles. The names are the ones listed under **Id
 - [Manage cases](cases.md)
 - [Create a Detection Rule](detection-rules.md)
 - [Act on search results](../analytics/discover-actions.md)
-- [Working with other products](../working-with-other-products.md)
+- [Working with other technologies](../working-with-other-products.md)

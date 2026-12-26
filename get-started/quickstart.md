@@ -2,7 +2,7 @@
 description: "Collect Windows event logs with a collector Node and the Windows pack, search them in Discover, open the pack dashboards and switch on Detection Rules."
 tags: [Atlas, Quickstart, Windows, Packs]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Quickstart
@@ -29,7 +29,7 @@ On the pack, open **Configuration** and keep the defaults unless you know you ne
 The **Pack installed** sheet lists what the pack created: the event log inputs, the pipeline, the `windows` Index, the **Windows** Data View, the dashboards, the saved searches, the report and the Detection Rules. The rules start switched off. See [Install a pack](../data-ingest/packs.md) for every option.
 
 {% hint style="info" %}
-**Security Platform Essentials** is already installed in every realm. It brings the Data Views over the built-in Indexes and the dashboards **Platform Health** and **Platform Administration**. You do not install it, and it cannot be removed.
+**Security Platform Essentials** is already installed in every tenant. It brings the Data Views over the built-in Indexes and the dashboards **Platform Health** and **Platform Administration**. You do not install it, and it cannot be removed.
 {% endhint %}
 
 ## Step 2: Check that events arrive

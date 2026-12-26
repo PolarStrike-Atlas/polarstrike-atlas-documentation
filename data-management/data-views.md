@@ -2,7 +2,7 @@
 description: "Create and manage Data Views: named sets of Indexes that Discover, dashboards and Detection Rules search together, each with its time field."
 tags: [Data Views, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Manage Data Views
@@ -28,9 +28,9 @@ Open **Data Views** under **Data Management**.
 3. **Create data view**: add a Data View. See [Create a Data View](#create-a-data-view).
 4. **Managed**: a pack installed this Data View and keeps it up to date. Hover the tag to see which pack and version.
 
-**Fields** reads **Read live from matched Indexes**: the fields are read from the Indexes when you open the Data View or search it. **Matched Indexes** counts the Indexes its patterns match now. Select a row to open the Data View.
+**Matched Indexes** counts the Indexes its patterns match now. Select a row to open the Data View.
 
-Security Platform Essentials, which every realm has, installs these Data Views. Packs add their own, for example **Windows** from the Windows pack.
+Security Platform Essentials, which every tenant has, installs these Data Views. Packs add their own, for example **Windows** from the Windows pack.
 
 | Data View | Index patterns | Time field |
 | --- | --- | --- |
@@ -40,8 +40,6 @@ Security Platform Essentials, which every realm has, installs these Data Views. 
 | Everything | `*` | `@timestamp` |
 
 The searches people ran are in **Audit**, with the `data_stream` `polarstrike.indexer.access`.
-
-A realm from an earlier release may still hold the retired Indexes `main`, `security`, `access` or `alerts`. An upgrade removes their Data Views. Search what they hold through **Everything** until you delete them. See [Retired Indexes](indexes.md#retired-indexes).
 
 ## Open a Data View
 
@@ -80,7 +78,7 @@ See the [StrikeQL reference](/docs/strikeql/README.md) for the query language.
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-data-view-create-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-data-view-create.webp" alt="The Create data view sheet with the name Windows hosts, a description, one pattern chosen in Indexes and patterns and the windows Index it matches, the Default time field and the Create data view button"></picture><figcaption><p>A Data View names the Indexes to search together and the time field to read them by.</p></figcaption></figure>
 
-1. **Name**: what people choose it by, 1 to 120 characters, unique in the realm.
+1. **Name**: what people choose it by, 1 to 120 characters, unique in the tenant.
 2. **Description**: optional, what it is for.
 3. **Indexes and patterns**: choose Indexes from the list, or type a pattern such as `win*`. A pattern uses letters, numbers, `.`, `_`, `-` and `*`.
 4. **Default time field**: the field events are read by, `@timestamp` to start with. The list offers the fields of the Indexes you chose.
@@ -91,8 +89,6 @@ To start from an existing Data View, select **Duplicate** on it and change the c
 ## Data Views a pack manages
 
 A Data View a pack installed changes only through that pack. It has no **Edit** or **Delete**, and uninstalling the pack removes it. To change one, select **Duplicate** and change the copy, or change the pack's settings. See [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md).
-
-A built-in Data View from an older realm can show **This data view is read-only until the Security Platform Essentials pack manages it.** Security Platform Essentials takes it over shortly after the Control Plane starts.
 
 ## Delete a Data View
 
@@ -117,7 +113,6 @@ See [Permissions](../reference/permissions.md).
 | --- | --- | --- |
 | **No fields discovered yet** | None of the matched Indexes has reported a field for these patterns. | Check that a source sends to them. See [Configure sources](../data-ingest/sources.md). Then select **Read fields from the Index**. |
 | **No matching Indexes** | No Index matches the patterns now. | Edit the patterns, or create the Index. |
-| **This data view is read-only until the Security Platform Essentials pack manages it.** | A built-in Data View from an older realm is waiting for Security Platform Essentials. | Duplicate it to change a copy. |
 | **You have read-only access to data views.** | Your role cannot change Data Views. | Ask an administrator for `data_views:manage`. |
 | The delete is refused because a Detection Rule uses it | A Detection Rule reads this Data View. | Move the rule to another Data View first. |
 

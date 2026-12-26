@@ -2,7 +2,7 @@
 description: "What Atlas does, how its areas are laid out, and where to start: what you need, the quickstart, Discover, dashboards and the triage queue."
 tags: [Atlas, SIEM, Overview]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-24"
 ---
 
 # Atlas overview
@@ -34,9 +34,9 @@ Atlas groups its pages in areas. Select the area name at the left of the bar und
 | **Intelligence & Response** | **Assets & Identities**, **Threat Intelligence** and **SOAR** | [Match logs against threat intelligence](response/threat-intelligence.md), [Run SOAR playbooks](response/soar.md) |
 | **Data Ingest** | **Collection** and **Packs**: where Telemetry comes from | [Configure sources](data-ingest/sources.md), [Install a pack](data-ingest/packs.md) |
 | **Data Management** | **Indexes**, **Data Views** and **Cost & Capacity** | [Manage Indexes](data-management/indexes.md) |
-| **Settings** | Settings that apply to Atlas across the realm | [Change Atlas Settings](data-management/settings.md) |
+| **Settings** | Settings that apply to Atlas across the tenant | [Change Atlas Settings](data-management/settings.md) |
 
-You see only the pages your role may open. Selecting the Atlas logo opens your default dashboard: the one you chose with **Set as my default**, or the realm's default. See [Set your default dashboard](analytics/dashboards.md#set-your-default-dashboard).
+You see only the pages your role may open. Selecting the Atlas logo opens your default dashboard: the one you chose with **Set as my default**, or the tenant's default. See [Set your default dashboard](analytics/dashboards.md#set-your-default-dashboard).
 
 Indexers, Nodes and Node Policies are managed in the platform's **Infrastructure** pages, outside Atlas. See [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md) and [Enroll a Node](/docs/platform/infrastructure/enroll-a-node.md).
 
@@ -46,12 +46,12 @@ Indexers, Nodes and Node Policies are managed in the platform's **Infrastructure
 | --- | --- |
 | Security analyst | Alerts, Cases, Discover, Hunts and dashboards |
 | Security engineer | Detection Rules, Collection, Packs, Indexes, Data Views, Baselines, Risk and Atlas Settings |
-| Realm administrator | Everything in Atlas, plus Cost & Capacity budgets and Index deletion |
+| Tenant administrator | Everything in Atlas, plus Cost & Capacity budgets and Index deletion |
 
 ## Next steps
 
 - [Before you begin](get-started/before-you-begin.md)
 - [Quickstart](get-started/quickstart.md)
 - [How Atlas works](concepts/how-atlas-works.md)
-- [Working with other products](working-with-other-products.md)
+- [Working with other technologies](working-with-other-products.md)
 - [StrikeQL](/docs/strikeql/README.md)

@@ -1,8 +1,8 @@
 ---
-description: "Install an Atlas pack from the catalog or a reviewed archive, read what it installs before you install it, and choose which pack archives your realm trusts."
+description: "Install an Atlas pack from the catalog or a reviewed archive, read what it installs before you install it, and choose which pack archives your tenant trusts."
 tags: [Packs, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Install a pack
@@ -16,7 +16,7 @@ A pack is a versioned bundle of Atlas content: the inputs that collect a source,
 | Install a pack | [Install a pack from the catalog](#install-a-pack-from-the-catalog) |
 | Install a pack that is not in the catalog | [Import a pack archive](#import-a-pack-archive) |
 | See which packs are installed | [See the installed packs](#see-the-installed-packs) |
-| Decide which archives your realm accepts | [Choose which archives your realm trusts](#choose-which-archives-your-realm-trusts) |
+| Decide which archives your tenant accepts | [Choose which archives your tenant trusts](#choose-which-archives-your-tenant-trusts) |
 | Change, upgrade or remove an installed pack | [Upgrade, roll back or remove a pack](pack-lifecycle.md) |
 | Build your own pack | [Build a custom pack](build-a-custom-pack.md) |
 
@@ -28,7 +28,7 @@ A pack is a versioned bundle of Atlas content: the inputs that collect a source,
 
 ## Browse the catalog
 
-Open **Packs** under **Data Ingest**. It has three tabs: **Catalog**, which opens first, **Installed** (see [See the installed packs](#see-the-installed-packs)) and **Trust** (see [Choose which archives your realm trusts](#choose-which-archives-your-realm-trusts)).
+Open **Packs** under **Data Ingest**. It has three tabs: **Catalog**, which opens first, **Installed** (see [See the installed packs](#see-the-installed-packs)) and **Trust** (see [Choose which archives your tenant trusts](#choose-which-archives-your-tenant-trusts)).
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-packs-catalog-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-packs-catalog.webp" alt="The Catalog tab of Packs: the list of shelves and categories, a search box, the sort order and pack cards with their state and a Review link"></picture><figcaption><p>The catalog lists every pack Atlas ships. Installed packs show their state on the card.</p></figcaption></figure>
 
@@ -42,8 +42,8 @@ The catalog runs from operating systems and network devices to cloud audit sourc
 
 | Pack | What it adds |
 | --- | --- |
-| **Security Platform Essentials** | The Data Views over the built-in Indexes, the health and administration dashboards of the platform, Detection Rules for its components, and the meaning of every event and error code. Every realm has it. |
-| **Atlas Essentials** | Dashboards and Detection Rules for data ingestion and detection: silent sources, failing rules, alerts nobody handles. It comes with Atlas. |
+| **Security Platform Essentials** | The Data Views over the built-in Indexes, the health and administration dashboards of the platform, Detection Rules for its components, and the meaning of every event and error code. Every tenant has it. |
+| **Atlas Essentials** | Dashboards and Detection Rules for data ingestion and detection: silent sources, records that cannot be read, failing rules and playbooks. It comes with Atlas. |
 | **Windows** | Windows Event Log collection into the `windows` Index, with its parser, dashboards and Detection Rules |
 | **Syslog (RFC 5424 / 3164)** | A syslog listener into the `syslog` Index |
 | **OpenSSH** | OpenSSH server sign-ins and sessions into the `linux_auth` Index |
@@ -51,7 +51,7 @@ The catalog runs from operating systems and network devices to cloud audit sourc
 | **SOC Starter App** | Dashboards and Detection Rules over Indexes you already have |
 
 {% hint style="info" %}
-**Security Platform Essentials** is the default pack. Atlas installs it in every realm without waiting for an Indexer or a Node. It ships two dashboards, six Data Views (see [Manage Data Views](../data-management/data-views.md)), Detection Rules, two reports, lookups and macros. You can configure and upgrade it, but not uninstall it. Each technology of the platform brings its own pack the same way: **Atlas Essentials**, **Frontier Essentials**, **Keystone Essentials**, **Polaris Essentials** and **Forecast Essentials**. You can remove one of these, and it then stays removed. Their Detection Rules come switched off.
+**Security Platform Essentials** is the default pack. Atlas installs it in every tenant without waiting for an Indexer or a Node. It ships two dashboards, four Data Views (see [Manage Data Views](../data-management/data-views.md)), Detection Rules, two reports, lookups and macros. You can configure and upgrade it, but not uninstall it. Each technology of the platform brings its own pack the same way: **Atlas Essentials**, **Frontier Essentials**, **Keystone Essentials**, **Polaris Essentials** and **Forecast Essentials**. You can remove one of these, and it then stays removed. Their Detection Rules come switched off, except the four of **Security Platform Essentials** that warn when the disk of an Indexer fills up. These are on as soon as an Indexer is connected. A rule that you switch off stays off, also after an update of its pack.
 {% endhint %}
 
 ## Read what a pack installs
@@ -61,7 +61,7 @@ Select a pack card. Its sheet opens on **Overview**.
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-pack-sheet-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-pack-sheet.webp" alt="The sheet of the Windows pack: its Overview, Contents, ATT&CK, Configuration and Versions tabs, its trust, what it installs and the Configure button"></picture><figcaption><p>Open a pack to read what it installs and collects before you install it.</p></figcaption></figure>
 
 1. **Overview**, **Contents**, **ATT&CK**, **Configuration** and **Versions**: the tabs of the sheet.
-2. **Unsigned, allowed by policy**: how far the archive can be trusted. A signed pack names its verified publisher. A notice below the description explains what it means for your realm.
+2. **Unsigned, allowed by policy**: how far the archive can be trusted. A signed pack reads **Signed by PolarStrike**. A notice below the description explains what it means for your tenant.
 3. **What it installs**: how many of each kind of content the pack ships. Select **View** on a kind to list it on **Contents**. **ATT&CK coverage** follows, then, further down, **What it collects** (each input with its Index and where it runs) and **Requirements**.
 4. **Configure**: for an installed pack, change its settings. A pack that is not installed shows **Install** here.
 
@@ -147,14 +147,14 @@ metadata.log_source = "Security" AND metadata.event_code IN ("4625", "4771")
 
 ## Import a pack archive
 
-Use import for a pack that is not in the catalog, for example one a partner publishes.
+Use import for a pack that is not in the catalog, for example a newer version that PolarStrike gave you, or a pack built in this tenant.
 
 1. On **Installed**, select **Import pack**.
 2. Fill in the sheet as below.
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-pack-import-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-pack-import.webp" alt="The Import pack sheet with the Source list set to a local .zip archive, the Choose pack archive control and the Review package button"></picture><figcaption><p>Import a pack archive that is not in the catalog. Atlas reviews it before anything installs.</p></figcaption></figure>
 
-1. **Source**: **Local .zip archive**, or **HTTPS URL** with the **Pack URL** and the **Archive SHA-256** the publisher gave you. Atlas refuses an archive whose contents differ from that digest.
+1. **Source**: **Local .zip archive**, or **HTTPS URL** with the **Pack URL** and the **Archive SHA-256** you got with it. Atlas refuses an archive whose contents differ from that digest.
 2. **Choose pack archive**: pick the ZIP file, which holds the pack's manifest and content.
 3. **Review package**: Atlas checks the archive without installing it and opens the pack sheet. Set its **Configuration**, then select **Install**.
 
@@ -162,8 +162,8 @@ The pack sheet warns you before you install:
 
 | Notice | What it means |
 | --- | --- |
-| **Unsigned package** | No publisher signature verifies the archive. It installs only while your realm does not require signatures. |
-| **Authored in this realm** | The pack was built in this realm's pack builder. It is not signed, and installing it records you as the author of this version. |
+| **Unsigned package** | PolarStrike did not sign the archive. It installs only while your tenant does not require signatures. |
+| **Authored in this tenant** | The pack says that it was built in this tenant's pack builder. It is not signed, so install it only when you know who built it. Installing it records you as the author of this version. |
 | **Required packs are not installed** | Install the packs it names first. |
 | **This archive is older than the installed version** | Roll back instead. See [Upgrade, roll back or remove a pack](pack-lifecycle.md). |
 | **A pack operation is pending** | Another pack change is still running. Wait for it, or recover it on **Installed**. |
@@ -174,26 +174,25 @@ An archive can be at most 256 MiB, unpacked as well, with at most 4,096 files, f
 
 Select the **Installed** tab. **Search installed packs** matches a name, description, type, publisher or source.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-data-packs-installed-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-packs-installed.webp" alt="The Installed tab of Packs: a search box, the Type and Trust filters, the Build a pack and Import pack buttons and the installed packs with their type, version, trust, source and install time"></picture><figcaption><p>The Installed tab lists the packs in your realm and how far each can be trusted.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-packs-installed-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-packs-installed.webp" alt="The Installed tab of Packs: a search box, the Type and Trust filters, the Build a pack and Import pack buttons and the installed packs with their type, version, trust, source and install time"></picture><figcaption><p>The Installed tab lists the packs in your tenant and how far each can be trusted.</p></figcaption></figure>
 
 1. **Type**: show one type of pack.
-2. **Trust**: show **Verified**, **Authored in this realm** or **Unsigned** packs.
+2. **Trust**: show **Verified**, **Authored in this tenant** or **Unsigned** packs.
 3. **Import pack**: install an archive. See [Import a pack archive](#import-a-pack-archive). **Build a pack** beside it opens the [pack builder](build-a-custom-pack.md).
-4. **Windows**: an installed pack, with its **Type**, **Version**, **Trust**, **Source** and when it was **Installed**. **Trust** reads the verified publisher, **Authored in this realm** or **Unsigned**.
+4. **Windows**: an installed pack, with its **Type**, **Version**, **Trust**, **Source** and when it was **Installed**. **Trust** reads **Signed by PolarStrike**, **This tenant** or **Unsigned**.
 
 Select a pack to open it. See [Upgrade, roll back or remove a pack](pack-lifecycle.md).
 
-## Choose which archives your realm trusts
+## Choose which archives your tenant trusts
 
 Select the **Trust** tab.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-data-pack-trust-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-pack-trust.webp" alt="The Trust tab of Packs: the Require verified signatures and Allow packs authored in this realm switches, and two trusted publishers with their algorithm, public key, status and the date they were added"></picture><figcaption><p>The Trust tab decides which pack archives your realm installs.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-pack-trust-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-pack-trust.webp" alt="The Trust tab of Packs with the Require verified signatures and Allow packs authored in this tenant switches"></picture><figcaption><p>The Trust tab decides which pack archives your tenant installs.</p></figcaption></figure>
 
-1. **Require verified signatures**: when on, an imported archive is refused unless the signature of a trusted publisher verifies. When off, unsigned archives can install.
-2. **Allow packs authored in this realm**: when on, packs built in this realm's pack builder can install. They are their own trust class: never signed, and recorded with their author.
-3. **Publisher**: a publisher whose Ed25519 public key Atlas accepts, with its **Algorithm**, **Public key**, **Status** and when it was **Added**. Select **Remove** on a row to stop trusting the key; packs it signs no longer verify.
+1. **Require verified signatures**: when on, a pack is refused unless PolarStrike signed it. It is on from the start. When off, unsigned archives can install.
+2. **Allow packs authored in this tenant**: when on, packs built in this tenant's pack builder can install. They are never signed, and Atlas records who installed each version. Turn it off when nobody in your tenant builds packs: then nobody can be sent a pack that only claims to be yours.
 
-To trust another publisher, select **Add publisher**, enter the **Publisher name** and the **Ed25519 public key**, then select **Add publisher**.
+The keys that a signature is checked against are part of the Control Plane. An archive that carries any other signature is refused, whatever the first switch says.
 
 {% hint style="warning" %}
 The two switches apply as soon as you change them. There is no save step.
@@ -218,12 +217,13 @@ Someone with only `packs:read` sees every control greyed out, with **You have re
 | You see | Why | What to do |
 | --- | --- | --- |
 | **Required packs are not installed** | The pack needs other packs. | Install the packs the notice names first. |
-| **Unsigned package**, and the install is refused | Your realm requires signatures and the archive has none. | Import a signed archive, or turn off **Require verified signatures**. |
+| **Unsigned package**, and the install is refused | Your tenant requires signatures and the archive has none. | Import the signed archive, or turn off **Require verified signatures** on the **Trust** tab. |
 | **This archive is older than the installed version** | A newer version is installed. | Roll back to the older revision. See [Upgrade, roll back or remove a pack](pack-lifecycle.md). |
+| "This is version … of the pack, and this Control Plane already has version …" | The archive is older than the pack in the catalog. | Install the pack from the catalog. |
 | **A pack operation is pending** | An earlier install or removal has not finished. | Open **Installed** and recover the pending operation. |
 | **A required step is missing** when you install | A setting without a default has no value. | Fill in the setting on **Configuration**. |
-| **Some of what you entered was not accepted** when you import | The archive is not a valid pack, the URL is not HTTPS, or the signature does not match. | Check the archive with its publisher. |
-| **A limit was reached** when you import | The archive is larger than 256 MiB. | Ask the publisher for a smaller archive. |
+| **Some of what you entered was not accepted** when you import | The archive is not a valid pack, the URL is not HTTPS, or the signature does not match. | Get the archive again from where it came. If PolarStrike signed it, update your Control Plane first when a newer version is out. |
+| The file is too large when you import | The archive is larger than 256 MiB. | Ask whoever made the archive for a smaller one. |
 
 For a code you copied from an error, see [Error codes](../reference/error-codes.md#packs).
 

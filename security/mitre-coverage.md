@@ -2,12 +2,12 @@
 description: "Read the MITRE ATT&CK coverage of your Detection Rules: how rules are placed under tactics, what each colour means, which techniques have no live detection, and which packs would add coverage."
 tags: [MITRE ATT&CK, Detection Rules, Coverage, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-24"
 ---
 
 # Read MITRE ATT&CK coverage
 
-MITRE ATT&CK is a public catalog of adversary tactics (the goal, such as Credential Access, `TA0006`) and techniques (the method, such as Kerberoasting, `T1558.003`). **ATT&CK coverage** places every Detection Rule in your realm under the tactics its techniques belong to, and colours each entry by whether the data those rules need is arriving.
+MITRE ATT&CK is a public catalog of adversary tactics (the goal, such as Credential Access, `TA0006`) and techniques (the method, such as Kerberoasting, `T1558.003`). **ATT&CK coverage** places every Detection Rule in your tenant under the tactics its techniques belong to, and colours each entry by whether the data those rules need is arriving.
 
 | You want to | Read |
 | --- | --- |
@@ -98,7 +98,7 @@ A mapped rule counts as **Disabled** until it is deployed, and as **Covered** on
 
 ## How a rule is placed
 
-The matrix covers every Detection Rule in the realm. Atlas reads each rule's techniques and tactics from its MITRE ATT&CK fields and from its tags:
+The matrix covers every Detection Rule in the tenant. Atlas reads each rule's techniques and tactics from its MITRE ATT&CK fields and from its tags:
 
 | Source | Examples |
 | --- | --- |
@@ -135,7 +135,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | --- | --- | --- |
 | **ATT&CK coverage is unavailable** | The coverage could not be read. The message gives the reason. | Select **Try again**. |
 | **No matching ATT&CK coverage** | The search and the states shown hide every technique. | Select **Reset view**. |
-| **No ATT&CK mapping available** | No rule in the realm maps a technique or a tactic. | Install a pack whose rules carry techniques, or map your rules. |
+| **No ATT&CK mapping available** | No rule in the tenant maps a technique or a tactic. | Install a pack whose rules carry techniques, or map your rules. |
 | Many techniques show **At risk** | The rules have not had a coverage check since they were deployed, or their data is degraded. | Open a rule's **Data coverage** and select **Check coverage now**. |
 | **Navigator layer** is unavailable | No technique is mapped yet. | Map a technique first. |
 

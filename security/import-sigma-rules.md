@@ -2,7 +2,7 @@
 description: "Check many Sigma files and rules at once, preview each rule's StrikeQL translation, map unknown fields, test a rule against its Indexes, and import the ones you choose as disabled Detection Rules."
 tags: [Detection Rules, Sigma, Security Operations, Atlas]
 publishedAt: "2026-11-21"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Import Sigma rules
@@ -123,14 +123,14 @@ A duplicate can stand in for the rule it repeats only while that rule is left ou
    | Outcome | Detail |
    | --- | --- |
    | **Imported** | **Draft awaiting review**, or **Deployed as written, disabled**. Select the row to open the new rule. |
-   | **Skipped** | **Already imported into this realm**, or **Duplicate of** another rule of the import. |
+   | **Skipped** | **Already imported into this tenant**, or **Duplicate of** another rule of the import. |
    | **Not imported** | The reason, for example an invalid field mapping. |
    | **Not included** | Why the rule was left out, for example **Left out of this import**. |
 
 3. Select **Import more rules** to start again, or **Return to these rules** in **More actions** to work on the same batch. A new check shows the created rules as **Already imported**.
 
 {% hint style="info" %}
-Imported rules are disabled. By default each one is a draft that needs review, approval and deployment before it can run. An administrator can set the realm to deploy Sigma imports as written, still disabled. Either way, open each rule and enable it. See [Review and deploy a Detection Rule version](detection-rule-details.md).
+Imported rules are disabled. By default each one is a draft that needs review, approval and deployment before it can run. An administrator can set the tenant to deploy Sigma imports as written, still disabled. Either way, open each rule and enable it. See [Review and deploy a Detection Rule version](detection-rule-details.md).
 {% endhint %}
 
 ### What an imported rule contains
@@ -165,7 +165,7 @@ Importing the same rule again never changes the rule already imported. To change
 | `timeframe` | Ignored, and reported as **Timeframe ignored**. |
 | Any other modifier | Refused, and reported as **Unsupported modifier**. |
 
-A Windows rule reads its fields where the Windows pack writes them, event by event, as the table above says. For other products Atlas reads common Sigma field names as the fields its pipelines write. Any other field name is used as written, so a rule already written for those fields works unchanged.
+A Windows rule reads its fields where the Windows pack writes them, event by event, as the table above says. For everything else Atlas reads common Sigma field names as the fields its pipelines write. Where the table names two fields, sources store one or the other, and the rule reads both. Any other field name is used as written, so a rule already written for those fields works unchanged.
 
 <details><summary>Sigma field names and the fields Atlas reads outside Windows</summary>
 
@@ -185,12 +185,12 @@ A Windows rule reads its fields where the Windows pack writes them, event by eve
 | `SourcePort` | `src_endpoint.port` |
 | `DestinationIp`, `dst_ip`, `DestinationAddress` | `dst_endpoint.ip` |
 | `DestinationPort` | `dst_endpoint.port` |
-| `Protocol` | `network.protocol` |
+| `Protocol` | `network.protocol` or `connection_info.protocol_name` |
 | `c-uri`, `cs-uri`, `cs-uri-stem`, `uri` | `http_request.url.path` |
 | `c-useragent`, `cs-user-agent` | `http_request.user_agent` |
 | `cs-method` | `http_request.http_method` |
 | `sc-status` | `http_response.code` |
-| `query`, `QueryName` | `dns.question.name` |
+| `query`, `QueryName` | `dns.question.name` or `query.hostname` |
 | `EventID` | `metadata.event_code` |
 | `md5`, `MD5` | `file.hashes.md5` |
 | `sha256`, `SHA256` | `file.hashes.sha256` |
@@ -225,7 +225,7 @@ An import needs an online Indexer, because Atlas checks every translated query a
 | **A field mapping is invalid. Fix it, then check the rule again.** | A mapping is not a schema field. | Use lower-case names joined by dots, such as `process.file.path`. |
 | **Rules changed or were added after the check. Check them again.** | A file, the pasted YAML or a mapping changed. | Select **Check rules again** in **More actions**. |
 | The import says no Indexer is available | No Indexer is online to check the queries. | Bring an Indexer online, then import. See [Manage Indexers](../data-management/indexers.md). |
-| **Sigma is switched off for this realm. An administrator can turn it back on in Atlas Settings, Feature switches.** | Sigma import is switched off. | Ask an administrator to switch it on. See [Change Atlas Settings](../data-management/settings.md). |
+| **Sigma is switched off for this tenant. An administrator can turn it back on in Atlas Settings, Feature switches.** | Sigma import is switched off. | Ask an administrator to switch it on. See [Change Atlas Settings](../data-management/settings.md). |
 
 ## Next steps
 

@@ -2,7 +2,7 @@
 description: "Export every record a Discover search matches as a CSV, NDJSON or JSON file made on the server, follow the export and download it, or download the rows on the page as CSV."
 tags: [Discover, Export]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Export search results
@@ -27,7 +27,7 @@ Run a filter search in Discover, then select **Export** above the results. The *
 3. **Columns.** The columns of your results table. Choose them in Discover before you export.
 4. **Format.** **CSV (spreadsheet safe)**, **NDJSON (one record per line)** or **JSON array**. For NDJSON and JSON, tick **Export full records instead of the table columns** to keep every field.
 5. **Row limit.** 1,000, 10,000, 50,000 or 100,000 rows, or **Every matching record**.
-6. **Queue export** starts the export.
+6. **Queue export** starts the export. **Space for your export files** above it shows how much your files take and how much there is.
 7. **Your exports** lists your exports of the last 24 hours, newest first.
 
 The export reads the records newest first, in a fixed order, so no record is repeated or missed. Searches people run on the page keep priority, so a queued export starts when there is room.
@@ -47,15 +47,16 @@ A pipeline cannot be exported on the server: download its table with **CSV** ins
 1. **A waiting export.** It says why it waits, for example that your other export is still running.
 2. **An export in progress.** The bar and the line under it count the records written so far.
 3. **A ready export.** Its format, its size and when the file expires.
-4. **Limited.** The export stopped before every matching record was written. Open it to read why: its row limit was reached, or export files use all their space.
+4. **Limited** and **Incomplete.** The export stopped before every matching record was written. The line below says why: its row limit was reached, or the space for your export files was used up.
 
 | Status | Means |
 | --- | --- |
 | **Queued** | Waiting to start, or to go on after a long export let another tenant's export run. It keeps what it has written. **Waiting for capacity** says why. |
 | **Exporting** | Reading the records and writing the file. |
 | **Ready** | The file can be downloaded until it expires. |
-| **Partial coverage** | An Indexer could not be read for part of the export. The file holds the rest, and the export names what is missing. |
-| **Limited** | The row limit or the space for export files cut the file short. |
+| **Partial coverage** | An Indexer could not be read for part of the export. The file holds the rest, its name ends with `-incomplete`, and the export names what is missing. |
+| **Limited** | The file ends at the row limit you chose. |
+| **Incomplete** | The space for your export files was used up. The file holds the newest records up to there, and its name ends with `-incomplete`. |
 | **Failed**, **Cancelled**, **Expired** | There is no file. Queue the export again. |
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-analytics-export-file-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-export-file.webp" alt="One export open in its sheet with Search, File and Download"></picture><figcaption><p>One export</p></figcaption></figure>
@@ -80,7 +81,7 @@ For a pipeline, select **CSV** above its output table to download the rows it re
 | Columns in one export | 64 |
 | Your exports queued or running | 3 |
 | Exports running at once | 1 of yours, 2 in the tenant. Together, exports take at most half of the Control Plane's background work |
-| Space for export files | 512 MiB for each person. When the database is large, more: a tenant's export files may take up to a quarter of its size |
+| Space for export files | 512 MiB for each person, unless an administrator changes it in **Atlas Settings**, **Search exports**. When the database is large, more: a tenant's export files may take up to a quarter of its size |
 | How long a file is kept | 24 hours |
 
 ## Who can do what
@@ -102,7 +103,8 @@ Point at an unavailable **Queue export** or **Download** to read why.
 | **Run the search again before you export it.** | The search was not run, or it ran before the Indexers changed. | Select **Search**, then export. |
 | A message that exports run filter searches | The query is a pipeline. | Use **CSV** above the pipeline output, or remove the pipeline stages. |
 | A message that you already have 3 exports in progress | You reached the number of exports you may have at once. | Wait for one to finish. |
-| A message that export files use all the space there is for them | Older files fill the space. | Queue the export again when older files have expired. A file is kept for 24 hours. |
+| **Your export files use all their space. Wait until one of them expires.** | Older files fill the space. | Queue the export again when older files have expired. A file is kept for 24 hours. Or ask an administrator to raise the space in **Atlas Settings**, **Search exports**. See [Change Atlas Settings](../data-management/settings.md). |
+| **Incomplete** | The file needed more space than was left. | Choose fewer columns or a shorter time range, wait until older files have expired, or ask an administrator for more space. Then export again. |
 | **Waiting for capacity** | Another export of yours, or two in the tenant, are running, as many exports run as the Control Plane takes at once, or searches need the capacity. | Wait. The export starts on its own. |
 | **Waiting for an Indexer** | An Indexer that holds the records cannot be reached. | Wait. If it stays unreachable, the export goes on without it and shows **Partial coverage**. See [Manage Indexers](../data-management/indexers.md). |
 | **This export expired and its artifact was deleted. Queue it again.** | The file was kept for 24 hours. | Run the search and export again. |

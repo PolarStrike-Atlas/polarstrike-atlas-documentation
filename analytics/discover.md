@@ -2,7 +2,7 @@
 description: "Search stored Telemetry and Security Events with StrikeQL in Discover: choose what to search and when, read the records and the histogram, build the query from values, and follow new records in Real Time."
 tags: [Discover, Search, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Search events in Discover
@@ -161,7 +161,7 @@ Real Time is unavailable for an absolute range (point at it to read **Pick a rel
 | --- | --- | --- |
 | **Inherited dashboard scope** | **Explore in Discover** on a dashboard panel. The panel's filter is applied. | Keep it, or remove it to search without it. |
 | **Evaluation clock** | An alert. The search uses the time the alert was evaluated and the sources it read. | Select **Use current clock** to search up to now. |
-| **This investigation belongs to another tenant.** | An alert link from another realm. | Switch to that realm and open the alert again. |
+| **This investigation belongs to another tenant.** | An alert link from another tenant. | Switch to that tenant and open the alert again. |
 
 ## Who can do what
 
@@ -176,7 +176,7 @@ Real Time is unavailable for an absolute range (point at it to read **Pick a rel
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **Connect Atlas infrastructure** | No Indexer is enrolled in the realm. | Enroll an Indexer. See [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md). |
+| **Connect Atlas infrastructure** | No Indexer is enrolled in the tenant. | Enroll an Indexer. See [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md). |
 | **Restore Indexer coverage** | Every Indexer is offline, disabled or has an expired certificate. | Open the Indexer and restore it. See [Manage Indexers](../data-management/indexers.md). |
 | **No events match this search in** the source | Nothing matches the query in this period. | Widen the time range, select **Clear query**, or **Search every Index**. |
 | **Field suggestions are disabled until all selected catalog sources respond.** | An Indexer did not send its list of fields. | Select **Retry**, or **Review Indexers**. |

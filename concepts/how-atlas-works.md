@@ -2,7 +2,7 @@
 description: "How Telemetry travels from a source to an Index, how a search and a Detection Rule read it, how alerts become cases, and the words the rest of this space uses."
 tags: [Atlas, Concepts]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # How Atlas works
@@ -79,7 +79,7 @@ Alerts also add risk to the users, hosts and addresses they name. SOAR playbooks
 | Thing | Owned by | Changed through |
 | --- | --- | --- |
 | Inputs, Index, Data View, rules, dashboards, saved searches and reports a pack installed | The pack | The pack's **Configure**, upgrade, roll back or remove. Duplicate a pack dashboard or report to change your own copy. |
-| Detection Rules, dashboards, saved searches and Data Views you create | Your realm | Their own pages |
+| Detection Rules, dashboards, saved searches and Data Views you create | Your tenant | Their own pages |
 | Atlas behaviour such as case grouping and response targets | Atlas **Settings** | [Change Atlas Settings](../data-management/settings.md) |
 | Indexers, Node Policies, users and roles | The platform | [Platform documentation](/docs/platform/README.md) |
 
@@ -88,4 +88,4 @@ Alerts also add risk to the users, hosts and addresses they name. SOAR playbooks
 - [Quickstart](../get-started/quickstart.md)
 - [Search events in Discover](../analytics/discover.md)
 - [Configure sources](../data-ingest/sources.md)
-- [Working with other products](../working-with-other-products.md)
+- [Working with other technologies](../working-with-other-products.md)

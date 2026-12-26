@@ -2,12 +2,12 @@
 description: "Change an Atlas policy through a draft, simulation, approval and publication, restore an earlier version, follow a rollout to the Indexers, and find risk scoring, rule review and pack trust."
 tags: [Settings, Governance, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-24"
 ---
 
 # Change Atlas Settings
 
-**Atlas Settings** holds the realm's Atlas policies: detection defaults, case targets, source silence, Indexer limits, cost forecasts, feature switches and more. Every policy is versioned. A change starts as a draft, which is simulated against your data, approved and published. Earlier versions stay in history and can be restored.
+**Atlas Settings** holds the tenant's Atlas policies: detection defaults, case targets, source silence, Indexer limits, cost forecasts, feature switches and more. Every policy is versioned. A change starts as a draft, which is simulated against your data, approved and published. Earlier versions stay in history and can be restored.
 
 | You want to | Read |
 | --- | --- |
@@ -38,20 +38,21 @@ Open **Settings** in the **Settings** navigation group. The page is **Atlas Sett
 
 | Group | Section | What it controls | Publishing needs |
 | --- | --- | --- | --- |
-| Detection | **Detection** | Defaults for new Detection Rules, scheduler budget, gap and retry timing, alert and coverage notifications. | Approval, simulation |
+| Detection | **Detection** | Defaults for new Detection Rules, gap and retry timing, alert and coverage notifications, and after how many days closed alerts are deleted. | Approval, simulation |
 | Detection | **Threat intelligence matching** | Which log fields are compared with your threat intelligence sources, the look-back, and what never matches. See [Set how matching works](../response/threat-intelligence.md#set-how-matching-works). | Approval, simulation |
-| Detection | **Detection lifecycle** | Readiness and validation proof before a Detection Rule deploys, staged rollout limits, Sigma import review and quality debt due dates. | Approval, simulation |
+| Detection | **Detection lifecycle** | Readiness and validation proof before a Detection Rule deploys, staged rollout limits and Sigma import review. | Approval, simulation |
 | Response | **Cases** | How alerts become cases, the response target of a case per priority, and what closing a case requires. | Approval, simulation |
 | Response | **Vocabularies** | Alert dispositions and case closure reasons analysts may record. | Approval, simulation |
-| Response | **Integrations and handoffs** | SOAR steps, webhooks and dead-letter replay. | Approval, simulation |
+| Response | **Integrations and handoffs** | SOAR steps, webhooks, how long finished playbook runs stay, and dead-letter replay. | Approval, simulation |
 | Data | **Sources and collectors** | When collectors and pull sources count as silent, pull interval bounds and cursors. | Approval, simulation |
 | Data | **Ingest limits and schema** | Fields per Index, bulk and request size limits, in-flight ingest and the free-disk guard every Atlas Indexer applies. | Approval, simulation, staged rollout |
 | Data | **Indexes and query workload** | Retention and query limits on every Atlas Indexer. | Approval by someone other than the drafter, simulation, staged rollout |
 | Data | **Cost and capacity** | When capacity forecasts publish, how monthly cost is projected and whether budgets notify. | Approval, simulation |
 | Content and reports | **Content rollout** | Pack rings, soak and promotion. | Approval, simulation |
 | Content and reports | **Reports and delivery** | Recipients, size and delivery. | Approval, simulation |
-| Realm | **AI assistance** | What Vela may read and propose. | Approval by someone other than the drafter, simulation |
-| Realm | **Feature switches** | Which Atlas features are on. | Approval, simulation |
+| Content and reports | **Search exports** | How much space the files of one person's exports may take, 512 MiB at first. The files are kept in the database of the Control Plane, so its disk needs that space. See [Export search results](../analytics/export-search-results.md#limits). | Approval, simulation |
+| Tenant | **AI assistance** | What Vela may read and propose. | Approval by someone other than the drafter, simulation |
+| Tenant | **Feature switches** | Which Atlas features are on. | Approval, simulation |
 
 {% hint style="info" %}
 Switching a feature off in **Feature switches** hides its pages. Its stored objects are kept, so switching it back on restores them. Switching Risk off also removes **Risk scoring** from the section list.
@@ -119,7 +120,7 @@ The same limits appear in each Indexer Policy. See [Set ingest limits](indexers.
 
 - **Risk scoring** holds the notables, decay and points per severity of the Risk engine. A save applies at once, with no draft, approval or history. See [Tune risk scoring](../security/risk-scoring.md).
 - **Rule review** sets whether another person must review a Detection Rule before it runs.
-- **Pack trust** chooses the publishers whose packs the realm accepts. See [Choose which archives your realm trusts](../data-ingest/packs.md#choose-which-archives-your-realm-trusts).
+- **Pack trust** decides whether a pack must be signed by PolarStrike, and whether the tenant installs packs it built itself. See [Choose which archives your tenant trusts](../data-ingest/packs.md#choose-which-archives-your-tenant-trusts).
 
 ## Who can do what
 

@@ -2,7 +2,7 @@
 description: "Read stored data, daily growth, the month-end projection and how long each Indexer's disk lasts, then add a storage price for cost and set monthly budgets."
 tags: [Cost, Capacity, Budgets, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-24"
 ---
 
 # Track cost and capacity
@@ -51,10 +51,11 @@ The first row of figures is about storage and the second about cost. The cost fi
 
 ## Check the Indexer disks
 
-Select the **Indexer disks** tab. It lists each Indexer's own **On disk**, **Disk size**, **Free**, **Growth per day** and **Days until full**, soonest first.
+Select the **Indexer disks** tab. It lists each Indexer's own **On disk**, **Usable room**, **Disk used**, **Left**, **Growth per day** and **Days until full**, soonest first.
 
+- **Usable room** is the size of the disk with the data less the reserve that the Indexer keeps free. **Disk used** is the used part of it, also by other programs, and **Left** is the rest. At 100% the Indexer takes no new logs. See [When the disk of an Indexer fills up](/docs/platform/infrastructure/manage-an-indexer.md#when-the-disk-of-an-indexer-fills-up).
 - **Growth per day** is fitted to that Indexer's own daily stored size. It reads **Not growing** when the line is flat or falling.
-- **Days until full** divides the free disk space from the Indexer's last report by its growth. It reads **Disk size not reported** or **Not growing** when it cannot be worked out, and **More than 10 years** beyond 3,650 days.
+- **Days until full** divides the room left in the Indexer's last report by its growth. It reads **Disk not reported** or **Not growing** when it cannot be worked out, and **More than 10 years** beyond 3,650 days.
 
 ## Read the breakdown
 
@@ -62,7 +63,7 @@ Select the **Indexer disks** tab. It lists each Indexer's own **On disk**, **Dis
 | --- | --- | --- |
 | **By Index** | Each Index with its **Stored** size, **Share**, **Growth per day**, **Indexers** and **Retention** | **Period to date**, **Projected**, **Monthly run rate** |
 | **By source** | Each source with its **Index**, **Estimated from**, **Share of Index** and **Allocated** size | **Monthly run rate** |
-| **By data realm** | Each data realm with its **Stored** size, **Indexers** and when it was **Reported** | **Monthly run rate** |
+| **By tenant** | Each tenant with its **Stored** size, **Indexers** and when it was **Reported** | **Monthly run rate** |
 
 **By source** is an estimate: Atlas does not measure each source's bytes. An Index's measured size is split by the records per second its active sources declare (**Declared volume**), or evenly when any of them declared none (**Even split**). Data no active source routes to an Index is **Unattributed**.
 
@@ -83,7 +84,7 @@ Select **Save price** to apply it to the cost figures, forecasts and budgets.
 
 ## Create a budget
 
-A budget is a monthly amount for the storage cost of the whole realm or of one Index. Budgets are evaluated once a price is set.
+A budget is a monthly amount for the storage cost of the whole tenant or of one Index. Budgets are evaluated once a price is set.
 
 Select the **Budgets** tab.
 

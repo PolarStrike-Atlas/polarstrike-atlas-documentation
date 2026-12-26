@@ -2,7 +2,7 @@
 description: "Choose the threat intelligence your logs are matched against: Forecast, TAXII servers, MISP, vendor lists, feeds, signed deliveries and files, then set how the matching works."
 tags: [Threat intelligence, Indicators, TAXII, MISP, STIX, Forecast, Atlas]
 publishedAt: "2026-12-12"
-updatedAt: "2026-12-15"
+updatedAt: "2026-12-24"
 ---
 
 # Match logs against threat intelligence
@@ -124,7 +124,7 @@ Values are shown defanged, so they cannot be followed by mistake. Copy gives the
 
 ## Set how matching works
 
-Select **Matching settings**, or open **Settings** and then **Threat intelligence matching**. These settings apply to every source in the realm:
+Select **Matching settings**, or open **Settings** and then **Threat intelligence matching**. These settings apply to every source in the tenant:
 
 | Setting | What it decides |
 | --- | --- |
@@ -162,4 +162,4 @@ A change is a draft that you simulate, approve and publish, like every Atlas set
 
 - [Investigate and close an alert](../security/alerts.md)
 - [Create a Detection Rule](../security/detection-rules.md#match-threat-intelligence-indicators)
-- [Working with other products](../working-with-other-products.md)
+- [Working with other technologies](../working-with-other-products.md)

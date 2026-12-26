@@ -1,5 +1,5 @@
 # Screenshots for the Atlas data ingest and data management pages (data-ingest/*, data-management/*).
-# Captured by scripts/docs/capture_docs_screenshots.py; format at the top of that script.
+# Captured by polarstrike-tests/scripts/docs/capture_docs_screenshots.py; format at the top of that script.
 # Mocks under .capture/atlas-data-*.json stand in where the local stack has no such records yet
 # (governed sources, HTTP collectors); they copy the Console's response contracts exactly.
 
@@ -258,10 +258,10 @@
       side: top
     - target: "table tbody tr >> nth=0 >> td >> nth=2"
       side: bottom
-    - target: "table tbody tr >> nth=0 >> td >> nth=4"
+    - target: "table tbody tr >> nth=0 >> td >> nth=3"
       side: bottom
-  alt: "The Parser rollouts tab: three parser rollouts with their pipeline, Index, state, target version, observed Indexers, failures and when they last changed"
-  caption: "Parser rollouts show how each new parser version reached the Indexers."
+  alt: "The Parser rollouts tab: three parsers with their Index, state, the Indexers that run them, failures and when they last changed"
+  caption: "Parser rollouts show how far the Indexers are with each parser."
 
 - file: atlas-data-rollout-sheet.webp
   route: /console/atlas/collector-sources?tab=rollouts
@@ -269,16 +269,14 @@
   mocks: *rollout_mocks
   steps:
     - click: "table tbody tr >> nth=0 >> td >> nth=0"
-    - wait_for: "role=dialog >> :text-is('Indexer observations')"
+    - wait_for: "role=dialog >> :text-is('Indexers')"
   callouts:
-    - target: "role=dialog >> :text-is('Rollout coordinate')"
+    - target: "role=dialog >> :text-is('Rollout')"
       side: left
-    - target: "role=dialog >> :text-is('Indexer observations')"
+    - target: "role=dialog >> :text-is('Indexers')"
       side: left
-    - target: "role=dialog >> role=button[name='More actions']"
-      side: left
-  alt: "A parser rollout: its state, destination Index and target version, each Indexer's observation of the new version, and More actions with Cancel rollout"
-  caption: "A rollout lists each Indexer and whether it already runs the new parser version."
+  alt: "A parser rollout: its state, Index, who installed the pack and when, and each Indexer with what it reported"
+  caption: "A rollout lists each Indexer and whether it already runs the parser."
 
 # Install a pack (data-ingest/packs.md)
 - file: atlas-data-packs-catalog.webp
@@ -350,7 +348,7 @@
     - target: "table tbody tr:has-text('Windows')"
       side: bottom
   alt: "The Installed tab of Packs: a search box, the Type and Trust filters, the Build a pack and Import pack buttons and the installed packs with their type, version, trust, source and install time"
-  caption: "The Installed tab lists the packs in your realm and how far each can be trusted."
+  caption: "The Installed tab lists the packs in your tenant and how far each can be trusted."
 
 - file: atlas-data-pack-installed-sheet.webp
   route: /console/atlas/packs?tab=installed
@@ -455,21 +453,16 @@
 
 - file: atlas-data-pack-trust.webp
   route: /console/atlas/packs?tab=trust
-  wait_for: ":text-is('Example Detection Lab')"
-  mocks:
-    - match: "**/api/v1/packs/publishers"
-      file: .capture/atlas-data-pack-publishers.json
+  wait_for: ":text-is('Allow packs authored in this tenant')"
   callouts:
     - target: ":text-is('Require verified signatures')"
       side: left
       box: false
-    - target: ":text-is('Allow packs authored in this realm')"
+    - target: ":text-is('Allow packs authored in this tenant')"
       side: left
       box: false
-    - target: "table tbody tr >> nth=0 >> td >> nth=0"
-      side: left
-  alt: "The Trust tab of Packs: the Require verified signatures and Allow packs authored in this realm switches, and two trusted publishers with their algorithm, public key, status and the date they were added"
-  caption: "The Trust tab decides which pack archives your realm installs."
+  alt: "The Trust tab of Packs with the Require verified signatures and Allow packs authored in this tenant switches"
+  caption: "The Trust tab decides which pack archives your tenant installs."
 
 - file: atlas-data-pack-import.webp
   route: /console/atlas/packs?tab=installed
@@ -527,32 +520,24 @@
       side: left
     - target: "role=button[name='Review and install']"
       side: bottom
-    - target: ":text-is('Index name')"
-      side: right
-    - target: "role=button[name='Add input']"
-      side: top
-  alt: "A pack draft in the pack builder: the section list, the Problems count, More draft actions, Review and install, the Index name and Add input in the Data source section"
+  alt: "A pack draft in the pack builder: the list of its sections, the Problems count, More draft actions, and Review and install"
   caption: "A draft holds everything the pack will install. It saves by itself as you work."
 
 - file: atlas-data-pack-builder-parsing.webp
-  route: /console/atlas/packs/builder?draft=5a5a0000-0000-4000-8000-00000000076d&section=parsing
+  route: /console/atlas/packs/builder?draft=5a5a0000-0000-4000-8000-00000000076d&section=log-types
   wait_for: "role=heading[name='Branch firewall']"
   mocks: *draft_mocks
   steps:
     - wait_ms: 2500
   callouts:
-    - target: "role=button[name='Add parser']"
+    - target: "role=button[name='Add log type']"
       side: left
-    - target: "role=button[name='Open sample events']"
+    - target: "table[aria-label='Log types'] tbody tr >> nth=0 >> td >> nth=0"
+      side: right
+    - target: "role=button[name='Add file']"
       side: left
-    - target: "select[aria-label='When an event cannot be parsed']"
-      side: top
-    - target: "role=button[name='Add processor']"
-      side: bottom
-    - target: "table[aria-label='Parser'] tbody tr >> nth=1 >> :text-is('Dissect')"
-      side: left
-  alt: "The Parsing section of the Branch firewall draft: Add parser, the sample events notice, what happens to an event that cannot be parsed, Add processor and the five processors of the parser"
-  caption: "The parser runs each event through its processors in order."
+  alt: "The Log types section of a pack draft: Add log type, the list of log types with their format and status, and the files they read"
+  caption: "Each log type says how one log is read and becomes OCSF."
 
 - file: atlas-data-pack-builder-review.webp
   route: /console/atlas/packs/builder?draft=5a5a0000-0000-4000-8000-00000000076d&section=review
@@ -579,22 +564,20 @@
 # Manage Indexes (data-management/indexes.md)
 - file: atlas-data-indexes.webp
   route: /console/atlas/data/indexes
-  wait_for: "table tbody tr >> :text-is('main')"
+  wait_for: "table tbody tr >> :text-is('windows')"
   callouts:
     - target: "role=button[name=/Request cryptographic erase/]"
       side: left
-    - target: ":text-is('Default')"
+    - target: "table tbody tr:has-text('audit') >> :text-is('System')"
       side: right
-    - target: "table tbody tr:has-text('alerts') >> :text-is('System')"
-      side: right
-  alt: "The Indexes page: a search box, the Type filter, the Create index button and the Indexes with their description, retention, storage stages and last change"
-  caption: "Indexes lists every Index in the realm. Badges mark the default and system Indexes."
+  alt: "The Indexes page: a search box, the Type filter, the Create index button and the Indexes with their description, retention, cold day and last change"
+  caption: "Indexes lists every Index in the tenant. A badge marks the system Indexes."
 
 - file: atlas-data-index-sheet.webp
   route: /console/atlas/data/indexes
-  wait_for: "table tbody tr >> :text-is('main')"
+  wait_for: "table tbody tr >> :text-is('windows')"
   steps:
-    - click: "table tbody tr >> td >> :text-is('main')"
+    - click: "table tbody tr >> td >> :text-is('windows')"
     - wait_for: "role=dialog >> :text-is('Stored data')"
     - wait_ms: 1500
   callouts:
@@ -609,25 +592,25 @@
       box: false
     - target: "role=dialog >> role=button[name='More actions']"
       side: left
-  alt: "The sheet of the main Index: its type, stored size, events and retention, the section list, the storage lifecycle, the stored data the Indexers reported, More actions and the Edit button"
+  alt: "The sheet of the windows Index: its type, stored size, events and retention, the section list, the storage lifecycle, the stored data the Indexers reported, More actions and the Edit button"
   caption: "Open an Index to see how long it keeps data and what the Indexers store."
 
 - file: atlas-data-index-create.webp
   route: /console/atlas/data/indexes
-  wait_for: "table tbody tr >> :text-is('main')"
+  wait_for: "table tbody tr >> :text-is('windows')"
   steps:
     - click: "role=button[name='Create index']"
     - wait_for: "#idx-name"
     - fill: ["#idx-name", "proxy_logs"]
     - fill: ["textarea[name='idx-desc']", "Web proxy access logs from the branch offices"]
-    - click: "#idx-warm_after_days-on"
+    - click: "#idx-cold_after_days-on"
     - wait_ms: 300
   callouts:
     - target: "#idx-name"
       side: left
     - target: "textarea[name='idx-desc']"
       side: left
-    - target: "#idx-warm_after_days-on"
+    - target: "#idx-cold_after_days-on"
       side: top
     - target: "#idx-retention_days"
       side: top
@@ -635,14 +618,14 @@
       side: left
     - target: "role=dialog >> role=button[name='Create index']"
       side: top
-  alt: "The Create index sheet with the name proxy_logs, a description, the Warm stage switched on, the Deleted after field, the Keep for presets and the Create index button"
+  alt: "The Create index sheet with the name proxy_logs, a description, Cold switched on, the Deleted after field, the Keep for presets and the Create index button"
   caption: "A new Index needs a name and a storage lifecycle. The name cannot change later."
 
 - file: atlas-data-index-retention.webp
   route: /console/atlas/data/indexes
-  wait_for: "table tbody tr >> :text-is('main')"
+  wait_for: "table tbody tr >> :text-is('windows')"
   steps:
-    - click: "table tbody tr >> td >> :text-is('main')"
+    - click: "table tbody tr >> td >> :text-is('windows')"
     - wait_for: "role=dialog >> :text-is('Stored data')"
     - click: "role=dialog >> role=button[name='Change retention']"
     - wait_for: "#retention-retention_days"
@@ -662,14 +645,14 @@
       box: false
     - target: "role=dialog[name=/Change retention of/] >> role=button[name='Apply change']"
       side: top
-  alt: "The Change retention sheet of the main Index with Keep for 365 days chosen, the lifecycle now and after the change, what changes for the stored records and the Apply change button"
+  alt: "The Change retention sheet of the windows Index with Keep for 365 days chosen, the lifecycle now and after the change, what changes for the stored records and the Apply change button"
   caption: "Change retention works out what the new values do to the stored records before you apply them."
 
 - file: atlas-data-index-hold.webp
   route: /console/atlas/data/indexes
-  wait_for: "table tbody tr >> :text-is('main')"
+  wait_for: "table tbody tr >> :text-is('windows')"
   steps:
-    - click: "table tbody tr >> td >> :text-is('main')"
+    - click: "table tbody tr >> td >> :text-is('windows')"
     - wait_for: "role=dialog >> :text-is('Stored data')"
     - click: "role=dialog >> [aria-label='Index sections'] >> role=button[name='Legal holds']"
     - wait_for: "role=dialog >> role=button[name='Place hold']"
@@ -779,7 +762,7 @@
   steps:
     - wait_ms: 1500
   callouts:
-    - target: "role=button[name='Product: all selected']"
+    - target: "role=button[name='Type: all selected']"
       side: top
     - target: "role=button[name='Status: all selected']"
       side: top
@@ -791,8 +774,8 @@
       side: bottom
     - target: "table tbody tr >> nth=1 >> td >> nth=4"
       side: bottom
-  alt: "The Indexers tab under Infrastructure: the Product and Status filters, Decommissioned records, the Add Indexer button and two Indexers with their name, address, status, version, storage, Indexes and rates"
-  caption: "The Indexers tab lists every Indexer, the product it belongs to and whether it is online."
+  alt: "The Indexers tab under Infrastructure: the Type and Status filters, Decommissioned records, the Add Indexer button and two Indexers with their name, address, status, version, storage, Indexes and rates"
+  caption: "The Indexers tab lists every Indexer, its type and whether it is online."
 
 - file: atlas-data-indexer-add.webp
   route: /console/infrastructure/indexers?action=add&product=atlas
@@ -813,7 +796,7 @@
   replace:
     - ["http://127.0.0.1:8090", "https://polarstrike.example.com"]
   steps:
-    - wait_for: "role=dialog >> :text-is('Waiting for Indexer to connect…')"
+    - wait_for: "role=dialog >> :text-is('Waiting for the Atlas Indexer to connect…')"
     - wait_ms: 1500
   callouts:
     - target: "#add-indexer-os"
@@ -834,13 +817,13 @@
   replace:
     - ["http://127.0.0.1:8090", "https://polarstrike.example.com"]
   steps:
-    - wait_for: "role=dialog >> :text-is('Waiting for Indexer to connect…')"
+    - wait_for: "role=dialog >> :text-is('Waiting for the Atlas Indexer to connect…')"
     - scroll: "role=dialog >> :text-is('Run in a root shell')"
     - wait_ms: 1500
   callouts:
     - target: "role=dialog >> role=button[name='Copy command']"
       side: left
-    - target: "role=dialog >> :text-is('Waiting for Indexer to connect…')"
+    - target: "role=dialog >> :text-is('Waiting for the Atlas Indexer to connect…')"
       side: left
     - target: "role=dialog >> role=button[name='Cancel']"
       side: left
@@ -870,7 +853,7 @@
       side: left
     - target: ":text-is('Health')"
       side: bottom
-    - target: "nav[aria-label='Indexer sections'] >> visible=true >> :text-is('Product indexes')"
+    - target: "nav[aria-label='Indexer sections'] >> visible=true >> :text-is('All indexes')"
       side: right
     - target: "nav[aria-label='Indexer sections'] >> visible=true >> :text-is('Policy')"
       side: right
@@ -891,7 +874,7 @@
   callouts:
     - target: "nav[aria-label='Policy sections'] >> visible=true >> :text-is('Query & Ingest')"
       side: right
-    - target: ":text-is('Ingest admission') >> visible=true"
+    - target: ":text-is('Ingest limits') >> visible=true"
       side: right
     - target: "#indexer-policy-ingest-inflight"
       side: bottom
@@ -901,7 +884,7 @@
       side: top
     - target: "role=button[name='Save draft']"
       side: bottom
-  alt: "The Query and Ingest section of an Indexer Policy: the section list, Ingest admission with Max in-flight, Min free disk, the per-tenant quota and rate, and the Publish to indexers and Save draft buttons"
+  alt: "The Query and Ingest section of an Indexer Policy: the section list, Ingest limits with Max in-flight, Min free disk, the per-tenant quota and rate, and the Publish to indexers and Save draft buttons"
   caption: "Ingest limits live in the Indexer Policy, under Query & Ingest."
 
 # Track cost and capacity (data-management/cost-and-capacity.md)

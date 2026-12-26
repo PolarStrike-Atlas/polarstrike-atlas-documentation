@@ -1,5 +1,5 @@
 # Screenshots for the Atlas analytics pages (README, get-started, concepts, analytics). Entry format:
-# see the top of scripts/docs/capture_docs_screenshots.py. Each entry also captures <file stem>-dark.webp.
+# see the top of polarstrike-tests/scripts/docs/capture_docs_screenshots.py. Each entry also captures <file stem>-dark.webp.
 
 # Atlas overview (README.md)
 - file: atlas-analytics-areas.webp
@@ -33,7 +33,7 @@
 - file: atlas-analytics-saved-searches.webp
   route: /console/atlas/saved-searches
   wait_for: "table tbody tr"
-  # The realm's own list holds one pack search and a leftover test search; the figure reads the
+  # The tenant's own list holds one pack search and a leftover test search; the figure reads the
   # same synthetic list as the saved-search figures below.
   mocks:
     - {match: "**/api/v1/logs/saved-searches", file: .capture/atlas-analytics-saved-list.json}
@@ -45,7 +45,7 @@
   alt: "The Saved Searches page with the search box, Create saved search, a saved search row and Table options"
   caption: "Saved Searches"
 # The saved-search figures below read one synthetic saved search the operator owns, with three
-# versions, a parameter, two group grants and two schedules: the realm holds only pack searches.
+# versions, a parameter, two group grants and two schedules: the tenant holds only pack searches.
 - file: atlas-analytics-saved-search.webp
   route: /console/atlas/saved-searches?search=5a5a0000-0000-4000-8000-0000000c0001
   wait_for: "role=dialog >> role=heading[name='What it reads']"
@@ -145,12 +145,12 @@
   callouts:
     - "role=searchbox[name='Search queries']"
     - "role=button[name=/^Purpose/]"
-    - "role=button[name='Realm workload']"
+    - "role=button[name='Tenant workload']"
     - "role=button[name='Running jobs']"
     - {target: "table tbody tr >> nth=0 >> td >> nth=2", side: bottom}
     - {target: "role=button[name='Table options']", side: left}
     - {target: ":text-is('Rows per page') >> visible=true", side: top}
-  alt: "Query History with the Search queries box, the Purpose filter, Realm workload, Running jobs, the list of searches and the pager"
+  alt: "Query History with the Search queries box, the Purpose filter, Tenant workload, Running jobs, the list of searches and the pager"
   caption: "Query History"
 
 # Generate and schedule reports (analytics/scheduled-reports.md)
@@ -758,8 +758,8 @@
   route: /console/atlas/query-history
   wait_for: "table tbody tr"
   steps:
-    - click: "role=button[name='Realm workload']"
-    - wait_for: "role=dialog[name='Realm query workload'] >> table >> tbody tr"
+    - click: "role=button[name='Tenant workload']"
+    - wait_for: "role=dialog[name='Tenant query workload'] >> table >> tbody tr"
   callouts:
     - {target: "role=dialog >> #workload-window", side: left}
     - {target: "role=dialog >> role=button[name=/^Source/]", side: top}
@@ -768,8 +768,8 @@
   replace:
     - ["wissm", "amorgan"]
     - ["WISSM", "AMORGAN"]
-  alt: "The Realm query workload sheet with the window, the ranking, the Source and Person filters, the heaviest completed executions and the Active background jobs section"
-  caption: "Realm workload"
+  alt: "The Tenant query workload sheet with the window, the ranking, the Source and Person filters, the heaviest completed executions and the Active background jobs section"
+  caption: "Tenant workload"
 
 # Quickstart (get-started/quickstart.md)
 - file: atlas-analytics-quickstart-pack.webp

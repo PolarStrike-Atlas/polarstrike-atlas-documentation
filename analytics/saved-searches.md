@@ -2,7 +2,7 @@
 description: "Save a Discover search, give it parameters, run it again, share it with people and groups, and go back to an earlier version."
 tags: [Saved searches, Discover, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2026-12-24"
 ---
 
 # Save and run searches
@@ -124,8 +124,8 @@ Open the saved search, then select **More actions** and **Edit definition**. The
 
 Open the saved search, then select **More actions** and **Sharing**.
 
-1. **Visibility.** **Private** for you alone, **Selected users and groups**, or **Realm** for everyone in the realm.
-2. **Recipient type** and **Add recipient.** Choose **User** or **Group**, then pick one. Only active users and groups of this realm are offered. A new grant starts with **View**.
+1. **Visibility.** **Private** for you alone, **Selected users and groups**, or **Tenant** for everyone in the tenant.
+2. **Recipient type** and **Add recipient.** Choose **User** or **Group**, then pick one. Only active users and groups of this tenant are offered. A new grant starts with **View**.
 3. **Access.** Each recipient gets **View** or **Edit definition**. Select a recipient's row and **Remove grant** to take it away.
 4. **Save sharing** applies the change.
 
@@ -168,7 +168,7 @@ Open the saved search, then select **More actions** and **Delete**. To delete se
 | **Only the owner can delete this saved search.** | You are not the owner. | Ask the owner. |
 | **Saved search changed** | Someone saved a newer version while you edited. | Reopen the search and make your change again. |
 | Delete is refused | Schedules of the search have run. | Pause its schedules instead. |
-| **Reopen saved searches** | Your account, realm or permissions changed while the page was open. | Reopen the page. |
+| **Reopen saved searches** | Your account, tenant or permissions changed while the page was open. | Reopen the page. |
 
 ## Next steps
 

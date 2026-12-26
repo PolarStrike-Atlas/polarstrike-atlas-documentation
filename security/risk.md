@@ -2,12 +2,12 @@
 description: "See how Atlas adds up risk per user, host and address, triage the notables raised when an entity crosses the threshold, review what added the points and hand a notable to a case."
 tags: [Risk, Notables, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-24"
 ---
 
 # Triage entity risk
 
-Atlas adds up risk for each entity, such as a user, a host or an IP address, from the alerts and baseline findings that name it. When an entity's score reaches the realm's threshold, Atlas raises a risk notable: one item to triage instead of many separate alerts.
+Atlas adds up risk for each entity, such as a user, a host or an IP address, from the alerts and baseline findings that name it. When an entity's score reaches the tenant's threshold, Atlas raises a risk notable: one item to triage instead of many separate alerts.
 
 | You want to | Read |
 | --- | --- |
@@ -72,7 +72,7 @@ The **Summary** column says, in one line, which entity reached which score acros
 <figure><picture><source srcset="../.gitbook/assets/atlas-security-risk-entities-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-security-risk-entities.webp" alt="The Entities tab of Risk listing users, hosts and addresses with their score against the threshold, their contribution count and when they were last seen"></picture><figcaption><p>Entities with risk</p></figcaption></figure>
 
 1. **Entity type** shows only users, hosts, IP addresses or another type.
-2. **Risk.** The current score against the realm's threshold. It turns red at the threshold and stands out from half of it.
+2. **Risk.** The current score against the tenant's threshold. It turns red at the threshold and stands out from half of it.
 3. **Contributions.** How many contributions the entity has.
 4. Select a row to see why the entity scored. See [See why an entity scored](#see-why-an-entity-scored).
 
@@ -116,7 +116,7 @@ A reviewed contribution shows its decision, the reason and, for a suppression, w
 
 1. The contribution you are reviewing. The line under it says where it came from, the entity and its points.
 2. **Decision reason.** Why you decide this. It stays with the contribution.
-3. **Suppress until (local time).** When the points count again. Choose a time within the next 30 days.
+3. **Suppress until.** When the points count again. Choose a time within the next 30 days.
 4. **Suppress contribution** records the decision. The entity's score drops at once.
 
 **Accept contribution** opens the same sheet without the date: the points keep counting, and the contribution shows that someone reviewed it. When a suppression ends, the points count again and the entity can raise a new notable.

@@ -2,7 +2,7 @@
 description: "Change an installed pack's configuration, upgrade it, roll it back, stage its Detection Rules in rings, read its health, and uninstall it."
 tags: [Packs, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-15"
+updatedAt: "2026-12-24"
 ---
 
 # Upgrade, roll back or remove a pack
@@ -23,7 +23,7 @@ An installed pack manages its content: inputs, pipeline, Index, Data Views, Dete
 
 - The pack is installed. See [Install a pack](packs.md).
 - Your role holds `packs:manage` to change a pack. `packs:read` is enough to look. See [Who can do what](#who-can-do-what).
-- To upgrade from an archive: its HTTPS URL and its SHA-256 digest. If your realm requires signatures, its publisher is trusted. See [Choose which archives your realm trusts](packs.md#choose-which-archives-your-realm-trusts).
+- To upgrade from an archive: its HTTPS URL and its SHA-256 digest. If your tenant requires signatures, PolarStrike signed it. See [Choose which archives your tenant trusts](packs.md#choose-which-archives-your-tenant-trusts).
 
 ## Open an installed pack
 
@@ -32,7 +32,7 @@ Open **Packs** under **Data Ingest**, select the **Installed** tab and select a 
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-pack-installed-sheet-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-pack-installed-sheet.webp" alt="The sheet of the installed Windows pack: its tabs, its version, trust and source, the Assets and readiness and Inputs sections, More actions and the Upgrade button"></picture><figcaption><p>Open an installed pack to see what it manages and change it.</p></figcaption></figure>
 
 1. **Overview**, **Revisions**, **Health** and **Rollout**: the tabs of the pack.
-2. **Trust**: the verified publisher, **Authored in this realm** or **Unsigned**. **Overview** also shows the **Version**, an available **Update**, the **Type**, where it was **Installed from** and any pending **Operation**.
+2. **Trust**: **Signed by PolarStrike**, **Authored in this tenant** or **Unsigned**. **Overview** also shows the **Version**, an available **Update**, the **Type**, where it was **Installed from** and any pending **Operation**.
 3. **Assets and readiness** and **Inputs**: what the pack installed, each with its state and the evidence for it. A **Switch** turns a Detection Rule or an input on or off, and **Retire** stops a collector template.
 4. **More actions**: **Configure**, **Edit in pack builder** (a custom pack only) and **Uninstall**.
 5. **Upgrade**: start an upgrade. It reads **Upgrade to v** and the version when the catalog holds a newer release.
@@ -188,7 +188,7 @@ Someone with only `packs:read` sees every control greyed out, with **You have re
 | **This revision's archive is not retained, so it cannot be restored.** | Atlas no longer keeps that revision's archive. | Configure or upgrade from the current revision. |
 | **Finish or recover the pending pack operation first.** | An earlier change has not finished. | Wait, or recover the pending operation on **Packs**. |
 | **Removal is blocked** | Another pack, a report schedule or a Detection Rule outside the pack uses its content. | Remove what the sheet names first. |
-| **Security Platform Essentials is the default pack and can't be uninstalled.** | Every realm keeps Security Platform Essentials. | Configure or upgrade it instead. |
+| **Security Platform Essentials is the default pack and can't be uninstalled.** | Every tenant keeps Security Platform Essentials. | Configure or upgrade it instead. |
 | **Finish or halt the active rollout before starting another.** | A rollout is already active. | Complete or halt it first. |
 | **The gate is not met** | The rules enabled so far have not met the gate yet. | Wait for the soak time and evidence, or force the promotion with a reason. |
 | **This cannot be done in the current state** after **Edit in pack builder** | The pack was installed before Atlas kept installed archives. | Rebuild the pack in the pack builder with the same identifier and install it as a new version. |

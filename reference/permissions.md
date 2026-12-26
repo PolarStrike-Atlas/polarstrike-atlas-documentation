@@ -2,12 +2,12 @@
 description: "Find the permission every Atlas page and action needs, which built-in roles hold it, and the API-key preset Polaris uses to reach Atlas."
 tags: [Atlas, Reference, Permissions, Access]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-24"
 ---
 
 # Permissions
 
-Every Atlas page and action needs a named permission, for example `detection_rules:deploy`. You get permissions through the roles assigned to you in a realm. This page lists the permission for each navigation item and action, and the built-in roles that hold them.
+Every Atlas page and action needs a named permission, for example `detection_rules:deploy`. You get permissions through the roles assigned to you in a tenant. This page lists the permission for each navigation item and action, and the built-in roles that hold them.
 
 | You want to | Read |
 | --- | --- |
@@ -71,7 +71,6 @@ The triage queue is the **Triage queue** view of **Alerts**, and Vela proposals 
 | Read report schedules and runs | `reports:read` |
 | Create and change report schedules | `reports:manage` |
 | Run a report now | `reports:run` |
-| Run a report as a service account | `service_accounts:read` and `service_accounts:delegate` |
 
 ## Security Operations
 
@@ -81,7 +80,6 @@ The triage queue is the **Triage queue** view of **Alerts**, and Vela proposals 
 | Acknowledge and assign alerts | `alerts:ack` (or `alerts:manage`) |
 | Close alerts | `alerts:close` (or `alerts:manage`) |
 | Reopen alerts and every other alert change | `alerts:manage` |
-| AI triage summary on an alert | `detection_alerts:read` |
 | Read Detection Rules | `detection_rules:read` |
 | Create, edit, clone and delete rules; add exceptions and data requirements | `detection_rules:manage` |
 | Preview or test a rule query | `detection_rules:test` |
@@ -137,7 +135,6 @@ The triage queue is the **Triage queue** view of **Alerts**, and Vela proposals 
 | Read and manage HTTP collectors | `collectors:read`, `collectors:manage` |
 | Store a credential a source or pack needs | `secrets:manage` |
 | Open **Parser rollouts** | `pipelines:read` |
-| Cancel a parser rollout | `pipelines:deploy` |
 | Test parsing (pack builder, **Test parsing**) | `pipelines:simulate` |
 | Read packs | `packs:read` |
 | Install, configure, upgrade, roll back, uninstall and import packs; build a custom pack; download an installed pack | `packs:manage` |
@@ -155,7 +152,7 @@ See [Sources](../data-ingest/sources.md#who-can-do-what), [Find and fix partly p
 | Request and approve crypto-erase | `indexes:crypto_erase`, `indexes:crypto_erase:approve` |
 | Read and manage Data Views | `data_views:read`, `data_views:manage` |
 | Read Indexers | `indexers:read` |
-| Add, configure, drain, restore and verify Indexers | `indexers:enroll`, `indexers:configure`, `indexers:drain`, `indexers:restore`, `indexers:verify` |
+| Add, configure, drain and verify Indexers | `indexers:enroll`, `indexers:configure`, `indexers:drain`, `indexers:verify` |
 | Indexer identity, storage key and maintenance | `indexers:identity:manage`, `indexers:storage_key:rotate`, `indexers:maintenance:reconcile` |
 | Indexer Policies, including ingest limits, and Indexer groups | `indexer_policies:read`, `indexer_policies:manage`, `indexer_policies:activate`, `indexer_groups:read`, `indexer_groups:manage` |
 | Read capacity, usage and cost | `usage:read` |
@@ -169,26 +166,26 @@ Role names are spelled as on **Identity & Access**, **Roles**.
 
 | Role | Atlas permissions it holds |
 | --- | --- |
-| **Platform administrator**, **Realm administrator** | Every Atlas permission |
+| **Platform administrator**, **Tenant administrator** | Every Atlas permission |
 | **Security engineer** | Every permission of alerts, Detection Rules, detection alerts, assets, SOAR, packs, Sigma, Data Views, dashboards, visualizations, Discover, events, saved searches (`logs`), reports, baselines, cases (except `cases:delete`), risk, hunts, HTTP collectors, sources (`collector_sources`), API pull sources (`pullers`), Indexers, Indexer groups, Indexer Policies, parsers (`pipelines`) and Indexes (except deletion and crypto-erase); every Atlas Settings permission (`settings:read`, `settings:edit`, `settings:preview`, `settings:publish`, `settings:restore`); plus `usage:read` and `vela:use` |
 | **Security analyst** | Every read permission of dashboards, Discover, events, saved searches, Data Views, Indexes, alerts, assets, SOAR, Detection Rules, visualizations, reports, baselines, cases, sources, Indexers, Indexer groups, Indexer Policies, API pull sources, risk, usage and hunts; and `alerts:ack`, `alerts:close`, `cases:create`, `cases:update`, `cases:assign`, `cases:comment`, `risk:contribute`, `risk:triage`, `logs:saved_searches:manage`, `logs:saved_searches:share`, `logs:saved_searches:schedule`, `hunts:manage`, `hunts:share`, `hunts:conclude` and `vela:use` |
 
-No built-in role other than the **Platform administrator** and the **Realm administrator** holds `indexes:delete`, `indexes:delete:approve`, `indexes:crypto_erase`, `indexes:crypto_erase:approve` or `usage:manage`. Built-in roles cannot be edited; clone one to change it. See [Permissions](/docs/platform/reference/permissions.md) in the platform space.
+No built-in role other than the **Platform administrator** and the **Tenant administrator** holds `indexes:delete`, `indexes:delete:approve`, `indexes:crypto_erase`, `indexes:crypto_erase:approve` or `usage:manage`. Built-in roles cannot be edited; clone one to change it. See [Permissions](/docs/platform/reference/permissions.md) in the platform space.
 
 ## API-key preset for Polaris
 
 Polaris reads Atlas alerts and writes its triage status back onto them through its **PolarStrike Atlas** connector. The connector signs in with an API key made from the preset **Polaris Atlas connector key**, which grants two scopes:
 
-| Scope | Allows |
-| --- | --- |
-| `internal:alerts:read` | Read Atlas alerts |
-| `internal:alerts:write` | Write the Polaris triage status back onto Atlas alerts |
+| Scope | Allows | Permission you need to give it to a key |
+| --- | --- | --- |
+| `internal:alerts:read` | Read Atlas alerts | `alerts:read` |
+| `internal:alerts:write` | Write the Polaris triage status back onto Atlas alerts | `alerts:manage` |
 
-See [Working with other products](../working-with-other-products.md) and [Create an API key](/docs/platform/identity/create-an-api-key.md).
+See [Working with other technologies](../working-with-other-products.md) and [Create an API key](/docs/platform/identity/create-an-api-key.md).
 
 ## Retired incidents permissions
 
-Incidents are now part of Cases, and the five `incidents:*` permissions are retired. When the Control Plane upgrades, every role that held an incidents permission, custom roles included, is given the permission that now guards the same work, in the same realm and with the same condition. Deny grants are not carried over.
+Incidents are now part of Cases, and the five `incidents:*` permissions are retired. When the Control Plane upgrades, every role that held an incidents permission, custom roles included, is given the permission that now guards the same work, in the same tenant and with the same condition. Deny grants are not carried over.
 
 | Retired permission | Given instead |
 | --- | --- |

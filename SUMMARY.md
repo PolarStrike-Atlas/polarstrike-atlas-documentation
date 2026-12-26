@@ -72,6 +72,6 @@
   * [Pack log types](reference/pack-log-types.md)
   * [Pack content](reference/pack-content.md)
 
-## Working with other products
+## Working with other technologies
 
-* [Working with other products](working-with-other-products.md)
+* [Working with other technologies](working-with-other-products.md)
