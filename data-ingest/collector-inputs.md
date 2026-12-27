@@ -2,7 +2,7 @@
 description: "Add telemetry inputs with a pack, the pack builder or a Node Policy, review and change them on the Inputs tab of Collection, test an Index's parsing, and check the Nodes that collect."
 tags: [Sources, Collector, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-27"
 ---
 
 # Add and manage telemetry inputs
@@ -134,7 +134,7 @@ Every file a pattern matches must use the chosen encoding. Characters that canno
 
 ### Rotated and large files
 
-A file input keeps its place in every file it reads.
+A file input keeps its place in every file it reads. You type its path in the Console. The files are on the host of the Node, not on your computer, so there is no dialog to choose them.
 
 - A rotated file is read to its end, also when it was rotated while the Node was off. A file that was compressed to `.gz` before all of it was read is unpacked into the data folder of the Node and deleted there once it is read, so that disk needs room for its text.
 - A compressed file is never read as a log of its own. Let the path name the log files as they are before they are compressed.
@@ -186,7 +186,7 @@ An event never gets a time later than the moment it was collected. When a source
 Select **Test parsing** on the **Inputs** tab, or under **More actions** on an input.
 
 1. **Index**: the Index whose parsing you want to test. Its active pipeline reads the sample.
-2. **Sample events (one per line)**: paste one event per line, as the source writes it. Nothing is stored.
+2. **Sample events (one per line)**: paste one event per line, as the source writes it, or select **Choose a file** below the field to read the events from a text file on your computer. Nothing is stored.
 3. **Run test**: shows, for each line, whether it would be **Stored**, **Partly parsed** or **Dropped**, the Index it would go to (and any Index it is copied to), the step that could not read it and why, and the fields the parser produced. A partly parsed line is still stored. See [Find and fix partly parsed records](fix-partly-parsed-records.md).
 
 If the Index has no pipeline, the result says so: the records would be stored unparsed. Install the source's pack, or point the input at the pack's Index.

@@ -2,7 +2,7 @@
 description: "Author a custom pack in the Atlas pack builder: its log types and event maps, its inputs, a preview on real events, test cases, Indexes, Data Views, dashboards, Detection Rules and install settings. Keep it as a draft, record its versions, then review and install it."
 tags: [Packs, Pack builder, Parsing, Data Ingest, Atlas]
 publishedAt: "2026-11-28"
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-27"
 ---
 
 # Build a custom pack
@@ -115,7 +115,7 @@ On **Event maps**, each log type has a map that gives every event the vendor doc
 
 1. Under **Identity**, choose in **Identified by** the 1 to 8 source values that together name the kind of event, such as `System.Provider.Name` and `System.EventID`.
 2. Select **Add event** for one event: its identifier, its **OCSF class** and its **Activity**. An identifier that ends in `*` matches every identifier that starts with the rest.
-3. Select **Add many** to paste rows from a spreadsheet or a CSV file. A row whose identifier is already in the map replaces that row.
+3. Select **Add many** to paste rows from a spreadsheet into **Rows**, or select **Choose a file** below it to read them from a CSV, TSV or text file. A row whose identifier is already in the map replaces that row.
 
 A map holds at most 262,144 rows. An event can also set a severity, the vendor's description and up to 32 attributes that it implies.
 

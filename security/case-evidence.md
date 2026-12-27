@@ -2,7 +2,7 @@
 description: "Review linked alert evidence, capture Discover results, attach one record by its identity, quarantine attachments, request playbook responses, keep stakeholders and tickets on a case, and ask Forecast about a value."
 tags: [Cases, Evidence, SOAR]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-27"
 ---
 
 # Collect and review case evidence
@@ -84,7 +84,7 @@ A record that does not belong to the case can be taken off again. Select it unde
 
 An uploaded file starts in quarantine, and another analyst records the scan result before anyone can download it. Under **Attachments**, select **Attach file**, then:
 
-1. **File.** The file to attach, up to 64 MiB.
+1. **File.** The file to attach, up to 64 MiB. Select **Choose a file**, or drop the file there. The field then shows its name and its size.
 2. **Description (optional).** What the file is.
 3. **Upload to quarantine** uploads it. If the connection breaks for longer than two minutes, upload the same file again: only the missing part is sent.
 

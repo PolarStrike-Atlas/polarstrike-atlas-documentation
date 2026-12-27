@@ -2,7 +2,7 @@
 description: "Add an Atlas Indexer with a one-time join command, read its health and the Indexes it holds, set its ingest limits in an Indexer Policy, and drain, maintain, revoke or decommission it."
 tags: [Indexers, Infrastructure, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-27"
 ---
 
 # Manage Indexers
@@ -65,7 +65,7 @@ The Indexer appears in the list only when its host connects with the one-time to
 1. **Operating system**: **Linux** or **Windows**. A system with no published package reads **(not published)**.
 2. **Package**: the format to install, for example **DEB package** or **MSI installer**.
 3. **Version**: the published version and architecture.
-4. **Run in a root shell**: the join command, with the token in it. For the MSI installer, open it on the host and enter the values that the sheet shows on its page **Connect to the Control Plane**.
+4. **Run in a root shell**: the join command, with the token in it. For the MSI installer, open it on the host and enter the values that the sheet shows on its page **Connect to the Control Plane**. The file of a private certificate authority is chosen there with a button and not typed. See [Install an MSI](/docs/platform/infrastructure/install-by-hand.md#install-an-msi).
 
 Keep the sheet open while the command runs on the host.
 
@@ -121,6 +121,8 @@ An Indexer Policy is the configuration Indexers run. Saving creates a draft; pub
 4. Select **Publish to indexers**. **Staged rollouts** publishes to Indexers in stages, and **Revision history** shows earlier revisions.
 
 The **Ingest limits and schema** and **Indexes and query workload** sections of [Atlas Settings](settings.md) also write into every active Atlas Indexer Policy.
+
+A policy that an earlier version of the platform saved can hold a setting that this version no longer has. The Indexers still get their settings, and a save of the policy takes the setting out. Publishing a saved draft that still holds it asks you to open the policy and save it again. A setting that you add and that this version does not know is refused by its name. See [A policy from an earlier version](/docs/platform/infrastructure/publish-an-indexer-policy.md#a-policy-from-an-earlier-version).
 
 ## Set ingest limits
 
@@ -221,6 +223,7 @@ See [Permissions](../reference/permissions.md).
 | The command says that the address can be reached only from its own computer | The host has no name that others know. | Enter its name or address as the public address under **Settings of the host** and run the new command. The token still works. |
 | The Indexer is online, but Nodes cannot send to it | Port 8444 is closed on its host or on the way. | Open it for your Nodes and the Control Plane. |
 | An Indexer reads **Offline** | Its service stopped, or it cannot reach the Control Plane on port 8453. | Select **Commands on the host** under **Actions** for its status, a restart and its log. |
+| The log of an Indexer says that the Control Plane refused a request, or has the record `INDEXER-2013`, **The kept list of Control Planes cannot be read** | The Control Plane did not accept what the Indexer asked for, and the log has the reason. Or the Indexer could not read the file with its list of Control Planes and asks the addresses of its settings instead. | See [When the Control Plane refuses a request](/docs/platform/troubleshooting/troubleshoot-enrollment.md#when-the-control-plane-refuses-a-request). |
 | An Indexer reads **Needs an update** | Its version is too old, or too new, for this Control Plane. Searches leave out what it stores, and it gets no new configuration. | Install the version that fits on its host. The Console cannot send the update, because the Control Plane turns its reports away. See [Update by hand](/docs/platform/infrastructure/update-software.md#update-by-hand). |
 | **One Index takes no new logs on this Indexer.** | The Indexer cannot run the parser of that Index. | [Update the Indexer](/docs/platform/infrastructure/update-software.md), or correct the parser. The logs that wait are stored as soon as the parser runs. |
 | **This list may be out of date. Refresh it before you make changes.** | The list could not be refreshed. | Select **Retry**. |

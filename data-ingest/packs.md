@@ -2,7 +2,7 @@
 description: "Install an Atlas pack from the catalog or a reviewed archive, read what it installs before you install it, and choose which pack archives your tenant trusts."
 tags: [Packs, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-27"
 ---
 
 # Install a pack
@@ -155,7 +155,7 @@ Use import for a pack that is not in the catalog, for example a newer version th
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-pack-import-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-pack-import.webp" alt="The Import pack sheet with the Source list set to a local .zip archive, the Choose pack archive control and the Review package button"></picture><figcaption><p>Import a pack archive that is not in the catalog. Atlas reviews it before anything installs.</p></figcaption></figure>
 
 1. **Source**: **Local .zip archive**, or **HTTPS URL** with the **Pack URL** and the **Archive SHA-256** you got with it. Atlas refuses an archive whose contents differ from that digest.
-2. **Choose pack archive**: pick the ZIP file, which holds the pack's manifest and content.
+2. **Pack archive**: select **Choose a file** and pick the ZIP file, or drop it there. It holds the pack's manifest and content. The field then shows the name and the size of the file.
 3. **Review package**: Atlas checks the archive without installing it and opens the pack sheet. Set its **Configuration**, then select **Install**.
 
 The pack sheet warns you before you install:

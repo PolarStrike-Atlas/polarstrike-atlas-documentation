@@ -2,7 +2,7 @@
 description: "Check many Sigma files and rules at once, preview each rule's StrikeQL translation, map unknown fields, test a rule against its Indexes, and import the ones you choose as disabled Detection Rules."
 tags: [Detection Rules, Sigma, Security Operations, Atlas]
 publishedAt: "2026-11-21"
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-27"
 ---
 
 # Import Sigma rules
@@ -216,7 +216,8 @@ An import needs an online Indexer, because Atlas checks every translated query a
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| A file name followed by **is larger than 2 MB.** | The file is larger than the sheet reads. | Split the rules into several files. |
+| A file name, its size and **The largest file taken here is 2.0 MB.** | The file is larger than the sheet reads. | Split the rules into several files. |
+| A file name followed by **is not a .yml or .yaml file.** | The file has another ending, so it is not taken. | Give the file the ending `.yml` or `.yaml`, or paste its rules. |
 | A file name followed by **holds no Sigma rule.** | The file is empty or holds only `---` lines. | Add at least one rule. |
 | **A check holds at most 500 rules.** | The batch has more than 500 rules. | Remove files or rules, then check again. |
 | **These rules are larger than 2 MB together.** | The whole batch is over 2 MB. | Check and import in smaller batches. |

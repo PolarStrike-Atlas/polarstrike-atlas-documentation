@@ -2,7 +2,7 @@
 description: "Create a dashboard, add chart, table and text panels from the builder or a StrikeQL pipeline, add controls that filter every panel, set its options and save it as a new version."
 tags: [Dashboards, Visualizations, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-27"
 ---
 
 # Build a dashboard
@@ -172,7 +172,7 @@ Select **Save**. The **Save version** sheet says which version it will be. Enter
 
 On **Dashboards**, select **Import JSON**.
 
-1. **Export file.** Choose a file you exported with **Export**, then **JSON**.
+1. **Export file.** Select **Choose a file** and choose a file you exported with **Export**, then **JSON**, or drop it there. The button beside the name of the file takes it away again.
 2. **Or paste the export** instead of choosing a file.
 3. **Import dashboard** creates a dashboard you own from it.
 

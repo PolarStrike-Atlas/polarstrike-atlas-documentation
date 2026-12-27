@@ -124,6 +124,8 @@ Packs create the Index they need. Installing the Windows pack creates `windows` 
 
 Records under a legal hold are kept past retention.
 
+Data that a search or a writer still uses when its days are over is deleted a little later. The Indexer comes back for it after one, five and fifteen minutes, and the data takes room until then. It writes one record for all of it, `INDEXER-4023`, **Old data is deleted a little later**. You have nothing to do. When it goes on for hours, look at the open searches.
+
 The days of the `audit` Index also hold for what ended in Atlas: the query history, runs of reports and their deliveries, exports, replays, connection tests, samples, the history of sources and packs, the searches for new indicators that found nothing, and the failures and missed times of Detection Rules that were searched later. They leave the database after the same time. The newest one of each source, report and pack always stays, and so does the result of a scheduled search as long as its run is listed. A legal hold on the `audit` Index keeps all of them.
 
 ## Make an Index read-only
