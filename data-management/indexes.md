@@ -2,7 +2,7 @@
 description: "Create an Index, set how long it keeps data and where the data moves, place legal holds, redact records, and delete an Index under dual control."
 tags: [Indexes, Retention, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-27"
 ---
 
 # Manage Indexes
@@ -124,7 +124,7 @@ Packs create the Index they need. Installing the Windows pack creates `windows` 
 
 Records under a legal hold are kept past retention.
 
-The days of the `audit` Index also hold for what ended in Atlas: runs of reports and their deliveries, exports, replays, connection tests, samples, and the history of sources and packs. They leave the database after the same time, and the newest one of each source, report and pack always stays. A legal hold on the `audit` Index keeps all of them.
+The days of the `audit` Index also hold for what ended in Atlas: the query history, runs of reports and their deliveries, exports, replays, connection tests, samples, the history of sources and packs, the searches for new indicators that found nothing, and the failures and missed times of Detection Rules that were searched later. They leave the database after the same time. The newest one of each source, report and pack always stays, and so does the result of a scheduled search as long as its run is listed. A legal hold on the `audit` Index keeps all of them.
 
 ## Make an Index read-only
 
