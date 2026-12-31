@@ -7,7 +7,7 @@ updatedAt: "2026-12-25"
 
 # Manage assets and identities
 
-**Assets & Identities** is the inventory of your environment: hosts known by their IP address and accounts known by their username, each with an owner, a business criticality and other context. Atlas adds this context to every search, and uses the criticality to weight entity risk.
+**Assets & Identities** is the inventory of your environment: hosts known by their IP address and accounts known by their username, each with an owner, a business criticality and other context. Every search can use this context by naming its fields, and Atlas uses the criticality to weight entity risk.
 
 | You want to | Read |
 | --- | --- |
@@ -89,7 +89,7 @@ ip,hostname,owner,criticality,environment,tags
 
 ## How enrichment appears in search
 
-Every Indexer receives the inventory and adds its context to matching events when you search, on every Index. You need no change to your queries.
+Name one of these fields in a command, and Atlas adds it to the matching events of every Index. You need no `lookup` command for it.
 
 | Matched on | Fields added |
 | --- | --- |
@@ -103,6 +103,15 @@ metadata.log_source = "Security" AND metadata.event_code = "4625"
 ```
 {% endcode %}
 
+The fields are there from the first command on. To search by one of them, write the condition as a command. A condition before the first pipe asks for the event itself, which has no such field.
+
+{% code title="Windows Data View | failed logons on critical hosts" %}
+```strikeql
+metadata.log_source = "Security" AND metadata.event_code = "4625"
+| where asset_criticality = "critical"
+```
+{% endcode %}
+
 The destination side is not enriched on its own. Add it with the `lookup` command:
 
 {% code title="Windows Data View | successful sign-ins with the destination address enriched" %}
@@ -112,7 +121,7 @@ metadata.log_source = "Security" AND metadata.event_code = "4624"
 ```
 {% endcode %}
 
-A change to the inventory reaches the Indexers at their next configuration sync. See [Search events in Discover](../analytics/discover.md).
+A change to the inventory counts from the next search on. See [Search events in Discover](../analytics/discover.md).
 
 ## How criticality weights risk
 
@@ -175,7 +184,7 @@ A button you may not use stays visible and says **Requires assets:manage.** when
 | **No other active entity of this kind** | There is no entity to merge in. | Check the **Kind** and **State** of the entity you expected. |
 | **A split needs at least two current aliases: one moves, one stays.** | The entity holds only one current alias. | Add the alias to the right entity instead. |
 | **This decision was already reverted.** | Someone reverted it before you. | Record a new merge or split if it is still needed. |
-| A search shows no `asset_owner` or `identity_email` | The event's address or username is not in the inventory, or the Indexer has not synced yet. | Check the inventory, then search again after the next sync. |
+| A search shows no `asset_owner` or `identity_email` | No command of the search names the field, or the event's address or username is not in the inventory. | Name the field in a command, such as `\| table src_endpoint.ip, asset_owner`, and check the inventory. |
 
 ## Next steps
 
