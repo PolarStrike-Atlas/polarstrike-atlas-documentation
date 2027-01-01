@@ -151,7 +151,7 @@ Records that no other Indexer keeps a copy of can be searched by nobody after th
 {% endhint %}
 
 1. Select **Remove** under **Actions**, and type the Indexer name.
-2. When it still holds records, or does not answer, nothing is removed yet. The dialog says what it holds, and whether another Indexer has a copy of it. Tick **The records may stay behind on the disk, where nobody can search them.** and select **Remove** again, or cancel.
+2. When it still holds records or copies of records, or does not answer, nothing is removed yet. The dialog says what it holds, and whether another Indexer has those records too. Tick **The records may stay behind on the disk, where nobody can search them.** and select **Remove** again, or cancel.
 3. Remove the software on its computer, and erase the data when nobody needs it any more. See [Remove software from a host](/docs/platform/infrastructure/remove-software.md).
 
 The name of the Indexer is free again at once. It can join again only with a token that you make after the removal. What it is then depends on the others:
