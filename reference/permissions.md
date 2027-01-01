@@ -154,7 +154,7 @@ See [Sources](../data-ingest/sources.md#who-can-do-what), [Find and fix partly p
 | Read Indexers | `indexers:read` |
 | Add and configure Indexers, and let one take no new records | `indexers:enroll`, `indexers:configure`, `indexers:drain` |
 | Rename and remove Indexers | `indexers:manage` |
-| Indexer Policies, including ingest limits, and Indexer groups | `indexer_policies:read`, `indexer_policies:manage`, `indexer_policies:activate`, `indexer_groups:read`, `indexer_groups:manage` |
+| Indexer Policies and Indexer groups | `indexer_policies:read`, `indexer_policies:manage`, `indexer_policies:activate`, `indexer_groups:read`, `indexer_groups:manage` |
 | Read capacity, usage and cost | `usage:read` |
 | Set the storage price and budgets | `usage:manage` |
 | Read Atlas Settings | `settings:read` |

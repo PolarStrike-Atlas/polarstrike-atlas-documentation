@@ -862,31 +862,6 @@
   alt: "The page of the Atlas Indexer polarstrike-indexer-01: Actions, its health, ingest and query rates, storage and heartbeat, the section list and the Indexes placed on it"
   caption: "An Indexer's page shows its health, the Indexes it holds, its policy and its identity."
 
-- file: atlas-data-indexer-policy.webp
-  route: /console/infrastructure/indexers?tab=policies
-  wait_for: "table tbody tr"
-  steps:
-    - click: "table tbody tr:has-text('Atlas') >> td >> nth=1"
-    - wait_for: "h1:has-text('Default Indexer Policy')"
-    - wait_ms: 1500
-    - click: "nav[aria-label='Policy sections'] >> visible=true >> :text-is('Query & Ingest')"
-    - wait_ms: 1500
-  callouts:
-    - target: "nav[aria-label='Policy sections'] >> visible=true >> :text-is('Query & Ingest')"
-      side: right
-    - target: ":text-is('Ingest limits') >> visible=true"
-      side: right
-    - target: "#indexer-policy-ingest-inflight"
-      side: bottom
-    - target: "#indexer-policy-realm-quota"
-      side: bottom
-    - target: "role=button[name='Publish to indexers']"
-      side: top
-    - target: "role=button[name='Save draft']"
-      side: bottom
-  alt: "The Query and Ingest section of an Indexer Policy: the section list, Ingest limits with Max in-flight, Min free disk, the per-tenant quota and rate, and the Publish to indexers and Save draft buttons"
-  caption: "Ingest limits live in the Indexer Policy, under Query & Ingest."
-
 # Track cost and capacity (data-management/cost-and-capacity.md)
 - file: atlas-data-cost-capacity.webp
   route: /console/atlas/cost
@@ -958,7 +933,7 @@
   steps:
     - wait_ms: 1500
   callouts:
-    - target: ":text-is('Ingest limits and schema')"
+    - target: ":text-is('Sources and collectors')"
       side: right
     - target: "role=button[name='Review changes']"
       side: bottom
@@ -986,18 +961,3 @@
       side: top
   alt: "The Start a draft of Detection sheet with a reason for the change and the Start draft button"
   caption: "A draft starts from the values in force, with the reason reviewers will read."
-
-- file: atlas-data-settings-ingest.webp
-  route: /console/atlas/settings?domain=atlas.pipelines
-  wait_for: "role=tablist[name='Ingest limits and schema views']"
-  steps:
-    - wait_ms: 1500
-  callouts:
-    - target: "role=tablist[name='Ingest limits and schema views']"
-      side: left
-    - target: "#policy-field-field_limit_per_stream"
-      side: right
-    - target: "#policy-field-max_bulk_records"
-      side: right
-  alt: "The Ingest limits and schema section of Atlas Settings: the Policy, Versions, Activity, Rollout and Drift tabs, its status and the limits every Atlas Indexer applies"
-  caption: "Ingest limits and schema sets the limits every Atlas Indexer applies."

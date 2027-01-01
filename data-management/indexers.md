@@ -1,5 +1,5 @@
 ---
-description: "Add an Atlas Indexer with a one-time join command, read its health and the Indexes it holds, set its ingest limits in an Indexer Policy, let it take no new records, and remove it."
+description: "Add an Atlas Indexer with a one-time join command, read its health and the Indexes it holds, choose its Indexer Policy, let it take no new records, and remove it."
 tags: [Indexers, Infrastructure, Data Management, Atlas]
 publishedAt: "2026-11-20"
 updatedAt: "2027-01-01"
@@ -14,7 +14,7 @@ An Indexer stores Atlas Indexes, applies ingest pipelines and answers searches. 
 | See every Indexer and whether it is online | [Find an Indexer](#find-an-indexer) |
 | Add an Indexer | [Add an Indexer](#add-an-indexer) |
 | See what one Indexer holds and how it runs | [Open an Indexer](#open-an-indexer) |
-| Limit how much an Indexer accepts | [Set ingest limits](#set-ingest-limits) |
+| Set what an Indexer follows | [Manage Indexer Policies](#manage-indexer-policies) |
 | Keep new records away from it | [Take no new records](#take-no-new-records) |
 | Take an Indexer out of service | [Remove an Indexer](#remove-an-indexer) |
 
@@ -82,13 +82,13 @@ Select an Indexer on the **Indexers** tab.
 1. **Actions**: **Rename**, **Commands on the host**, **Take no new records**, **Open its log in Discover** and **Remove**.
 2. **Health**: **Healthy**, **Needs attention** or **Does not answer**. **Ingest**, **Searches**, **Storage** with the used part of its disk and the room left, **Indexes** and **Last heard** follow.
 3. **Indexes**: what each Index holds on this Indexer, with its **Records**, **Size**, **Oldest record** and **Newest record**. Every Atlas Indexer has all Atlas Indexes, so nobody places an Index.
-4. **Policy**: the Indexer Policy it runs, whether it has applied it, and the settings that only this host has.
+4. **Policy**: the Indexer Policy it runs, and whether it has applied it.
 
 | Section | What it shows |
 | --- | --- |
 | **Indexes** | What each Index holds here now. |
 | **Inputs** | The ports at which the Indexer takes lines itself, without a Node. For each one: whether it is open and why not, and how many lines it received, stored and lost since its start. |
-| **Policy** | The one Indexer Policy it runs, and **Host overrides**, the settings it keeps over its policy. |
+| **Policy** | The one Indexer Policy it runs, and whether it has applied it. |
 | **Software** | Its version, and where it stands in the update of the platform. |
 | **Security events** | What happened with its identity. |
 | **Identity** | Its ID, the SHA-256 of its key, its certificate and when it ends. The key stays the same for its whole life, and the Indexer renews its certificate by itself. |
@@ -99,45 +99,22 @@ An Atlas Indexer and a Forecast Indexer can run on one host. Each plans with an 
 
 **One Index takes no new logs on this Indexer.** stands there when the Indexer cannot run the parser of an Index, for example because the parser needs a newer Indexer. The page names each Index with the reason, and the page of the Index says it too. New logs of that Index wait where they are sent from, and nothing is stored half read.
 
-To change the policy, select **Change policy** in **Policy**, choose a published Indexer Policy or **Inherit from groups and tenant defaults**, and select **Save configuration**. The Control Plane sends it to the Indexer at once, or when the Indexer is back.
+To change the policy, select **Change policy** in **Policy**, choose a published Indexer Policy or **That of its Indexer Group, or the default one**, and select **Save**. The Control Plane sends it to the Indexer at once, or when the Indexer is back.
 
 ## Manage Indexer Policies
 
-An Indexer Policy is the configuration Indexers run. Saving creates a draft; publishing the saved revision changes what the Indexers run.
+An Indexer Policy says how Indexers read the values of a record, what each role sees of the records, and what an Indexer tells about itself. Saving creates a draft; publishing the saved revision changes what the Indexers follow.
 
 1. On **Indexer Policies**, select a policy to open it, or **Create indexer policy** to add one.
-2. Use the section list: **Information**, **Storage**, **Cold tier & Integrity**, **Security & Schema**, **Query & Ingest**, **Operations** and **Change history**.
+2. Use the section list: **Information**, **Records**, **Access**, **Log and measurements**, **Protection**, **Usage** and **Change history**.
 3. Change values and select **Save draft**. **Discard changes** drops unsaved edits.
 4. Select **Publish to indexers**. **Staged rollouts** publishes to Indexers in stages, and **Revision history** shows earlier revisions.
 
-The **Ingest limits and schema** and **Indexes and query workload** sections of [Atlas Settings](settings.md) also write into every active Atlas Indexer Policy.
+[Publish an Indexer Policy](/docs/platform/infrastructure/publish-an-indexer-policy.md) describes every setting, also the rules for what a role sees.
+
+There are no limits for ingest or searches to set. An Indexer takes what it can store and lets senders wait when it cannot, and no search is cut off. How long records stay is set on each [Index](indexes.md).
 
 A policy that an earlier version of the platform saved can hold a setting that this version no longer has. The Indexers still get their settings, and a save of the policy takes the setting out. Publishing a saved draft that still holds it asks you to open the policy and save it again. A setting that you add and that this version does not know is refused by its name. See [A policy from an earlier version](/docs/platform/infrastructure/publish-an-indexer-policy.md#a-policy-from-an-earlier-version).
-
-## Set ingest limits
-
-Ingest limits live in the Indexer Policy, under **Query & Ingest**, **Ingest limits**.
-
-1. On **Indexer Policies**, open the policy.
-2. Select **Query & Ingest** and set the fields as below.
-
-<figure><picture><source srcset="../.gitbook/assets/atlas-data-indexer-policy-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-indexer-policy.webp" alt="The Query and Ingest section of an Indexer Policy: the section list, Ingest admission with Max in-flight, Min free disk, the per-tenant quota and rate, and the Publish to indexers and Save draft buttons"></picture><figcaption><p>Ingest limits live in the Indexer Policy, under Query &#x26; Ingest.</p></figcaption></figure>
-
-1. **Query & Ingest**: ingest limits, query concurrency, memory budgets, jobs, search macro limits and query audit.
-2. **Ingest limits**: backpressure, the disk floor, tenant quotas and tenant ingest rates.
-3. **Max in-flight**: ingest requests one Indexer processes at once, 64 by default. Above it, a batch is turned away and the sender retries. **Min free disk (MB)** follows: the reserve that stays free on the disk with the data, 512 MB by default. The size of the disk less this reserve is the room that **Disk used** counts. At 100% every batch is refused. `0` turns the guard off.
-4. **Per-tenant quota (MiB, 0 = No limit)**: stored data per tenant. Once a tenant's stored data reaches it, its batches are refused. **Per-tenant rate (records/s, 0 = No limit)** follows: records per second per tenant. Bursts of up to two seconds of the rate are absorbed, and one full batch of 10,000 records is always admitted.
-5. **Publish to indexers**: send the saved revision to the Indexers.
-6. **Save draft**: save your changes as a draft revision.
-
-Collector Nodes keep a refused batch on their own disk and send it again. When too many logs wait for this Indexer, the inputs that send to it and can wait stop reading and go on at the same place later. See [When logs wait on the Node](../data-ingest/collector-inputs.md#when-logs-wait-on-the-node).
-
-Each Indexer adopts a published quota and rate on its next configuration refresh, without a restart. Setting either back to `0` lifts that limit on the same refresh. During a staged rollout, each Indexer enforces the revision published to it.
-
-Two related limits sit in the same policy:
-
-- **Field limit per Index (0 = No limit)**, under **Storage**: how many fields one Index lists in its field catalog. Later fields are left out of Discover suggestions and field statistics, but stay stored and searchable.
-- **Memory budget (bytes, 0 = size from the Indexer's host)**, under **Query & Ingest**: the memory searches may use. With `0`, each Indexer sizes it from its own share of the host when it starts.
 
 ## Group Indexers
 
@@ -177,11 +154,11 @@ When the Indexer Policy requires an uninstall token, make one under **Indexers**
 | --- | --- |
 | See Indexers, tokens, groups and policies | `indexers:read`, `indexer_groups:read`, `indexer_policies:read` |
 | Add an Indexer; issue an uninstall token | `indexers:enroll` |
-| Assign a policy; set host overrides | `indexers:configure` |
+| Choose the policy of an Indexer | `indexers:configure` |
 | Let an Indexer take no new records, or take them again | `indexers:drain` |
 | Rename, remove | `indexers:manage` |
 | Update | `updates:manage` |
-| Create, edit or delete a policy, including its ingest limits | `indexer_policies:manage` |
+| Create, edit or delete a policy | `indexer_policies:manage` |
 | Publish or roll out a policy | `indexer_policies:activate` |
 | Create, edit or delete a group | `indexer_groups:manage` |
 

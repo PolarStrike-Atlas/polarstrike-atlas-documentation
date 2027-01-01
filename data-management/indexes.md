@@ -7,7 +7,7 @@ updatedAt: "2027-01-01"
 
 # Manage Indexes
 
-An Index is where Atlas stores Telemetry. Every record lands in one Index, and every search, Data View and Detection Rule reads from Indexes. Each Index keeps its data for a set number of days. Its older data can move to a cold folder on the Indexers that hold it. Every Atlas Indexer of the tenant has every Atlas Index.
+An Index is where Atlas stores Telemetry. Every record lands in one Index, and every search, Data View and Detection Rule reads from Indexes. Each Index keeps its data for a set number of days. Its older data can move to a second place on the Indexers that hold it. Every Atlas Indexer of the tenant has every Atlas Index.
 
 | You want to | Read |
 | --- | --- |
@@ -29,7 +29,7 @@ Open **Indexes** under **Data Management**. Without Atlas, the same page is unde
 1. **Request cryptographic erase**: delete all records of the tenant and destroy its key. A second administrator must approve. See [Erase the data of the tenant](#erase-the-data-of-the-tenant).
 2. **System**: marks a built-in Index. **Read-only** and **Legal hold** badges appear beside a name when either applies.
 
-Select a row to open the Index. **Stored on** names the kind of Indexer that keeps the Index. **Cold after** shows the day on which data moves to the cold folder, for example `30d`. **Never** means that data stays where it was written until it is deleted.
+Select a row to open the Index. **Stored on** names the kind of Indexer that keeps the Index. **Cold after** shows the day on which data moves to the second place, for example `30d`. **Never** means that data stays where it was written until it is deleted.
 
 Each row also has **Edit**, **Duplicate**, **Open in Discover** and **Delete**. An action you cannot use is greyed out, and its tooltip says why, for example **Built-in system indexes can't be edited.** **Bin** appears beside **Create index** as soon as a deleted Index lies in it.
 
@@ -98,7 +98,7 @@ Select an Index to open its sheet.
 
 1. **Name**: letters, numbers, `.`, `_` and `-`, starting with a letter or number, at most 255 characters. Nodes, sources and packs write to an Index by its name, so it cannot change later.
 2. **Description**: optional, what the Index holds.
-3. **Cold**: switch it on to move data to the cold folder after a number of days. It applies only on Indexers whose policy names a folder for cold data. See [Folders for cold data and snapshots](/docs/platform/infrastructure/publish-an-indexer-policy.md#folders-for-cold-data-and-snapshots).
+3. **Cold**: switch it on to move data to a second place after a number of days. It applies only on Indexers that have such a place.
 4. **Deleted**: after how many days data is removed for good, 30 by default. Atlas keeps at most 3,650 days.
 5. **Keep for**: a quick choice of 7, 30, 90, 180 or 365 days.
 6. **Create index**: create the Index.
