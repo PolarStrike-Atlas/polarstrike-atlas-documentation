@@ -72,7 +72,7 @@ Select an Index to open its sheet.
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-index-sheet-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-index-sheet.webp" alt="The sheet of the windows Index: its type, stored size, events and retention, the section list, the storage lifecycle, the stored data the Indexers reported, More actions and the Edit button"></picture><figcaption><p>Open an Index to see how long it keeps data and what the Indexers store.</p></figcaption></figure>
 
 1. **Kept for**: how many days the Index keeps data. Beside it, **Type**, **Stored** and **Events** show what kind of Index it is and what the Indexers store.
-2. **Overview**, **Fields**, **Latest events**, **Documents**, **Deleted records**, **Legal holds** and **History**: the sections of the Index. Select one to open it.
+2. **Overview**, **Fields**, **Latest events**, **Deleted records**, **Legal holds** and **History**: the sections of the Index. Select one to open it.
 3. **Storage lifecycle**: the stages data passes through as it ages, **Hot** and **Cold**, and the day it is **Deleted**.
 4. **Stored data**: **Event copies**, **Size**, **Indexers** and **Latest event**, as the Indexers hold them at this moment. Copies are counted, so this is not a count of unique events. When an Indexer does not answer, the sheet says how many did, because then there is more.
 5. **More actions**: **Delete**, **Duplicate**, **Change retention** and **Open in Discover**.
@@ -84,7 +84,6 @@ Select an Index to open its sheet.
 | **Overview** | The storage lifecycle, the stored data, **About** (**Status**, **Created**, **Changed**) and **Writing**, which says whether the Index is read-only. |
 | **Fields** | Every field the Index holds, with its **Type**. |
 | **Latest events** | The newest records of the last 30 days. |
-| **Documents** | **Keyed documents**: read one document by its exact key and change it. A change applies only to the revision you read. |
 | **Deleted records** | Records that somebody deleted from this Index, and how far each Indexer is. See [Delete records](#delete-records). |
 | **Legal holds** | Holds on the Index and where each one applies. See [Place a legal hold](#place-a-legal-hold). |
 | **History** | Changes of writing and retention, deletions and legal holds, each with the person who made it. |
