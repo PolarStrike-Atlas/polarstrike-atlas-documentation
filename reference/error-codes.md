@@ -201,6 +201,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `PACK_MANAGED_ASSET` | A pack manages the Data View. Duplicate it to change a copy you own. | [Manage Data Views](../data-management/data-views.md) |
 | `INDEXER_JOIN_REFUSED` | The Control Plane did not let the Indexer in. The message says why, for example because another Indexer has this name. Correct it and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEXER_HOLDS_RECORDS` | The Indexer still holds records, or does not answer, so it was not removed. Say that they may stay behind, or keep it. | [Manage Indexers](../data-management/indexers.md) |
+| `OBJECT_STORAGE_HOLDS_RECORDS` | Old records can lie in the object storage that you change or take away. Nothing is moved or deleted there, and searches miss these records until the same storage is set again. Confirm it, or keep the storage. | [Move old records to an object storage](/docs/platform/infrastructure/object-storage-for-old-records.md) |
 | `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_READ_ONLY` | Something tried to write to a read-only Index. | [Manage Indexes](../data-management/indexes.md) |
 | `WRONG_SHAPE` | A setting value does not match what the policy accepts. | [Change Atlas Settings](../data-management/settings.md) |
@@ -212,5 +213,5 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 
 - [Permissions](permissions.md)
 - [Error messages and codes](/docs/platform/reference/error-codes.md)
-- [StrikeQL error codes](/docs/strikeql/reference/error-codes.md)
+- [Messages](/docs/strikeql/reference/error-codes.md)
 - [Before you begin](../get-started/before-you-begin.md)

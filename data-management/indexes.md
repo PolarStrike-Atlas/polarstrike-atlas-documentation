@@ -29,7 +29,7 @@ Open **Indexes** under **Data Management**. Without Atlas, the same page is unde
 1. **Request cryptographic erase**: delete all records of the tenant and destroy its key. A second administrator must approve. See [Erase the data of the tenant](#erase-the-data-of-the-tenant).
 2. **System**: marks a built-in Index. **Read-only** and **Legal hold** badges appear beside a name when either applies.
 
-Select a row to open the Index. **Stored on** names the kind of Indexer that keeps the Index. **Cold after** shows the day on which data moves to the second place, for example `30d`. **Never** means that data stays where it was written until it is deleted.
+Select a row to open the Index. **Stored on** names the kind of Indexer that keeps the Index. **Cold after** shows after how many days data moves to the object storage, for example `30d`. **Never** means that data stays on the disks of the Indexers until it is deleted.
 
 Each row also has **Edit**, **Duplicate**, **Open in Discover** and **Delete**. An action you cannot use is greyed out, and its tooltip says why, for example **Built-in system indexes can't be edited.** **Bin** appears beside **Create index** as soon as a deleted Index lies in it.
 
@@ -109,7 +109,7 @@ Select an Index to open its sheet.
 
 1. **Name**: letters, numbers, `.`, `_` and `-`, starting with a letter or number, at most 255 characters. Nodes, sources and packs write to an Index by its name, so it cannot change later.
 2. **Description**: optional, what the Index holds.
-3. **Cold**: switch it on to move data to a second place after a number of days. It applies only on Indexers that have such a place.
+3. **Cold**: switch it on to move data to the object storage of your Indexers after a number of days. Every search still finds it there. While no object storage is set, data stays on the disks of the Indexers. See [Move old records to an object storage](/docs/platform/infrastructure/object-storage-for-old-records.md).
 4. **Deleted**: after how many days data is removed for good, 30 by default. Atlas keeps at most 3,650 days.
 5. **Keep for**: a quick choice of 7, 30, 90, 180 or 365 days.
 6. **Create index**: create the Index.
@@ -130,7 +130,7 @@ Packs create the Index they need. Installing the Windows pack creates `windows` 
 1. **Deleted**: the new number of days after which data is removed for good. Under each value you changed, the sheet shows the value now, for example **Now 30 days**.
 2. **Keep for**: a quick choice of 7, 30, 90, 180 or 365 days.
 3. **After the change**: the lifecycle after the change, drawn on one scale with the lifecycle **Now**.
-4. **What changes**: what the new values do: **Kept for**, **Removed at once**, **Newly past retention**, **Stored now**, **Oldest kept**, **In the cutoff day** and **In held days**. Further down, **Records by day** colours every stored day by what the new values do to it, followed by **Cold folder**, when its day changes, and **What depends on it**.
+4. **What changes**: what the new values do: **Kept for**, **Removed at once**, **Newly past retention**, **Stored now**, **Oldest kept**, **In the cutoff day** and **In held days**. Further down, **Records by day** colours every stored day by what the new values do to it, followed by **Object storage**, when its day changes, and **What depends on it**.
 5. **Apply change**: apply exactly the values you reviewed. When records would be removed, first tick **I reviewed what is moved and removed** under **Confirm**. Removed records cannot be restored.
 
 Records under a legal hold are kept past retention.
