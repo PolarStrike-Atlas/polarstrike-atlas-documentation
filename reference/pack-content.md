@@ -131,7 +131,7 @@ A key the reference does not give refuses the file when the pack is imported, wi
 | Key | What it holds |
 |---|---|
 | `buckets` | Up to two: `{ "type": "terms", "field": "...", "size": 10 }`, or `{ "type": "date_histogram", "interval_seconds": 300 }`. |
-| `metrics` | `{ "type": "count" }`; `cardinality`, `sum`, `avg`, `min` or `max` with a `field`; `percentile` with a `field` and a `percentile`. |
+| `metrics` | `{ "type": "count" }`; `cardinality`, `sum`, `avg`, `min` or `max` with a `field`; `percentile` with a `field` and a `percentile`, a whole number from 0 to 100. |
 
 `display`: `stacked`, `horizontal`, `legend`, `value_labels`, `donut_hole`, `gauge_max`, `gauge_thresholds`, `metric_labels`, `series_colors`, `secondary_series`, `log_scale`, `sparkline` and `compare_previous`.
 
