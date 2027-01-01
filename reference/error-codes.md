@@ -205,11 +205,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `INDEXER_COMPONENT_MISMATCH` | The token was made for another Indexer than the installed one. Make a token for this one. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEXER_NAME_IN_USE` | Another Indexer already has this name. Choose another name and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEXER_ADDRESS_LOCAL` | Only the computer of the Indexer understands the address it gives. Set a public address and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_REVOKED` | The Indexer's identity is revoked. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_IDENTITY_RECOVERY_REQUIRED` | The Indexer's identity expired and must be recovered. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_RENEWAL_IN_PROGRESS` | A certificate renewal is already running. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_PLACEMENT_POLICY_CHANGED` | Where data is placed changed during the action. Try again. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_STORAGE_KEY_CUSTODY_UNAVAILABLE` | The service that keeps storage keys did not answer. | [Manage Indexers](../data-management/indexers.md) |
+| `INDEXER_HOLDS_RECORDS` | The Indexer still holds records, or does not answer, so it was not removed. Say that they may stay behind, or keep it. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_READ_ONLY` | Something tried to write to a read-only Index. | [Manage Indexes](../data-management/indexes.md) |
 | `WRONG_SHAPE` | A setting value does not match what the policy accepts. | [Change Atlas Settings](../data-management/settings.md) |

@@ -152,8 +152,8 @@ See [Sources](../data-ingest/sources.md#who-can-do-what), [Find and fix partly p
 | Request and approve the erasure of all data of the tenant | `indexes:crypto_erase`, `indexes:crypto_erase:approve` |
 | Read and manage Data Views | `data_views:read`, `data_views:manage` |
 | Read Indexers | `indexers:read` |
-| Add, configure, drain and verify Indexers | `indexers:enroll`, `indexers:configure`, `indexers:drain`, `indexers:verify` |
-| Indexer identity, storage key and maintenance | `indexers:identity:manage`, `indexers:storage_key:rotate`, `indexers:maintenance:reconcile` |
+| Add and configure Indexers, and let one take no new records | `indexers:enroll`, `indexers:configure`, `indexers:drain` |
+| Rename and remove Indexers | `indexers:manage` |
 | Indexer Policies, including ingest limits, and Indexer groups | `indexer_policies:read`, `indexer_policies:manage`, `indexer_policies:activate`, `indexer_groups:read`, `indexer_groups:manage` |
 | Read capacity, usage and cost | `usage:read` |
 | Set the storage price and budgets | `usage:manage` |
