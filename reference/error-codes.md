@@ -55,7 +55,6 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `SQL1023` | The query is longer than 4,096 bytes. | [Search events in Discover](../analytics/discover.md) |
 | `SQL2006`, `SQL4006` | The search names an Index that does not exist or that you may not read. | [Search events in Discover](../analytics/discover.md) |
 | `SQL5002` | The search needs more memory than the Indexer can give one search, or more columns than a search may hold. A busy Indexer queues a search instead of refusing it. | [Search events in Discover](../analytics/discover.md) |
-| `SQL5004` | A background job ran past the job time its Indexer Policy allows. A search on a page has no time limit. | [Search events in Discover](../analytics/discover.md) |
 | `INDEXER_QUERY_001` | An Indexer refused the search. The message names the reason. | [Search events in Discover](../analytics/discover.md) |
 | `QUERY_HISTORY_LIMIT_INVALID` | The history page size is outside 1 to 500. | [Review your query history](../analytics/query-history.md) |
 | `QUERY_HISTORY_SEARCH_INVALID` | The history search text is longer than 200 characters or contains control characters. | [Review your query history](../analytics/query-history.md) |
@@ -201,10 +200,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `COST_BUDGET_NAME_TAKEN` | A budget with this name already exists. | [Track cost and capacity](../data-management/cost-and-capacity.md) |
 | `COST_BUDGET_CHANGED` | Someone changed the budget after you opened it. Reload it and apply your change again. | [Track cost and capacity](../data-management/cost-and-capacity.md) |
 | `PACK_MANAGED_ASSET` | A pack manages the Data View. Duplicate it to change a copy you own. | [Manage Data Views](../data-management/data-views.md) |
-| `INDEXER_ENROLLMENT_IN_PROGRESS` | Another enrollment with this token is running. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_COMPONENT_MISMATCH` | The token was made for another Indexer than the installed one. Make a token for this one. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_NAME_IN_USE` | Another Indexer already has this name. Choose another name and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_ADDRESS_LOCAL` | Only the computer of the Indexer understands the address it gives. Set a public address and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
+| `INDEXER_JOIN_REFUSED` | The Control Plane did not let the Indexer in. The message says why, for example because another Indexer has this name. Correct it and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEXER_HOLDS_RECORDS` | The Indexer still holds records, or does not answer, so it was not removed. Say that they may stay behind, or keep it. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_READ_ONLY` | Something tried to write to a read-only Index. | [Manage Indexes](../data-management/indexes.md) |
