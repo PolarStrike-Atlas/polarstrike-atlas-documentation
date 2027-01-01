@@ -2,7 +2,7 @@
 description: "Create a Detection Rule: write and test its StrikeQL query, choose its rule type, schedule and alerting, map it to MITRE ATT&CK, and enable it."
 tags: [Detection Rules, StrikeQL, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Create a Detection Rule
@@ -181,10 +181,9 @@ A button you may not use stays visible and says which permission it needs when y
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **Test query** is unavailable and says **Wait for an Indexer to bind the selected source's runtime semantics.** | No Indexer has reported the fields of the Indexes you chose. | Check that an Indexer serves the Index. See [Manage Indexers](../data-management/indexers.md). |
-| **A confirmed StrikeQL validation is required before testing the query.** | The query has errors, or is still being checked. | Fix the marked errors and wait for the check. |
+| **Test query** is unavailable and says **The query is being checked.** or **The query cannot run yet. See the message above.** | The check is not done, or the query has a mistake. | Wait for the check, or correct what the message above the button names. |
 | **No events match in the last 300s: widen the query or lookback.** | The test found no events. | Check the Index and the time range in Discover, or widen the lookback. |
-| **Threshold rules require a filter without pipeline stages.** | Only a Query rule takes a pipeline. | Remove the pipeline stages, or choose the **Query** type. |
+| **A rule of this type counts events by itself, so its search is one condition without a pipe.** | Only a Query rule takes a pipeline. | Remove the pipeline stages, or choose the **Query** type. |
 | **Enable** is unavailable and says **Deploy an approved version of this rule first.** | The rule has no deployed version. | Deploy an approved version. See [Review and deploy a Detection Rule version](detection-rule-details.md). |
 | **Use Clone as draft to make a custom rule you can change, or disable it.** | The rule belongs to a pack. | Select **Clone as draft** and change the copy. |
 | **Intervals must be at least 30 seconds**, **Lookback cannot exceed 90 days** | A schedule value is out of range. | Correct the value named. |

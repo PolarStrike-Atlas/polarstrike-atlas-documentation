@@ -264,7 +264,7 @@ See [Permissions](../reference/permissions.md).
 | **Release every legal hold before deleting this index.** | The Index has an active legal hold. | Release the holds first, under the same authority reference. |
 | **Built-in system indexes can't be edited.** | You opened a system Index. | Duplicate it to own a copy. |
 | **What the change would do could not be worked out. Try again first.** | The Indexers did not answer while the retention change was worked out. | Select **Retry**. If it keeps failing, check the Indexers in [Manage Indexers](indexers.md). |
-| **No fields discovered yet** | No events were stored in the Index yet. | Check that a source sends to it. See [Configure sources](../data-ingest/sources.md). |
+| **No fields yet** | No events were stored in the Index yet. | Check that a source sends to it. See [Configure sources](../data-ingest/sources.md). |
 
 For a code you copied from an error, see [Error codes](../reference/error-codes.md).
 

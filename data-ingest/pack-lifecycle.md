@@ -2,7 +2,7 @@
 description: "Change an installed pack's configuration, upgrade it, roll it back, stage its Detection Rules in rings, read its health, and uninstall it."
 tags: [Packs, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Upgrade, roll back or remove a pack
@@ -142,15 +142,15 @@ Open the pack and select the **Health** tab. Health is evaluated again by itself
 | Health | For an asset | For an input |
 | --- | --- | --- |
 | **Healthy** | A dashboard, Data View, lookup, macro or Index exists, or a Detection Rule ran in the last 24 hours without an error. | The Nodes that run the input collected a record for it in the last 24 hours. |
-| **Degraded** | Some Detection Rule runs in the last 24 hours failed, a recorded asset is missing, or a running Indexer listener drops malformed frames. | Some of its Nodes report a failure for it, or its Indexer listener drops malformed frames. |
-| **Failing** | Every Detection Rule run in the last 24 hours failed, the asset failed to install, or an Indexer cannot start the listener. | Every Node that runs it reports a failure, or an Indexer cannot start its listener. |
+| **Degraded** | Some Detection Rule runs in the last 24 hours failed, or a recorded asset is missing. | Some of its Nodes report a failure for it. Or the port of an Indexer is open and lost lines, or a sender sent something that is no line. |
+| **Failing** | Every Detection Rule run in the last 24 hours failed, the asset failed to install, or an Indexer cannot listen at a port of the pack. | Every Node that runs it reports a failure, or an Indexer cannot listen at its port. |
 | **Silent** | A Detection Rule is enabled but did not run in the last 24 hours. | The input runs, but collected no record in the last 24 hours. |
 | **Disabled** | The asset is switched off or retired. | The input is switched off in the pack, or in its collector Node Policy on every Node that reports it. |
-| **Not evaluated** | Atlas has no evidence yet. | No Node reports the input yet, or its Nodes sent no Telemetry in the last 3 minutes. |
+| **Not evaluated** | Atlas has no evidence yet. | No Node reports the input yet, or its Nodes sent no Telemetry in the last 3 minutes. Or no Indexer answers, or nothing came in yet. |
 
 Each input is judged by its own evidence, not by its Index. The Windows pack writes every channel to the `windows` Index, so a **Sysmon** input on hosts without Sysmon shows **Silent** while the **Security** input shows **Healthy**.
 
-An input that runs on the Indexers, such as a syslog listener, shows **Failing** when an Indexer cannot start its listener, for example because another program holds the port. The evidence names the Indexer and the number of attempts. A record the pipeline can only partly parse is stored in its Index with the step that failed and why. **Event maps** links to those records in Discover. See [Find and fix partly parsed records](fix-partly-parsed-records.md).
+An input that runs on the Indexers, such as syslog, is open at every Atlas Indexer that takes new records, not at one that keeps copies. It shows **Failing** when an Indexer cannot listen at its port, for example because another program holds it. The evidence names the Indexer and says why. The page of the Indexer shows the same under **Inputs**. A record the pipeline can only partly parse is stored in its Index with the step that failed and why. **Event maps** links to those records in Discover. See [Find and fix partly parsed records](fix-partly-parsed-records.md).
 
 ## Uninstall a pack
 

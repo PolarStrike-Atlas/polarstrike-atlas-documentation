@@ -13,7 +13,7 @@
     - "table tbody tr >> nth=0 >> a"
     - "role=button[name='Table options']"
     - {target: ":text-is('Rows per page') >> visible=true", side: top}
-  alt: "The Alerts page with the search box, the Status, Severity and Queue filters, the alert table and the pager"
+  alt: "The Alerts page with the search box, the Status, Severity, Owner and Queue filters, the alert table and the pager"
   caption: "Alerts"
 - file: atlas-alerts-queue.webp
   route: /console/atlas/security/alerts

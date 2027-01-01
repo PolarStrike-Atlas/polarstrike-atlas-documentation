@@ -124,7 +124,7 @@ Without `usage:manage`, those buttons are greyed out with **Requires usage:manag
 | **Set a storage price to see cost** | No price is set. | [Set the storage price](#set-the-storage-price). |
 | **No Indexer storage reported** | No Indexer has reported what it stores. | Check that the Indexers are online. See [Manage Indexers](indexers.md). |
 | **No Atlas Indexes** | No Index has reported stored data yet. | Route data to an Index and wait for an Indexer report. |
-| **1 Indexer has not reported recently** under **Stored now** | An Indexer's last report is old, so its data is missing from today's figures. | Check that Indexer on **Indexers**. |
+| **1 Indexer does not answer now** under **Stored now** | The Control Plane cannot reach it. Its data counts as it was measured last. | Check that Indexer on **Indexers**. |
 | **Use a three-letter currency code such as USD.** | The currency is not a valid code. | Enter a code such as `USD` or `EUR`. |
 | **Enter an amount such as 0.023.** | The price is not a number. | Enter the price with a dot and up to six decimal places. |
 

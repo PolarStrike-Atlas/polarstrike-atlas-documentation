@@ -25,7 +25,7 @@ Open **Analytics**, then **Query History**.
 
 1. **Search queries** finds entries whose query contains what you type.
 2. **Purpose** shows only searches made for the purposes you tick: **Discover**, **Saved search**, **Dashboard**, **Detection rule** or **Investigation**. One stays ticked.
-3. **Tenant workload** shows the heaviest searches of everyone in the tenant. See [See the tenant's workload](#see-the-tenants-workload).
+3. **Tenant workload** shows the longest searches of everyone in the tenant. See [See the tenant's workload](#see-the-tenants-workload).
 4. **Running jobs** lists your background searches while they run. See [Run a search as a background job](discover-actions.md#run-a-search-as-a-background-job).
 5. Select a row to open the entry.
 6. **Table options** chooses the columns and saves the layout as a view.
@@ -54,7 +54,7 @@ An entry shows only while you may still read the data it searched. When your acc
 4. **What it answered.** When it finished, the counts and **Complete**: whether all data of the range was read.
 5. **Rerun** opens Discover with the same search. **More actions** holds **Link to hunt** and **Open in Discover**.
 
-Lower in the sheet, **What it cost** shows the rows scanned, data read from disk, segments scanned and Index parts searched, as the Indexers reported them.
+**Indexers asked**, in the same section, says from how many Indexers the answer came.
 
 When part of the answer was missing, the entry says **This result is not the whole answer**, with what was left out.
 
@@ -75,20 +75,20 @@ Opening an entry checks your access again. It is a fresh decision, not a copy of
 Tick two rows, then select **Compare** above the table.
 
 1. **Earlier execution.** The run that finished first.
-2. **Later execution.** The other run, line by line beside it, from the query to the cost figures.
+2. **Later execution.** The other run, line by line beside it, from the query to the result.
 3. **Differs** marks each line that is not the same in both.
 
 **Compare** stays unavailable until exactly two rows are ticked. Your ticks stay when you change pages.
 
 ## See the tenant's workload
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-workload-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-workload.webp" alt="The Tenant query workload sheet with the window, the ranking, the Source and Person filters, the heaviest completed executions and the Active background jobs section"></picture><figcaption><p>Tenant workload</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-query-workload-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-query-workload.webp" alt="The Tenant query workload sheet with the window, the Source and Person filters, the longest completed executions and the Active background jobs section"></picture><figcaption><p>Tenant workload</p></figcaption></figure>
 
 Select **Tenant workload**. It is there when you may manage Indexers.
 
-1. **Window** and **Rank by.** The last hour, 6 hours or 24 hours, ranked by duration, rows scanned or bytes read.
+1. **Window.** The last hour, 6 hours or 24 hours.
 2. **Source** and **Person** narrow the list to one kind of search or one person.
-3. **Completed executions.** The 50 heaviest searches of everyone in the tenant: search pages, dashboard panels, saved searches and Detection Rules. Open your own to read its receipt with **Open my execution**.
+3. **Completed executions.** The 50 searches that took longest, of everyone in the tenant: search pages, dashboard panels, saved searches and Detection Rules. Open your own to read its receipt with **Open my execution**.
 4. **Active background jobs.** The background searches running now. **Cancel my job** stops one of yours.
 
 Use it to find the dashboard panel or Detection Rule that keeps the Indexers busy.

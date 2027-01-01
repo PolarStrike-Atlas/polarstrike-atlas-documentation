@@ -100,7 +100,7 @@ Point at an unavailable **Queue export** or **Download** to read why.
 | You see | Why | What to do |
 | --- | --- | --- |
 | **Choose the table columns to export as CSV.** | Your results table has no columns. | Add columns in Discover, or choose NDJSON or JSON with full records. |
-| **Run the search again before you export it.** | The search was not run, or it ran before the Indexers changed. | Select **Search**, then export. |
+| **Run the search again before exporting.** | The search was stopped before it was done. | Select **Search**, then export. |
 | A message that exports run filter searches | The query is a pipeline. | Use **CSV** above the pipeline output, or remove the pipeline stages. |
 | A message that you already have 3 exports in progress | You reached the number of exports you may have at once. | Wait for one to finish. |
 | **Your export files use all their space. Wait until one of them expires.** | Older files fill the space. | Queue the export again when older files have expired. A file is kept for 24 hours. Or ask an administrator to raise the space in **Atlas Settings**, **Search exports**. See [Change Atlas Settings](../data-management/settings.md). |

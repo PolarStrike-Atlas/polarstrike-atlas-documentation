@@ -2,7 +2,7 @@
 description: "Add telemetry inputs with a pack, the pack builder or a Node Policy, review and change them on the Inputs tab of Collection, test an Index's parsing, and check the Nodes that collect."
 tags: [Sources, Collector, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-27"
+updatedAt: "2027-01-01"
 ---
 
 # Add and manage telemetry inputs
@@ -81,7 +81,7 @@ Select an input's name to open it.
 
 1. **Source coordinate**: where the input runs (**Collector policy** or the platform), its status, input kind, origin, destination Index and the state it should be in.
 2. **Operational evidence**: what the collector last observed and whether an Indexer confirmed a stored event. An input the platform pulls also shows its last run and runner result.
-3. **Adapter policy**: how the input collects. For a Node input: **Source type**, **Raw event retention**, **Event-time extraction** and **Read throttle**. For a polled input: **Polling cadence**, **Records path**, **Cursor field** and **Authentication header**.
+3. **Adapter policy**: how the input collects. For a Node input: **Source type**, **Original events**, **Event-time extraction** and **Read throttle**. For a polled input: **Polling cadence**, **Records path**, **Cursor field** and **Authentication header**.
 4. **More actions**: **Test parsing**, **Disable** or **Enable**, and **Remove**. Removing an input keeps the events it already stored; the Nodes stop it when they apply the new policy.
 5. **Edit input**: changes the input. The name, type and where it runs are fixed; change the connection, the **Collection policy** and the **Destination index**, then select **Save changes**.
 
@@ -208,15 +208,15 @@ Nodes are enrolled and managed under **Infrastructure**. See [Enroll a Node](/do
 
 ## When logs wait on the Node
 
-A Node keeps logs on its own disk while its Indexer cannot be reached or takes no new logs, and sends them later. How much room they get is in [Manage a Node](/docs/platform/infrastructure/manage-a-node.md#when-logs-wait-on-a-node). No log that waits is deleted, and only the inputs of an Indexer that does not answer have to wait:
+A Node keeps logs on its own disk while no Atlas Indexer takes them, and sends them later. When one Indexer is away, the Node sends to the next one, so inputs have to wait only when none of them takes logs. How much room they get is in [Manage a Node](/docs/platform/infrastructure/manage-a-node.md#when-logs-wait-on-a-node). No log that waits is deleted:
 
 | Input | What it does |
 | --- | --- |
-| Its logs go to an Indexer that takes them | It is read as always, whatever waits for other Indexers. |
-| It can wait, and its Indexer takes no logs: files, Windows event logs, the systemd journal, the macOS log, HTTP sources, object stores and Kafka | It stops reading when three times as much waits for this Indexer as there is room left. For one Indexer that is at three quarters of the room, for two at three sevenths each. The page of the Node reads **Inputs wait** and names the Indexer. The input goes on at the same place when enough is delivered: with one Indexer, when less than 60 percent of the room is used. |
+| Any input, while an Indexer takes its logs | It is read as always. |
+| It can wait: files, Windows event logs, the systemd journal, the macOS log, HTTP sources, object stores and Kafka | It stops reading when three times as much waits as there is room left, which is at three quarters of the room. The page of the Node reads **Inputs wait**. The input goes on at the same place when less waits. |
 | Syslog | It is still taken, because its senders do not wait. When there is no room for it either, senders over TCP have to wait. Messages over UDP cannot wait, so they are lost. The Node counts them and names the input. |
 
-An Index whose logs go to several Indexers counts as one: its inputs wait when one of these Indexers takes no logs for long. What the Node reports about itself has a small room of its own and makes no input wait.
+An Index that is [closed](../data-management/indexes.md) takes nothing either. Its logs wait on the Node until it is open again, and all others go on. The last tenth of the room is only for what the Node reports about itself, and this makes no input wait.
 
 The source has to keep its logs while an input waits:
 
@@ -278,10 +278,10 @@ A repeated detection of the same loss gives the same record, so the Index keeps 
 | An input says that the store lists an object but does not send it | The credential may not read the object or use its encryption key, or the object is archived. The input goes on with the next objects and asks for this one again. | Give the credential the missing right, or restore the object from the archive. |
 | An HTTP input says that the source did not answer in time | The answer takes longer than **Longest wait for an answer (seconds)**. An input that reads by time asks for shorter times by itself. | Raise the setting, or let the query ask for fewer records at a time. |
 | An Office 365, Duo or Google Workspace input says that the records of some days were not collected | The source keeps its records for a limited time, 7 days for Office 365 and 180 days for the other two, and the input was not read for longer. | Nothing. The input goes on with the oldest records that the source still holds. |
-| **Inputs wait** on the page of the Node | Too many logs already wait for the Indexer that it names. | Check that the Node reaches this Indexer, and that the Indexer has room. See [When logs wait on the Node](#when-logs-wait-on-the-node). |
+| **Inputs wait** on the page of the Node | No Indexer takes the logs, and too many already wait. | Check that the Node reaches an Atlas Indexer, and that the Indexers have room. See [When logs wait on the Node](#when-logs-wait-on-the-node). |
 | An input says that syslog messages were lost | More messages came than the Node could take, because no Indexer took them or because they came too fast. | Check the Indexer, give waiting logs more room, raise `net.core.rmem_max` on Linux, or let the senders use TCP. |
 | An input says that nobody received messages from one time to another | The Node was stopped or ended by itself, and the input receives over UDP. | Nothing brings them back. See [Syslog without a gap](#syslog-without-a-gap). |
-| **The saved position of this input is damaged** | The Node cannot tell how far the input was read, so it reads nothing instead of leaving records out. | Restore the file of the input in `atlas-collector-checkpoints.inputs`, in the data folder of the Node, or move it away to let the input start anew. |
+| **The saved position of this input cannot be read. It is kept.** | The Node cannot tell how far the input was read, so it reads nothing instead of leaving records out. | Look at the disk of the Node first. To let the input start anew, remove it and add it under another name. Records can be there twice then. |
 | A Windows channel reports access denied | The collector's account may not read that channel. | Run the collector as Local System, or add its account to the local Event Log Readers group. |
 
 ## Next steps

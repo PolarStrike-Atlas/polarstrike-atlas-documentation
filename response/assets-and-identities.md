@@ -2,7 +2,7 @@
 description: "Register hosts and accounts with an owner and a business criticality, so every search is enriched and entity risk is weighted, and follow which entity held an address, name or account over time."
 tags: [Assets, Identities, Enrichment, Risk, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-25"
+updatedAt: "2027-01-01"
 ---
 
 # Manage assets and identities
@@ -154,7 +154,7 @@ An entity is a host or a user whose addresses, names and accounts change over ti
 
 1. **Summary.** The entity's kind, state and current aliases.
 2. **Aliases over time.** Every address, name and account the entity held, from **Valid from** to **Valid to**.
-3. **Source.** Where Atlas learned the alias, for example **Manual**, **CSV import**, **Directory sync**, **Observed**, **Inventory link** or **Merge**.
+3. **Source.** Where Atlas learned the alias, for example **Manual**, **CSV import**, **Directory sync**, **Observed** or **Merge**.
 4. **Merge and split decisions.** Each merge, split or revert that named the entity, with its reason and effective time.
 5. **More actions** offers **Merge another entity in** and **Split aliases off**.
 6. **Add alias** records an address, name or account the entity held.
@@ -179,7 +179,7 @@ A button you may not use stays visible and says **Requires assets:manage.** when
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **No assets in inventory**, **No identities in inventory** | Nothing was registered or imported yet. | Select **Add asset**, **Add identity** or **Import CSV**. |
+| **No assets in the inventory**, **No identities in the inventory** | Nothing was registered or imported yet. | Select **Add asset**, **Add identity** or **Import CSV**. |
 | The import refuses the file | It has no `ip` column (**Assets**) or no `username` column (**Identities**), a criticality that is not `low`, `medium`, `high` or `critical`, or more than 10,000 rows. | Fix the file and import it again, splitting it if needed. |
 | **No other active entity of this kind** | There is no entity to merge in. | Check the **Kind** and **State** of the entity you expected. |
 | **A split needs at least two current aliases: one moves, one stays.** | The entity holds only one current alias. | Add the alias to the right entity instead. |

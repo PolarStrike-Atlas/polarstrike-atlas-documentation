@@ -2,7 +2,7 @@
 description: "Check many Sigma files and rules at once, preview each rule's StrikeQL translation, map unknown fields, test a rule against its Indexes, and import the ones you choose as disabled Detection Rules."
 tags: [Detection Rules, Sigma, Security Operations, Atlas]
 publishedAt: "2026-11-21"
-updatedAt: "2026-12-27"
+updatedAt: "2027-01-01"
 ---
 
 # Import Sigma rules
@@ -210,8 +210,6 @@ An administrator grants these in roles. The names are the ones listed under **Id
 
 A button you may not use stays visible and says why when you point at it, for example **Requires the sigma:import permission.** or **Draft imports require detection_rules:read and detection_rules:manage.**
 
-An import needs an online Indexer, because Atlas checks every translated query against it before it saves the rule. A check does not.
-
 ## If something goes wrong
 
 | You see | Why | What to do |
@@ -225,7 +223,6 @@ An import needs an online Indexer, because Atlas checks every translated query a
 | **Unsupported modifier: fieldref** | The rule uses a modifier the translator refuses. | Rewrite the selection with a supported modifier. |
 | **A field mapping is invalid. Fix it, then check the rule again.** | A mapping is not a schema field. | Use lower-case names joined by dots, such as `process.file.path`. |
 | **Rules changed or were added after the check. Check them again.** | A file, the pasted YAML or a mapping changed. | Select **Check rules again** in **More actions**. |
-| The import says no Indexer is available | No Indexer is online to check the queries. | Bring an Indexer online, then import. See [Manage Indexers](../data-management/indexers.md). |
 | **Sigma is switched off for this tenant. An administrator can turn it back on in Atlas Settings, Feature switches.** | Sigma import is switched off. | Ask an administrator to switch it on. See [Change Atlas Settings](../data-management/settings.md). |
 
 ## Next steps

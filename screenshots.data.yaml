@@ -96,7 +96,7 @@
       side: right
     - target: ":text-is('Readiness') >> nth=1"
       side: right
-  alt: "A source page: Configure, Activate and More source actions in the header, the Lifecycle, Readiness, Runs on and First events facts, the section menu, the Next step guide and the Readiness checks"
+  alt: "A source page: Configure, Activate and More source actions in the header, the Lifecycle, Readiness, Runs on and Records arrive from facts, the section menu, the Next step guide and the Readiness checks"
   caption: "The source page guides a source from draft to its first stored event."
 
 - file: atlas-data-source-configure.webp
@@ -145,7 +145,7 @@
   callouts:
     - target: "role=menu"
       side: left
-  alt: "The More source actions menu of an active source: Recover source collection, Move to another collector, Pause collection, Quarantine source and Retire source"
+  alt: "The More source actions menu of an active source: Take over a saved place, Move to another collector, Pause collection, Quarantine source and Retire source"
   caption: "Pause, move, quarantine or retire a source from its page."
 
 - file: atlas-data-http-collectors.webp
@@ -746,17 +746,11 @@
 - file: atlas-data-indexers.webp
   route: /console/infrastructure/indexers
   wait_for: "table tbody tr"
-  mocks:
-    - match: "**/api/v1/indexers"
-      file: .capture/atlas-data-indexers-list.json
-    - match: "**/api/v1/indexers?*"
-      file: .capture/atlas-data-indexers-list.json
-    - match: "**/api/v1/indexers/29f5c58e-6094-4911-b44a-8da597e4e6e2"
-      file: .capture/atlas-data-indexer-atlas.json
-    - match: "**/api/v1/indexers/ed38b03e-5e3a-4ca1-8348-a1c6e8b3d85b"
-      file: .capture/atlas-data-indexer-forecast.json
   replace:
-    - ["localhost", "indexer.example.com"]
+    - ["localhost:8446", "indexer-01.example.com:8444"]
+    - ["localhost:8445", "indexer-02.example.com:8445"]
+    - ["127.0.0.1:8446", "indexer-01.example.com:8444"]
+    - ["127.0.0.1:8445", "indexer-02.example.com:8445"]
   steps:
     - wait_ms: 1500
   callouts:
@@ -764,7 +758,7 @@
       side: top
     - target: "role=button[name='Status: all selected']"
       side: top
-    - target: "role=button[name='Decommissioned records']"
+    - target: "role=button[name='Object storage']"
       side: top
     - target: "role=button[name=/^Add .*Indexer/]"
       side: top
@@ -772,7 +766,7 @@
       side: bottom
     - target: "table tbody tr >> nth=1 >> td >> nth=4"
       side: bottom
-  alt: "The Indexers tab under Infrastructure: the Type and Status filters, Decommissioned records, the Add Indexer button and two Indexers with their name, address, status, version, storage, Indexes and rates"
+  alt: "The Indexers tab under Infrastructure: the Type and Status filters, the buttons Object storage and Add Indexer, and the Indexers with their name, address, status, what they do with new records, version, storage, Indexes and rates"
   caption: "The Indexers tab lists every Indexer, its type and whether it is online."
 
 - file: atlas-data-indexer-add.webp
@@ -831,17 +825,11 @@
 - file: atlas-data-indexer-page.webp
   route: /console/infrastructure/indexers
   wait_for: "table tbody tr"
-  mocks:
-    - match: "**/api/v1/indexers"
-      file: .capture/atlas-data-indexers-list.json
-    - match: "**/api/v1/indexers?*"
-      file: .capture/atlas-data-indexers-list.json
-    - match: "**/api/v1/indexers/29f5c58e-6094-4911-b44a-8da597e4e6e2"
-      file: .capture/atlas-data-indexer-atlas.json
-    - match: "**/api/v1/indexers/ed38b03e-5e3a-4ca1-8348-a1c6e8b3d85b"
-      file: .capture/atlas-data-indexer-forecast.json
   replace:
-    - ["localhost", "indexer.example.com"]
+    - ["localhost:8446", "indexer-01.example.com:8444"]
+    - ["localhost:8445", "indexer-02.example.com:8445"]
+    - ["127.0.0.1:8446", "indexer-01.example.com:8444"]
+    - ["127.0.0.1:8445", "indexer-02.example.com:8445"]
   steps:
     - click: "table tbody tr:has-text('Atlas') >> td >> nth=2"
     - wait_for: "h1"
@@ -851,13 +839,11 @@
       side: left
     - target: ":text-is('Health')"
       side: bottom
-    - target: "nav[aria-label='Indexer sections'] >> visible=true >> :text-is('All indexes')"
+    - target: "nav[aria-label='Indexer sections'] >> visible=true >> :text-is('Indexes')"
       side: right
     - target: "nav[aria-label='Indexer sections'] >> visible=true >> :text-is('Policy')"
       side: right
-    - target: "table tbody tr >> nth=1 >> td >> nth=0"
-      side: left
-  alt: "The page of the Atlas Indexer polarstrike-indexer-01: Actions, its health, ingest and query rates, storage and heartbeat, the section list and the Indexes placed on it"
+  alt: "The page of the Atlas Indexer polarstrike-indexer-01: Actions, its health, rates and storage, the section list and the Indexes it holds"
   caption: "An Indexer's page shows its health, the Indexes it holds, its policy and its identity."
 
 # Track cost and capacity (data-management/cost-and-capacity.md)

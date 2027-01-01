@@ -49,13 +49,13 @@ This works for the Control Plane, Nodes, Indexers, Atlas, Frontier, Keystone, Po
 
 ## Read the lineage
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-record-lineage-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-record-lineage.webp" alt="The Lineage view of a Windows record with the Source, Node, Pipeline, Index and Indexers steps, then Details and What this record does not prove"></picture><figcaption><p>The lineage of a record</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-record-lineage-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-record-lineage.webp" alt="The Lineage view of a Windows record with the Source, Node, Pipeline, Index and Indexers steps, then Details and What cannot be shown"></picture><figcaption><p>The lineage of a record</p></figcaption></figure>
 
-Select **Lineage**. It shows only what the record and its receipt prove.
+Select **Lineage**. It shows what the record itself says, and nothing is guessed from the configuration of today.
 
-1. **The path of the record**: **Source**, **Node**, **Pipeline**, **Index** and **Indexers**. Each name opens its page. The Node shows its **Node Policy** and its **Atlas role**, and the pipeline is named by its pack and version.
-2. **Details.** What the record says about how it was collected and stored, such as when it was stored and when the Indexer received it.
-3. **What this record does not prove.** Each fact the record cannot show, such as a source that no longer exists or a name you may not read.
+1. **The path of the record**: **Source**, **Node**, **Pipeline**, **Index** and **Indexers**. Each name opens its page. The Node shows its **Node Policy** and its **Atlas role**, and the pipeline shows its name, its version and **Read** or **Partly read**.
+2. **Details.** What the record says about how it was collected and stored, such as its dataset and when it **Arrived** at an Indexer. When a step of the parser could not read its part, **Step that could not read it** and **Why** stand here too.
+3. **What cannot be shown.** Shows only when something is missing, such as a source that no longer exists or a name you may not read.
 
 Further down, **Indexers holding this Index** lists each Indexer that holds the Index now, its status, the records it took and its last record. A record counts only at the Indexer that took it, not at one that keeps a copy. **Retention** shows **Index retention**, **Legal holds** and **Read-only Index**: the rules that apply to the record now.
 
@@ -63,7 +63,8 @@ Further down, **Indexers holding this Index** lists each Indexer that holds the 
 | --- | --- |
 | **Not written by a Node** | Something other than a Node wrote the record. |
 | **Not in the Node inventory** | The Node that wrote the record no longer exists. |
-| **No pipeline bound** | No pipeline shaped the record. |
+| **Stored as it came** | No pipeline shaped the record. |
+| **No longer in Atlas** | The pipeline that shaped it was deleted. |
 | **No Indexer is assigned to hold this Index now.** | No Indexer holds the Index at the moment. |
 
 A name you may not read shows as hidden, with the permission it needs. See [Who can do what](#who-can-do-what).

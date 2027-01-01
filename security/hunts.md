@@ -2,7 +2,7 @@
 description: "Plan a hypothesis-driven hunt, work it through steps with saved StrikeQL searches, pin evidence and pivot on it, record findings, conclude it as Confirmed, Refuted or Inconclusive, and hand findings to a case or a Detection Rule."
 tags: [Hunts, Threat hunting, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-18"
+updatedAt: "2027-01-01"
 ---
 
 # Run a hunt
@@ -132,7 +132,7 @@ Open a pinned item from **Timeline** to read **Captured records visible to you**
 4. In **Search**, choose **All data** or only the record's Index.
 5. Select **Pivot and open Discover**. The pivot is kept as a step of the hunt, and Discover opens with it.
 
-A value with `*` or `?` in it shows **The value contains * or ?**: StrikeQL reads them as wildcards even inside quotes, so the pivot can match more than that exact value. Pivoting needs an active hunt.
+The pivot finds exactly this value, also when it has a `*` or `?` in it. Pivoting needs an active hunt.
 
 ## Read the timeline
 

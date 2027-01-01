@@ -101,7 +101,7 @@ Select **Create Detection Rule**. The **Create detection rule** sheet opens with
 
 ## Run a search as a background job
 
-Use a background job when a search reads more than the page allows, for example after **The query ran out of time**.
+Use a background job for a search that takes long, for example after **The search ran out of time**. It goes on after you leave the page.
 
 1. Select **Run as background job**. The job starts at once, and the **Background job** sheet shows its **Status**.
 2. While it runs, **Cancel job** stops it. Nothing is kept.
@@ -124,11 +124,15 @@ To see how a query would run before it runs, end it with `| explain`. See [expla
 
 ## Write results with collect or outputlookup
 
-A pipeline that ends with `collect` writes its rows into an Index. One that ends with `outputlookup` replaces a lookup table. Discover asks before it writes, with the target named. See [collect](/docs/strikeql/reference/commands/collect.md) and [outputlookup](/docs/strikeql/reference/commands/outputlookup.md).
+A pipeline that ends with `collect` writes its rows into an Index. One that ends with `outputlookup` writes them into a lookup table. Its source is a Data View or an Index, not the records of an alert.
+
+Discover asks before it writes, with the target named. Select **Run and write** to go on. See [collect](/docs/strikeql/reference/commands/collect.md) and [outputlookup](/docs/strikeql/reference/commands/outputlookup.md).
 
 {% hint style="warning" %}
-`outputlookup` replaces the whole lookup table with the returned rows. A finished write cannot be undone.
+`outputlookup` can replace everything that the lookup table holds. A finished write cannot be undone.
 {% endhint %}
+
+When no answer came for a write, a line above the results says that it is not known whether the rows were written. Select **Send again**: rows that were written are not written twice. **Set aside** forgets the write. Look in the Index or the lookup table first, because the same search can then write its rows a second time.
 
 ## Who can do what
 
@@ -149,7 +153,7 @@ A pipeline that ends with `collect` writes its rows into an Index. One that ends
 | **Run a search that returns records before adding them to a case.** | The search returned nothing. | Widen the query or the time range and search again. |
 | **Pipeline output rows are derived, not stored records. Add records to a case from a filter search.** | Cases and hunts keep stored records only. | Run a filter instead of a pipeline. |
 | **Select a data view or Index to save a reusable search.** | The search uses the sources of an alert. | Choose a current Data View and search again. |
-| **Run this query with the current Indexer runtime semantics before creating a background job.** | The Indexers changed after the search ran. | Run the search again, then start the job. |
+| **A search that writes needs a data view or an Index as its source. This one reads the records of an alert.** | The search was opened from an alert. | Choose a Data View or an Index, then run it. |
 | **Start this hunt before adding results to it.** | The hunt is still planned. | Start the hunt, then add the search. |
 
 ## Next steps

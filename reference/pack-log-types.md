@@ -2,7 +2,7 @@
 description: "Log types in a pack: every log format Atlas parses and its options, mapping source values to OCSF attributes, steps, the event map that gives every event its OCSF class and activity, and the samples that test it all."
 tags: [Packs, Pack format, Parsing, Normalization, OCSF, Reference, Atlas]
 publishedAt: "2026-12-16"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Pack log types
@@ -265,7 +265,7 @@ Atlas writes the captions OCSF derives from ids: `class_name`, `category_name`, 
 | `split` | Splits text into a list | `field`, `separator`, `target` |
 | `grok`, `dissect` | Reads more values out of one value | as the format layers of the same name (`patterns` and `pattern_definitions`, or `pattern`), plus `field` |
 | `json`, `key_value` | Reads a value that holds JSON or key-value pairs | `field`, and `target`: where the values go, by their names when left out; `key_value` also takes the options of the format layer of the same name |
-| `geoip` | Adds the country of a public address to a `location`, as its `country`: the ISO 3166-1 alpha-2 code, such as `US` | `field` (an IP address attribute), `target` (the matching `location`, such as `src_endpoint.location`) |
+| `geoip` | Adds the country of a public address to a `location`, as its `country`: the ISO 3166-1 alpha-2 code, such as `US`. It reads the [table of countries](/docs/platform/infrastructure/publish-an-indexer-policy.md#give-indexers-a-table-of-countries) of the Indexer Policy, and adds nothing without one | `field` (an IP address attribute), `target` (the matching `location`, such as `src_endpoint.location`) |
 | `fingerprint` | A SHA-256 of several values, as a stable identifier | `fields`, `target`, `separator` |
 | `redact` | Removes a value the platform never stores. The only step that changes `raw_data` | `field`, and `method`: `drop`, `mask` (keeping `keep_last` characters) or `hash`. Or `pattern`: a regular expression whose every match in `raw_data`, the message and every other text attribute becomes `replacement` (nothing when it is left out) |
 

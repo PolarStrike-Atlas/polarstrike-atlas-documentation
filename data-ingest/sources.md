@@ -2,7 +2,7 @@
 description: "See what sends data to Atlas on the Collection page, take a governed source from draft to its first stored event, receive events over HTTP, and pause, move, quarantine or retire a source."
 tags: [Sources, Data Ingest, Collector, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Configure sources
@@ -18,6 +18,7 @@ A source is one stream of Telemetry that Atlas collects: a log file, a syslog li
 | Choose where a source writes and which parser reads it | [Configure a source](#configure-a-source) |
 | Prove the connection and the parsing | [Test the connection and a sample](#test-the-connection-and-a-sample) |
 | Start collecting | [Activate a source](#activate-a-source) |
+| Collect what the source held before | [Collect older events](#collect-older-events) |
 | Pause, move, quarantine or retire a source | [Pause, move, quarantine or retire a source](#pause-move-quarantine-or-retire-a-source) |
 | Let an outside system push events to Atlas | [Receive events over HTTP](#receive-events-over-http) |
 
@@ -89,9 +90,9 @@ A draft creates no collection, exposes no secret and sends nothing to an Indexer
 
 1. **Configure**: chooses the destination Index, the parser and the collector. See [Configure a source](#configure-a-source).
 2. **Activate**: starts collection once every check passed. A paused source shows **Reactivate** instead.
-3. **More source actions**: pause, move, quarantine, recover or retire the source. See [Pause, move, quarantine or retire a source](#pause-move-quarantine-or-retire-a-source).
+3. **More source actions**: pause, move, quarantine or retire the source, or let it go on from a saved place. See [Pause, move, quarantine or retire a source](#pause-move-quarantine-or-retire-a-source).
 4. **Lifecycle**, **Readiness**, **Runs on** and **Records arrive from**: where the source stands, which collector runs it, and from how many of its collectors an Indexer has stored records.
-5. **Source sections**: jumps to a part of the page. The page holds **Overview**, **Configuration**, **Dependencies** and **History**; **Health issues**, **Where it runs**, **Connection tests**, **Activations**, **Moves** and **Pauses and retirement**; and **Sample evaluations**, **Received** and **Replay**.
+5. **Source sections**: jumps to a part of the page. The page holds **Overview**, **Configuration**, **Dependencies** and **History**; **Health issues**, **Where it runs**, **Connection tests**, **Activations**, **Moves** and **Pauses and retirement**; and **Sample evaluations**, **Received** and **Backfill**.
 6. **Next step**: the five steps **Configure source**, **Test connection**, **Evaluate sample**, **Activate** and **Review first event**. Finished steps carry a check mark; the next one is a button.
 7. **Readiness**: every check the source must pass, each with a sentence that says what is proven or what is missing. **Checked** says when Atlas last evaluated them.
 
@@ -108,7 +109,7 @@ A draft creates no collection, exposes no secret and sends nothing to an Indexer
 | **Lines the parser reads** | The parser reads the lines that arrive. See [See what arrived](#see-what-arrived). |
 | **First accepted event** | An Indexer stored an event of this source. |
 
-**Health issues** lists problems Atlas detected, such as a silent or delayed collector. Select **Raise issue** to record one it did not catch. Open an issue to acknowledge it, waive it for a set time, or verify that it recovered. **Replay** collects a bounded window of history the collector still holds again: select **Inspect retained scope**, review what was found, enter an **Operational reason** and select **Start replay**.
+**Health issues** lists problems Atlas detected, such as a silent or delayed collector. Select **Raise issue** to record one it did not catch. Open an issue to acknowledge it, waive it for a set time, or verify that it recovered.
 
 ## See what arrived
 
@@ -168,9 +169,23 @@ The source then shows **Activating** until the collector applies it, and **Await
 
 For an HTTP push source, the sheet shows **Store this sender credential now** with the **Endpoint** and the **Bearer token**. Copy both before you close the sheet: the token is shown once and cannot be shown again.
 
+## Collect older events
+
+A source collects what comes from its start on. A backfill collects what a file or a Windows event log held before, and ends exactly where live collection began. The events are read with the parser, the rules and the retention of today, so they can raise alerts.
+
+Open the source, then **Backfill**:
+
+1. Under **New backfill**, enter a **Reason** and how many files or logs to look at, up to 512. Select **Look for older events**. The Node tells what it found. Nothing is collected yet.
+2. Check the list, the Index and what is **Not collected**, for example compressed files.
+3. Tick the box under the list, then select **Start the backfill**.
+
+**Backfills** then shows how much is read, how many events were collected, and how far each file or log is. A backfill goes on when you leave the page, and waits while the Node has no room for more records. **Pause** stops it for a while and **Resume** goes on at the same place. A backfill that you **Cancel** cannot go on: a new one reads everything again, so those events are there twice.
+
+One backfill of a source runs at a time, and the source has to be active or paused. Other kinds of sources have none: Kafka keeps its older events itself, and a sender over syslog or HTTP has to send them again.
+
 ## Pause, move, quarantine or retire a source
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-actions-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-actions.webp" alt="The More source actions menu of an active source: Recover source collection, Move to another collector, Pause collection, Quarantine source and Retire source"></picture><figcaption><p>Pause, move, quarantine or retire a source from its page.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-actions-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-actions.webp" alt="The More source actions menu of an active source: Take over a saved place, Move to another collector, Pause collection, Quarantine source and Retire source"></picture><figcaption><p>Pause, move, quarantine or retire a source from its page.</p></figcaption></figure>
 
 On the source's page, select **More source actions** (the button with three dots next to **Activate**).
 
@@ -178,7 +193,7 @@ On the source's page, select **More source actions** (the button with three dots
 
 | Action | What it does |
 | --- | --- |
-| **Recover source collection** | Inspects the collector's saved position or saved delivery and recovers it, without discarding anything already collected. |
+| **Take over a saved place** | For a source that was set up anew. The Node still knows how far the earlier one was read, and this source goes on from there, so nothing is read twice and nothing is left out. Enter a **Reason**, then select **Look for the saved place** under **More actions**. Compare what the Node has with this source, confirm it, and select **Take over the place**. |
 | **Move to another collector** | Moves an active source to another collector Node in one step. Choose the destination collector, review the impact, give a reason and select **Move source**. |
 | **Pause collection** | Stops collecting but keeps the configuration, position and evidence. Resume with **Reactivate**. |
 | **Quarantine source** | Withdraws a suspect source from collection and switches off its HTTP receiver. Nothing already collected is deleted. Review the rules, findings and reports that used the source before you release it. A quarantined source shows **Release from quarantine** here; release returns it to **Paused**. |
@@ -214,7 +229,7 @@ The token lets anyone write to the collector's Index. Keep it secret. If it leak
 | Action | Permission |
 | --- | --- |
 | See sources, their pages and history | `collector_sources:read` |
-| Create, configure, test, activate, pause, quarantine, release, move, recover, replay or retire a source | `collector_sources:manage` |
+| Create, configure, test, activate, pause, quarantine, release, move, backfill or retire a source | `collector_sources:manage` |
 | See the HTTP collectors tab | `collectors:read` |
 | Switch an HTTP collector off or on, replace its token, or delete it | `collectors:manage` |
 | Choose a destination Index | `indexes:read` |

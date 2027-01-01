@@ -199,8 +199,8 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `COST_BUDGET_NAME_TAKEN` | A budget with this name already exists. | [Track cost and capacity](../data-management/cost-and-capacity.md) |
 | `COST_BUDGET_CHANGED` | Someone changed the budget after you opened it. Reload it and apply your change again. | [Track cost and capacity](../data-management/cost-and-capacity.md) |
 | `PACK_MANAGED_ASSET` | A pack manages the Data View. Duplicate it to change a copy you own. | [Manage Data Views](../data-management/data-views.md) |
-| `INDEXER_JOIN_REFUSED` | The Control Plane did not let the Indexer in. The message says why, for example because another Indexer has this name. Correct it and use the same token again. | [Manage Indexers](../data-management/indexers.md) |
-| `INDEXER_HOLDS_RECORDS` | The Indexer still holds records, or does not answer, so it was not removed. Say that they may stay behind, or keep it. | [Manage Indexers](../data-management/indexers.md) |
+| `INDEXER_JOIN_REFUSED` | The Control Plane did not let the Indexer in. The message says why, for example because its records belong to another technology than the token. When it says that the token is used up, make another one. | [Manage Indexers](../data-management/indexers.md) |
+| `INDEXER_HOLDS_RECORDS` | The Indexer still holds records, or does not answer, so it was not removed. Tick **Remove it all the same.**, or keep it. | [Manage Indexers](../data-management/indexers.md) |
 | `OBJECT_STORAGE_HOLDS_RECORDS` | Old records can lie in the object storage that you change or take away. Nothing is moved or deleted there, and searches miss these records until the same storage is set again. Confirm it, or keep the storage. | [Move old records to an object storage](/docs/platform/infrastructure/object-storage-for-old-records.md) |
 | `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_READ_ONLY` | Something tried to write to a read-only Index. | [Manage Indexes](../data-management/indexes.md) |

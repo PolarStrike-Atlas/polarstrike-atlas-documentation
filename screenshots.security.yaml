@@ -699,9 +699,7 @@
     - click: "table tbody tr >> nth=0 >> td >> nth=1 >> a"
     - wait_for: "role=button[name='More rule actions']"
     - wait_ms: 1500
-    - click: "[aria-label='Execution chart measure']"
-    - press: "ArrowDown"
-    - press: "Enter"
+    - click: "role=group[name='Execution measure'] >> role=button >> nth=1"
     - wait_ms: 1500
     - click: ":text-is('Recent execution activity')"
     - wait_ms: 300

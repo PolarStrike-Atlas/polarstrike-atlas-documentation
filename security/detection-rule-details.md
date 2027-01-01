@@ -2,7 +2,7 @@
 description: "Read a Detection Rule's page, save a draft version, take it through review, deploy it live or staged, roll it back, retire the rule, and read the record of every run."
 tags: [Detection Rules, Versions, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Review and deploy a Detection Rule version
@@ -34,9 +34,9 @@ Select a rule in **Detection Rules** to open its page.
 
 A button that is not available names the reason when you point at it, for example **Deploy an approved version of this rule first.**
 
-A rule that a content pack installed belongs to that pack, as the pack's dashboards and report schedules do. Its page shows **Managed by** with the pack's name and version in place of **Draft**, and has no **Edit draft**, **Retire rule** or **Delete rule**. Point at **Managed by** to read what to do instead. You can still enable, disable, run, test and backfill it and add exceptions. To change what it detects, use **Clone as draft** and change the copy. When the Indexers are upgraded, a pack rule keeps running its pack's logic once that logic passes the new checks. A rule you created or cloned stops instead, until you review and save it again.
+A rule that a content pack installed belongs to that pack, as the pack's dashboards and report schedules do. Its page shows **Managed by** with the pack's name and version in place of **Draft**, and has no **Edit draft**, **Retire rule** or **Delete rule**. Point at **Managed by** to read what to do instead. You can still enable, disable, run, test and backfill it and add exceptions. To change what it detects, use **Clone as draft** and change the copy. An update of the platform changes no rule. When a new version cannot read the query of a rule any more, its runs fail and say why. Correct the query then, and deploy it again.
 
-**Overview** opens with **Recent execution activity**, a chart of the latest runs. Choose what it plots, for example **Run duration (ms)** or **Alerts created**. **Execution outcomes** beside it counts those runs by how they ended, for example **No matches** or **Failed**.
+**Overview** opens with **Recent execution activity**, a chart of the latest runs. Choose what it plots, for example **Run time** or **Alerts created**. **Execution outcomes** beside it counts those runs by how they ended, for example **No matches** or **Failed**.
 
 | Group | Sections |
 | --- | --- |
@@ -148,7 +148,7 @@ Each row is one window, newest first. The pager moves through the retained runs.
 1. **Trigger.** **Scheduled**, **Manual** (**Run now**) or **Backfill**. The filter keeps the runs started one way.
 2. **Outcome.** How the run ended, see below. A failed window adds what became of it: **retry after** a time, **window recovered**, **recovery needs review** or **definition changed**. The filter keeps the outcomes you choose, for example everything but **No matches**.
 3. **Matches** and **Alerts.** The events or rows the query matched, and the alerts the run published.
-4. **Table options**, then **Columns**, adds the hidden columns: **Suppressed**, **Over the limit**, **Signals**, **Revision**, **Attempt**, **Queries**, **Rows scanned** and **Bytes read**.
+4. **Table options**, then **Columns**, adds the hidden columns: **Suppressed**, **Over the limit**, **Signals**, **Revision**, **Attempt**, **Queries** and **Events counted**.
 
 **Engine work** is how long the query engine worked on the run, and **Error** gives the reason a run failed. Select a failed scheduled or backfill run to open it under **Gap review**. When some data could not be searched, the run publishes what it found and says what was missing, and the window runs again until it was complete once or its data is no longer stored. Rules that need all of the data, for example averages and absences, publish nothing until then. A manual run does not close a failed scheduled window. See [Review a failed window](detection-rule-tuning.md#review-a-failed-window).
 

@@ -767,7 +767,7 @@
   replace:
     - ["wissm", "amorgan"]
     - ["WISSM", "AMORGAN"]
-  alt: "The Tenant query workload sheet with the window, the ranking, the Source and Person filters, the heaviest completed executions and the Active background jobs section"
+  alt: "The Tenant query workload sheet with the window, the Source and Person filters, the longest completed executions and the Active background jobs section"
   caption: "Tenant workload"
 
 # Quickstart (get-started/quickstart.md)

@@ -2,7 +2,7 @@
 description: "Install an Atlas pack from the catalog or a reviewed archive, read what it installs before you install it, and choose which pack archives your tenant trusts."
 tags: [Packs, Data Ingest, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-27"
+updatedAt: "2027-01-01"
 ---
 
 # Install a pack
@@ -132,7 +132,7 @@ The field is set when an event is stored. Records stored before a pack's upgrade
 
 When the pack can run on more than one kind of host, choose where its inputs run: on a collector Node that relays to an Indexer, or on the Indexer itself. For a pack with Node inputs, choose the collector Node Policy. The list shows each Node Policy that runs the `collector` role, with its Node count. A policy with an unpublished draft asks you to publish or discard the draft first.
 
-The **Install result** sheet opens. It shows the installed **Version**, **CP publication**, **Collection readiness** and how many items were **Materialized** or **Intentionally omitted**. **Data-source inputs** lists the inputs the pack created; for an HTTP push input it shows the address and its token once, so copy them then. **Setup guide** shows the pack's own setup notes.
+The **Install result** sheet opens. It shows the installed **Version**, **Control Plane publication**, **Collection readiness** and how many items were **Materialized** or **Intentionally omitted**. **Data-source inputs** lists the inputs the pack created; for an HTTP push input it shows the address and its token once, so copy them then. **Setup guide** shows the pack's own setup notes.
 
 {% hint style="success" %}
 To check the install, open **Discover**, choose the pack's Data View (for the Windows pack, **Windows**) and search the last 15 minutes once a Node reports in.

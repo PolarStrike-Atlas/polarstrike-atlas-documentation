@@ -153,14 +153,14 @@ The table holds at most 1,000 rows. Add `sort` and `head` to choose which rows y
 3. **Pause live updates**, in the refresh control, pauses. **Resume live updates** continues from the last record received. **Clear** empties the table.
 4. Select **Real Time** again to stop.
 
-Real Time is unavailable for an absolute range (point at it to read **Pick a relative range (e.g. Last 5 minutes) to go live**), for a pipeline and for a search opened from an alert. The table keeps the newest 500 records. Set **Stream buffer limit** in your account preferences to keep between 100 and 5,000. When you scroll down, the table holds your place; select **Go to newest** to go back to the top.
+Real Time is unavailable for an absolute range (point at it to read **Pick a relative range (e.g. Last 5 minutes) to go live**), for a pipeline and for a search opened from an alert. The table keeps the newest 100 records. When you scroll down, the table holds your place; select **Go to newest** to go back to the top.
 
 ## Searches opened from other pages
 
 | Line above the results | Where it comes from | What to do |
 | --- | --- | --- |
-| **Inherited dashboard scope** | **Explore in Discover** on a dashboard panel. The panel's filter is applied. | Keep it, or remove it to search without it. |
-| **Evaluation clock** | An alert. The search uses the time the alert was evaluated and the sources it read. | Select **Use current clock** to search up to now. |
+| **Filter of the dashboard** | **Explore in Discover** on a dashboard panel. The panel's filter is applied. | Keep it, or remove it to search without it. |
+| **This search counts back from** a time | An alert. The search ends at the time at which the alert was made, and reads the sources that the rule read. | Select **Count from now** to search up to now. |
 | **This investigation belongs to another tenant.** | An alert link from another tenant. | Switch to that tenant and open the alert again. |
 
 ## Who can do what
@@ -170,20 +170,20 @@ Real Time is unavailable for an absolute range (point at it to read **Pick a rel
 | Open Discover and run searches | `discover:read` |
 | Search one Index from the **Indexes** tab | `indexes:read` |
 | Use **Real Time**, open a record's **Lineage** and **Detections**, open a record from a link | `events:read` |
-| Follow **Review Indexers** from a coverage warning | `indexers:read` |
+| Follow **Open Indexers** when one does not answer | `indexers:read` |
 
 ## If something goes wrong
 
 | You see | Why | What to do |
 | --- | --- | --- |
 | **Connect Atlas infrastructure** | No Indexer is enrolled in the tenant. | Enroll an Indexer. See [Enroll an Indexer](/docs/platform/infrastructure/enroll-an-indexer.md). |
-| **Restore Indexer coverage** | Every Indexer is offline, disabled or has an expired certificate. | Open the Indexer and restore it. See [Manage Indexers](../data-management/indexers.md). |
+| **No Indexer answers** | The service of every Indexer stopped, or the Control Plane cannot reach them. | Check the service, and the connection from the Control Plane to the address of the Indexer. See [Manage Indexers](../data-management/indexers.md). |
 | **No events match this search in** the source | Nothing matches the query in this period. | Widen the time range, select **Clear query**, or **Search every Index**. |
-| **Field suggestions are disabled until all selected catalog sources respond.** | An Indexer did not send its list of fields. | Select **Retry**, or **Review Indexers**. |
-| **The query was not accepted** | The query has a syntax error, or names something that does not exist. | Correct the marked part and search again. See [Search](/docs/strikeql/reference/syntax/search.md). |
-| **The query ran out of time** | It reads more data than can be read in the time allowed. | Narrow the time range, or select **Run as background job**. See [Run a search as a background job](discover-actions.md#run-a-search-as-a-background-job). |
-| **The query went over a limit** | It reads or holds more data than allowed for an exact answer. | Narrow the time range, the Indexes or the filters. |
-| **Query capacity is busy** | Many searches run at the same time. | Search again in a moment, or run it as a background job. |
+| **Not every Indexer answered, so some fields can be missing in the suggestions.** | An Indexer did not send its list of fields. You can search all the same. | Select **Retry**, or **Open Indexers**. |
+| **The search has a mistake** | Its text cannot be read, or it names something that does not exist. | Correct the marked part and search again. See [Search](/docs/strikeql/reference/syntax/search.md). |
+| **The search ran out of time** | No Indexer gave an answer for a long time. | Narrow the time range, or select **Run as background job**. See [Run a search as a background job](discover-actions.md#run-a-search-as-a-background-job). |
+| **The Indexer has no room for this search now** | Other searches use its memory, or this search holds more at once than one search may. | Search again in a moment, narrow the time range, or choose fewer Indexes. |
+| **Records are missing** | An Indexer did not answer, and no other one keeps a copy of its records. | Read below the sentence what is missing. Search again when the Indexer is back. |
 | **This record link is incomplete.** | The link lacks part of what finds the record. | Open the record again from where you found it. |
 
 ## Next steps

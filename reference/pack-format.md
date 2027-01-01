@@ -2,7 +2,7 @@
 description: "The pack format, file by file and field by field: the archive, the manifest, inputs, install settings, Indexes and the original event. Write a pack by hand in any editor, zip it, and import it."
 tags: [Packs, Pack format, Parsing, Normalization, Reference, Atlas]
 publishedAt: "2026-12-16"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Pack format
@@ -235,7 +235,7 @@ Atlas reads the whole archive before it installs anything, and lists every probl
 | Check | What is checked |
 |---|---|
 | Shape | Every file has the keys this reference gives, with the right types and values. |
-| OCSF names | Every class, activity and attribute a log type or event map writes is in the OCSF schema Atlas follows. An Indexer checks this during the installation. |
+| OCSF names | Every class, activity and attribute a log type or event map writes is in the OCSF schema that this version of Atlas follows. |
 | References | Every path in `contents` exists, every `${key}` names an install setting, every log type an input names exists, every event map a log type names exists, every report names a dashboard of the pack. |
 | Content | Every Detection Rule, dashboard, report, Data View, lookup and macro follows the rules it would follow if you saved it in the Console, and every query is valid StrikeQL. |
 | Indexes | No input writes to a built-in Index. |

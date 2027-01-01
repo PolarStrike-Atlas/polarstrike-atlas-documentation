@@ -2,7 +2,7 @@
 description: "Find the records a parser could only partly parse, see which step failed and why, try a fix on those records in the pack builder, and follow the new parser version to the Indexers."
 tags: [Parsing, Data Ingest, Packs, Atlas]
 publishedAt: "2026-12-19"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Find and fix partly parsed records
@@ -23,12 +23,23 @@ Nothing is set aside. A partly parsed record is searched, charted and read by De
 
 | Field | Holds |
 | --- | --- |
-| `parse.failed_step` | The step that could not do its part: a format layer, a processor or the schema check. `mapping` means a value did not have the type the Index declares for its field: the value is kept under `unmapped`, at the same name. `routing` means the parser named an Index that does not exist: the record went into the Index it came for. |
+| `parse.failed_step` | The step that could not do its part, as in the table below. When several could not, the first one. |
 | `parse.error` | Why the step failed, for example the value it could not convert. |
-| `raw_data` | The event as its source sent it. A record a format layer, a processor or the schema check stopped on always keeps it, even when its input keeps no original events. A `mapping` record keeps it only when its input keeps original events, since the value is kept under `unmapped`. |
+| `raw_data` | The event as its source sent it. It stays even when the input keeps no original events. Only for `mapping`, `routing` and `time` it depends on the input, because every step of the parser read the event. |
 | The other fields | What the steps before the failed one parsed. |
 
 A record that every step read has no `parse` field.
+
+| `parse.failed_step` | What happened |
+| --- | --- |
+| `format` | No format layer could read the event. |
+| The name of a step, such as `grok` | This step of the parser could not do its part. |
+| `schema` | The event schema asks for something that the record does not have. |
+| `mapping` | A value does not have the type that the Indexer Policy declares for its field. The value is kept under `unmapped`, at the same name. |
+| `routing` | The parser sends the record into an Index that does not exist. The record stays in the Index it came for. |
+| `time` | The event says a time that cannot be stored. The record has the time that the Node gave it. |
+| `store` | The Index could not take the fields that the parser found. The event is stored as it came. |
+| `parser` | The parser broke on this event. The event is stored as it came. Update the pack, or report it. |
 
 ## Find partly parsed records
 
@@ -40,7 +51,7 @@ parse.error:*
 ```
 {% endcode %}
 
-To see which steps fail most, add `| stats count by parse.failed_step`. To read one step's failures, search for `parse.error:* AND parse.failed_step = "kv"`, with the name of the step in place of `kv`. See [Search events in Discover](../analytics/discover.md).
+To see which steps fail most, add `| stats count by parse.failed_step`. To read one step's failures, search for `parse.failed_step = "format"`, with the name of the step in place of `format`. See [Search events in Discover](../analytics/discover.md).
 
 From an installed pack, open the pack and its **Health** tab. Under **Event maps**, **Partly parsed** has a **Find in Discover** link for each parser Index. It opens Discover on that Index with the search above, over the last 30 days.
 

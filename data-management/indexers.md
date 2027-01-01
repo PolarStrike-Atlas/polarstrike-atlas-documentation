@@ -22,26 +22,28 @@ An Indexer stores Atlas Indexes, applies ingest pipelines and answers searches. 
 
 - Your role holds `indexers:read` to look. Each action needs its own permission; see [Who can do what](#who-can-do-what).
 - To add an Indexer: a host that can reach the Control Plane on port 8443, and a package of the Atlas Indexer published under **System**, **Software**. What the host needs is in [Before you begin](/docs/platform/before-you-begin.md).
-- Port 8444 of that host open for your Nodes and the Control Plane. Setup opens it in the firewall of Windows. On Linux, open it yourself.
+- Port 8444 of that host open for your Nodes, every Control Plane and your other Atlas Indexers. Setup opens it in the firewall of Windows. On Linux, open it yourself.
 - To decide where Indexers run and how many you need, see [Plan your Indexers](/docs/platform/infrastructure/plan-your-indexers.md).
 
 ## Find an Indexer
 
 Open **Indexers** under **Infrastructure**. The page has five tabs: **Indexers**, **Indexer Policies**, **Indexer Groups**, **Enrollment Tokens** and **Uninstall Tokens**. Type part of a name, address, status or version in **Search Indexers**.
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-data-indexers-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-indexers.webp" alt="The Indexers tab under Infrastructure: the Type and Status filters, the Add Indexer button and two Indexers with their name, address, status, version, storage, Indexes and rates"></picture><figcaption><p>The Indexers tab lists every Indexer, its type and whether it is online.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-indexers-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-indexers.webp" alt="The Indexers tab under Infrastructure: the Type and Status filters, the buttons Object storage and Add Indexer, and the Indexers with their name, address, status, what they do with new records, version, storage, Indexes and rates"></picture><figcaption><p>The Indexers tab lists every Indexer, its type and whether it is online.</p></figcaption></figure>
 
 1. **Type**: show only **Atlas Indexer** or **Forecast Indexer**.
 2. **Status**: show only Indexers in some states.
-3. **Add Indexer**: add one. When there is more than one kind, it asks **Which Indexer?**; with only Atlas it reads **Add Atlas Indexer**. See [Add an Indexer](#add-an-indexer).
-4. **Name**: select an Indexer to open its page.
-5. **Status**: what the Control Plane last saw.
+3. **Object storage**: where old records go. See [Move old records to an object storage](/docs/platform/infrastructure/object-storage-for-old-records.md).
+4. **Add Indexer**: add one. When there is more than one kind, it asks **Which Indexer?**; with only Atlas it reads **Add Atlas Indexer**. See [Add an Indexer](#add-an-indexer).
+5. **Name**: select an Indexer to open its page.
+6. **Status**: what the Control Plane last saw.
 
 | Status | Meaning |
 | --- | --- |
 | **Online** | It answers, and nothing stands still. |
 | **Degraded** | It answers, and something on it needs a person now, or an Index takes no new logs there. Its page says what. |
 | **Offline** | It does not answer. |
+| **Unknown** | The Console could not read the list again, so what you see may be old. |
 
 **Records** says what each Indexer does with records: **Takes records**, **Keeps copy 1**, or **Takes no new records** when somebody chose that. **Joining the other Indexers** stands there for a few seconds after an Indexer was added. It gets records as soon as all others know it.
 
@@ -90,7 +92,7 @@ Select an Indexer on the **Indexers** tab.
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-indexer-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-indexer-page.webp" alt="The page of the Atlas Indexer polarstrike-indexer-01: Actions, its health, rates and storage, the section list and the Indexes it holds"></picture><figcaption><p>An Indexer's page shows its health, the Indexes it holds, its policy and its identity.</p></figcaption></figure>
 
 1. **Actions**: **Rename**, **Commands on the host**, **Take no new records**, **Open its log in Discover** and **Remove**.
-2. **Health**: **Healthy**, **Needs attention** or **Does not answer**. **Ingest**, **Searches**, **Storage** with the used part of its disk and the room left, **Indexes** and **Last heard** follow.
+2. **Health**: **Healthy**, **Needs attention** or **Does not answer**. **Records** says what it does with new records, and whether some of them are not at the other Indexers yet. **Ingest**, **Searches**, **Storage** with the used part of its disk and the room left, **Indexes** and **Last heard** follow.
 3. **Indexes**: what each Index holds on this Indexer, with its **Records**, **Size**, **Oldest record** and **Newest record**. The records are those that this Indexer took. The size is what the Index takes on its disk, copies for other Indexers included. Every Atlas Indexer has all Atlas Indexes, so nobody places an Index.
 4. **Policy**: the Indexer Policy it runs, and whether it has applied it.
 
@@ -103,7 +105,7 @@ Select an Indexer on the **Indexers** tab.
 | **Security events** | What happened with its identity. |
 | **Identity** | Its ID, the SHA-256 of its key, its certificate and when it ends. The key stays the same for its whole life, and the Indexer renews its certificate by itself. |
 
-An Atlas Indexer and a Forecast Indexer can run on one host. Each plans with an equal part of its processors and memory. An Indexer counts them when it starts, so restart the first one after you add the second.
+An Atlas Indexer and a Forecast Indexer can run on one host. Each of them plans with the whole computer, so give each a part of it, for example 60 and 40 percent. See [How much of the computer it may use](/docs/platform/infrastructure/change-an-installation.md#change-a-name-or-a-port).
 
 **What needs attention** stands at the top of its page when the Indexer has something to tell, for example about a damaged file or a certificate that ends. Each entry says what is so and what you can do, and goes away by itself when the cause is gone.
 
@@ -151,10 +153,10 @@ Records that no other Indexer keeps a copy of can be searched by nobody after th
 {% endhint %}
 
 1. Select **Remove** under **Actions**, and type the Indexer name.
-2. When it still holds records or copies of records, or does not answer, nothing is removed yet. The dialog says what it holds, and whether another Indexer has those records too. Tick **The records may stay behind on the disk, where nobody can search them.** and select **Remove** again, or cancel.
+2. When it still holds records or copies of records, or does not answer, nothing is removed yet. The dialog says what it holds, and whether another Indexer has those records too. Tick **Remove it all the same.** and select **Remove** again, or cancel.
 3. Remove the software on its computer, and erase the data when nobody needs it any more. See [Remove software from a host](/docs/platform/infrastructure/remove-software.md).
 
-The name of the Indexer is free again at once. It can join again only with a token that you make after the removal. What it is then depends on the others:
+The name of the Indexer is free again at once. It can join again only with a token that you make after the removal, with the same choice under **What it does** as before. What it is then depends on the others:
 
 - **It was the only one**: it is the same Indexer with the same records.
 - **Others stand**: they went on without it. Erase its data first, and it joins as a new and empty Indexer.
@@ -185,14 +187,14 @@ See [Permissions](../reference/permissions.md).
 | **Only this machine reaches this address** | You opened the Console at a loopback address, so the command points at it. | Open the Console at the Control Plane's own address and add the Indexer from there. |
 | **Nothing stores the Telemetry of your Nodes.** | No Indexer keeps the System Indexes yet. | Do what the sentence says: add the Indexer it names, or a license for a technology that has Indexers. The Nodes send what is still in their buffers. |
 | **Waiting for the Atlas Indexer to connect…** does not finish | The host cannot reach the Control Plane, or the command was not run. | Read the last sentence of the command on the host, and run it again before the token expires. See [Troubleshoot enrollment](/docs/platform/troubleshooting/troubleshoot-enrollment.md). |
-| The command says that another Indexer already has this name | The name of the host, or the one you entered, is taken. | Enter another name under **Settings of the host** and run the new command. When it was this host before, remove the old Indexer first. The token still works. |
+| An Indexer has a number behind its name, such as `logs-01-2` | Another Indexer has this name already. | Nothing, or select **Rename** under **Actions**. When it takes the place of the other one, [remove](#remove-an-indexer) that one first. |
+| The command says that the Indexer has joined, and the sheet still waits | The Control Plane does not reach port 8444 of the host. | Open it for every Control Plane. The sheet goes on by itself. |
 | The command says that the address can be reached only from its own computer | The host has no name that others know. | Enter its name or address as the public address under **Settings of the host** and run the new command. The token still works. |
-| The Indexer is online, but Nodes cannot send to it | Port 8444 is closed on its host or on the way. | Open it for your Nodes and the Control Plane. |
+| The Indexer is online, but Nodes cannot send to it | Port 8444 is closed on its host or on the way. | Open it for your Nodes. |
 | An Indexer reads **Offline** | Its service stopped, or the Control Plane cannot reach port 8444 of its host. | Select **Commands on the host** under **Actions** for its status, a restart and its log. |
 | **One Index takes no new logs on this Indexer.** | The Indexer cannot run the parser of that Index. | [Update the Indexer](/docs/platform/infrastructure/update-software.md), or correct the parser. The logs that wait are stored as soon as the parser runs. |
 | **This list may be out of date. Refresh it before you make changes.** | The list could not be refreshed. | Select **Retry**. |
-| Senders' batches are refused | **Disk used** of the Indexer is at 100%, or a tenant reached its quota. | Make the disk larger, add an Indexer or keep fewer days. See [When the disk of an Indexer fills up](/docs/platform/infrastructure/manage-an-indexer.md#when-the-disk-of-an-indexer-fills-up). |
-| Senders' batches are turned away and retried | More requests than **Max in-flight** arrive at once, or a tenant is above its rate. | Raise the limit, or add Indexers. |
+| Nodes keep their records, and **Inputs wait** on their pages | **Disk used** of the Indexers is at 100%. | Make the disk larger, add an Indexer or keep fewer days. See [When the disk of an Indexer fills up](/docs/platform/infrastructure/manage-an-indexer.md#when-the-disk-of-an-indexer-fills-up). |
 
 For a code you copied from an error, see [Error codes](../reference/error-codes.md).
 

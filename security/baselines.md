@@ -2,7 +2,7 @@
 description: "Create a behavioural baseline profile that learns each entity's normal event rate, flags statistical deviations as findings and adds risk to the entity."
 tags: [Baselines, UEBA, Risk, Security Operations, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Create a behavioural baseline
@@ -114,7 +114,7 @@ An **Anomaly** Detection Rule does what a profile does, with versions, review an
 
 1. Open the profile and select **Preview migration** under **Anomaly detection rule**.
 2. Read what the rule would use: **Draft rule**, **Indexes**, **Group by**, **Schedule**, **Sensitivity** and the query. The preview names anything the anomaly rule cannot represent.
-3. Select **Create draft rule**. When the preview asks for it, first check **I reviewed this compiler interpretation and prior rule linkage for a new draft.**
+3. Select **Create draft rule**. When the preview asks for it, first tick **I looked at this rule and at the earlier rule that the profile names. A new draft is made beside it.**
 4. Open the new Detection Rule, submit its version for review and deploy the approved version. See [Review and deploy a Detection Rule version](detection-rule-details.md).
 
 The profile keeps running until the deployed anomaly version completes a scheduled evaluation, then disables itself. Its findings and the risk they added stay with the profile.
