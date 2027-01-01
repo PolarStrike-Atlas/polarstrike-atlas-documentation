@@ -23,12 +23,12 @@ Nothing is set aside. A partly parsed record is searched, charted and read by De
 
 | Field | Holds |
 | --- | --- |
-| `_pipeline.failed_step` | The step that could not do its part: a format layer, a processor or the schema check. `mapping` means a value did not have the type the Index declares for its field: the value is kept under `unmapped`, at the same name. |
-| `_pipeline.error` | Why the step failed, for example the value it could not convert. |
+| `parse.failed_step` | The step that could not do its part: a format layer, a processor or the schema check. `mapping` means a value did not have the type the Index declares for its field: the value is kept under `unmapped`, at the same name. |
+| `parse.error` | Why the step failed, for example the value it could not convert. |
 | `raw_data` | The event as its source sent it. A record a format layer, a processor or the schema check stopped on always keeps it, even when its input keeps no original events. A `mapping` record keeps it only when its input keeps original events, since the value is kept under `unmapped`. |
 | The other fields | What the steps before the failed one parsed. |
 
-A record that every step read has no `_pipeline` field.
+A record that every step read has no `parse` field.
 
 ## Find partly parsed records
 
@@ -36,11 +36,11 @@ In Discover, choose the Index and search for:
 
 {% code title="Any parser Index | records with a step that failed" %}
 ```strikeql
-_exists_:_pipeline.error
+_exists_:parse.error
 ```
 {% endcode %}
 
-To see which steps fail most, add `| stats count by _pipeline.failed_step`. To read one step's failures, search for `_exists_:_pipeline.error AND _pipeline.failed_step = "kv"`, with the name of the step in place of `kv`. See [Search events in Discover](../analytics/discover.md).
+To see which steps fail most, add `| stats count by parse.failed_step`. To read one step's failures, search for `_exists_:parse.error AND parse.failed_step = "kv"`, with the name of the step in place of `kv`. See [Search events in Discover](../analytics/discover.md).
 
 From an installed pack, open the pack and its **Health** tab. Under **Event maps**, **Partly parsed** has a **Find in Discover** link for each parser Index. It opens Discover on that Index with the search above, over the last 30 days.
 
@@ -62,7 +62,7 @@ When every event you care about shows **Stored**, install the new version. See [
 | A catalog or imported pack | **Upgrade** to a version that reads the records, or change its settings with **Configure**. See [Upgrade, roll back or remove a pack](pack-lifecycle.md). |
 | A custom pack | Install the version you tried. See [Try a fix on the records that need it](#try-a-fix-on-the-records-that-need-it). |
 
-The new parser version reads every record that arrives after the Indexers run it. Records already stored stay as they were stored: their parsed fields, `raw_data` and `_pipeline` do not change.
+The new parser version reads every record that arrives after the Indexers run it. Records already stored stay as they were stored: their parsed fields, `raw_data` and `parse` do not change.
 
 Installing or upgrading the pack rolls the new parser version out to the Indexers. Follow it on the **Parser rollouts** tab.
 
@@ -107,7 +107,7 @@ Without `pipelines:read`, the **Parser rollouts** tab is not shown.
 | **has no partly parsed record in the last 30 days** after **Load partly parsed records** | Every record of the Index in the last 30 days was fully parsed. | Nothing needs a fix. To try the log type anyway, paste sample events. |
 | **Load partly parsed records** is unavailable and says **Name the Index first.** | No Index is chosen. | Choose the **Index** the events go to. |
 | An event still shows **Partly parsed** in the preview | The fix does not cover what that step fails on. | Read **Why**, correct that step, and preview again. |
-| Old records still show `_pipeline.error` after the upgrade | A new parser version reads only the records that arrive after it. | Search with a time range that starts after the rollout completed. |
+| Old records still show `parse.error` after the upgrade | A new parser version reads only the records that arrive after it. | Search with a time range that starts after the rollout completed. |
 
 ## Next steps
 

@@ -39,7 +39,7 @@ Security Platform Essentials, which every tenant has, installs these Data Views.
 | Audit | `audit` | `@timestamp` |
 | Everything | `*` | `@timestamp` |
 
-The searches people ran are in **Audit**, with the `data_stream` `polarstrike.indexer.access`.
+The searches people ran are in **Audit**: search for `_labels.data_stream = "polarstrike.indexer.access"`.
 
 ## Open a Data View
 
