@@ -43,6 +43,8 @@ Open **Indexers** under **Infrastructure**. The page has five tabs: **Indexers**
 | **Degraded** | It answers, and something on it needs a person now, or an Index takes no new logs there. Its page says what. |
 | **Offline** | It does not answer. |
 
+**Records** says what each Indexer does with records: **Takes records**, **Keeps copy 1**, or **Takes no new records** when somebody chose that. **Joining the other Indexers** stands there for a few seconds after an Indexer was added. It gets records as soon as all others know it.
+
 Select an Indexer to open its page. Tick several to remove them at once. An Indexer that you removed is not in the list any more; its page still opens from a link.
 
 ## Add an Indexer
@@ -50,7 +52,15 @@ Select an Indexer to open its page. Tick several to remove them at once. An Inde
 The Indexer appears in the list only when its host connects with the one-time token.
 
 1. On the **Indexers** tab, select **Add Atlas Indexer**, or **Add Indexer** and then **Atlas Indexer**. The sheet opens and creates a one-time enrollment token.
-2. Choose the package as below and run the command on the host.
+2. Under **What it does**, choose what the Indexer is for, as in the table below. A new choice makes a new token.
+3. Choose the package as below and run the command on the host.
+
+| What it does | Choose it when |
+| --- | --- |
+| **Take new records** | The tenant needs its first Indexer, or more room and more speed. The Indexers that take new records share them, and each record is on one of them. |
+| **Keep a copy** | Records have to stay when an Indexer is lost. The Indexer keeps a copy of everything that the others hold. **Number of the copy**, from 1 to 9, says which copy: Indexers with the same number keep one copy together, and another number makes one more copy. |
+
+The choice never changes. For the other one, remove the Indexer, erase its data and add it again. A copy needs something to copy, so the first Indexer takes new records. Without one that does, the sheet says that there is none whose records another one could copy.
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-indexer-add-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-indexer-add.webp" alt="The Add Atlas Indexer sheet: the operating system, package and version of the Indexer package and the join command with its one-time token"></picture><figcaption><p>The sheet creates a one-time token and builds the join command for the package you choose.</p></figcaption></figure>
 
@@ -144,9 +154,12 @@ Records that no other Indexer keeps a copy of can be searched by nobody after th
 2. When it still holds records, or does not answer, nothing is removed yet. The dialog says what it holds, and whether another Indexer has a copy of it. Tick **The records may stay behind on the disk, where nobody can search them.** and select **Remove** again, or cancel.
 3. Remove the software on its computer, and erase the data when nobody needs it any more. See [Remove software from a host](/docs/platform/infrastructure/remove-software.md).
 
-The name of the Indexer is free again at once. It can join again with a token that you make after the removal, and is then the same Indexer with the same records.
+The name of the Indexer is free again at once. It can join again only with a token that you make after the removal. What it is then depends on the others:
 
-When the Indexer Policy requires an uninstall token, make one under **Indexers**, **Uninstall Tokens**. An Indexer that keeps data under a legal hold is neither removed nor erased. Release the hold first. See [Place a legal hold](indexes.md#place-a-legal-hold).
+- **It was the only one**: it is the same Indexer with the same records.
+- **Others stand**: they went on without it. Erase its data first, and it joins as a new and empty Indexer.
+
+When the Indexer Policy requires an uninstall token, make one under **Indexers**, **Uninstall Tokens**. While an Indexer keeps data under a legal hold, its software and its data stay on the host, also after you removed it from the list. Release the hold first. See [Place a legal hold](indexes.md#place-a-legal-hold).
 
 ## Who can do what
 
