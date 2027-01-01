@@ -2,7 +2,7 @@
 description: "Turn a Discover search into a saved search, a dashboard panel, case or hunt evidence or a Detection Rule, run it as a background job, and see how it ran."
 tags: [Discover, StrikeQL, Evidence]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2027-01-01"
 ---
 
 # Act on search results
@@ -17,12 +17,12 @@ After a search in Discover, **Search actions** turns it into other work: a saved
 | Add it to a hunt | [Add the search to a hunt](#add-the-search-to-a-hunt) |
 | Alert on it | [Create a Detection Rule](#create-a-detection-rule) |
 | Run a search too wide for the page | [Run a search as a background job](#run-a-search-as-a-background-job) |
-| See how a search ran | [Explain and inspect a search](#explain-and-inspect-a-search) |
+| See how a search ran | [Inspect a search](#inspect-a-search) |
 | Export the records | [Export search results](export-search-results.md) |
 
 ## Open the search actions
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-actions-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-actions-menu.webp" alt="The Discover search actions menu open with Add to hunt, Save as new saved search, Add to dashboard, Create Detection Rule, Add to case, Run as background job, Explain query and Inspect search"></picture><figcaption><p>Search actions</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-actions-menu-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-actions-menu.webp" alt="The Discover search actions menu open with Add to hunt, Save as new saved search, Add to dashboard, Create Detection Rule, Add to case, Run as background job and Inspect search"></picture><figcaption><p>Search actions</p></figcaption></figure>
 
 Run a search, then select **Search actions**, the wrench at the right end of the bar.
 
@@ -32,8 +32,7 @@ Run a search, then select **Search actions**, the wrench at the right end of the
 4. **Create Detection Rule** opens a new rule with this query. It shows when you may manage Detection Rules.
 5. **Add to case** keeps records as evidence in a case.
 6. **Run as background job** starts the search at once, on the server, and keeps it running after you leave the page.
-7. **Explain query** shows what the search would read, before it runs.
-8. **Inspect search** shows how the last run went.
+7. **Inspect search** shows how the last run went.
 9. **Search by ingestion time** runs the search again over the time each record was stored instead of the time its event happened. Use it to find records that arrived late. The page says so while it is on, and **Search by event time** goes back. Pipelines, the live view and searches opened from an alert read by event time.
 
 When Forecast is licensed, **Ask Forecast about this search** asks Forecast about a value in the results. When you opened a saved search, **Update saved search** saves your change as its next version. An action that cannot run now stays in the list: point at it to read why.
@@ -110,7 +109,7 @@ Use a background job when a search reads more than the page allows, for example 
 
 **Running jobs**, on the **Query History** page, lists your jobs while they run. See [Review your query history](query-history.md).
 
-## Explain and inspect a search
+## Inspect a search
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-analytics-action-inspect-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-action-inspect.webp" alt="The Inspect search sheet with What ran, its time range, Data View and time basis, and Copy request"></picture><figcaption><p>Inspect search</p></figcaption></figure>
 
@@ -119,15 +118,9 @@ Select **Inspect search**.
 1. **What ran.** The time range, Data View, time basis and kind of search. The query is the one in the search bar. A search opened from a saved search or an alert can also carry an **Inherited filter** that is not in the bar.
 2. **Copy request** copies the exact search, query included, to share with support.
 
-Lower in the sheet:
+**Result**, lower in the sheet, shows how many records or rows came out, how long the server worked, whether every record of the range was searched, and what the Indexers said about it. **Indexers that did not answer** appears when there are some. The result is still whole when others keep copies of their records.
 
-| Section | What it shows |
-| --- | --- |
-| **Indexers** | Which Indexers answered and how much they read. |
-| **Timing** | Where the time went, from **Queued** and **Planning** to **Merge** and **Total**. |
-| **Result** | Matches, whether the count is exact, coverage and warnings. |
-
-**Explain query** shows, for each Indexer, the **Segments to read**, **Records to scan** and **Estimated scan bytes**, then **How the search narrows**: how many stored segments are left after the time window, the field filters and the message terms. It does not run the search, and it accepts filters only. See [Keep queries fast](/docs/strikeql/guides/performance.md).
+To see how a query would run before it runs, end it with `| explain`. See [explain](/docs/strikeql/reference/commands/explain.md) and [Keep queries fast](/docs/strikeql/guides/performance.md).
 
 ## Write results with collect or outputlookup
 
@@ -141,7 +134,7 @@ A pipeline that ends with `collect` writes its rows into an Index. One that ends
 
 | To | You need |
 | --- | --- |
-| **Inspect search**, **Explain query**, **Run as background job** | `discover:read` |
+| **Inspect search**, **Run as background job** | `discover:read` |
 | **Save as new saved search**, **Update saved search** | `logs:saved_searches:manage` |
 | **Add to dashboard** | `dashboards:manage` |
 | **Create Detection Rule** | `detection_rules:read` and `detection_rules:manage` |

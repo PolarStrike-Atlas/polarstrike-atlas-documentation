@@ -2,7 +2,7 @@
 description: "Find a search you ran, read what it searched and answered, run it again, link it to a hunt, compare two runs and see the tenant's heaviest searches."
 tags: [Query history, Discover]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Review your query history
@@ -51,7 +51,7 @@ An entry shows only while you may still read the data it searched. When your acc
 1. **The result at a glance.** Status, how many records matched and came back, and how long it took.
 2. **Query.** The exact query, and a scope filter when the search had one.
 3. **What it read.** The source, the time range and whether time meant the event time or the time the Indexer received the record.
-4. **What it answered.** When it finished, the counts and **Complete**: whether every Indexer answered.
+4. **What it answered.** When it finished, the counts and **Complete**: whether all data of the range was read.
 5. **Rerun** opens Discover with the same search. **More actions** holds **Link to hunt** and **Open in Discover**.
 
 Lower in the sheet, **What it cost** shows the rows scanned, data read from disk, segments scanned and Index parts searched, as the Indexers reported them.

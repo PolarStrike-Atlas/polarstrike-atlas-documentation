@@ -2,7 +2,7 @@
 description: "Export every record a Discover search matches as a CSV, NDJSON or JSON file made on the server, follow the export and download it, or download the rows on the page as CSV."
 tags: [Discover, Export]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Export search results
@@ -24,7 +24,7 @@ Run a filter search in Discover, then select **Export** above the results. The *
 
 1. **The query** the export runs. It is the search you last ran.
 2. **Window.** The time range of the search.
-3. **Columns.** The columns of your results table. Choose them in Discover before you export.
+3. **Columns.** The columns of your results table. Choose them in Discover before you export. The time of a record is the column `_time`.
 4. **Format.** **CSV (spreadsheet safe)**, **NDJSON (one record per line)** or **JSON array**. For NDJSON and JSON, tick **Export full records instead of the table columns** to keep every field.
 5. **Row limit.** 1,000, 10,000, 50,000 or 100,000 rows, or **Every matching record**.
 6. **Queue export** starts the export. **Space for your export files** above it shows how much your files take and how much there is.
@@ -54,7 +54,7 @@ A pipeline cannot be exported on the server: download its table with **CSV** ins
 | **Queued** | Waiting to start, or to go on after a long export let another tenant's export run. It keeps what it has written. **Waiting for capacity** says why. |
 | **Exporting** | Reading the records and writing the file. |
 | **Ready** | The file can be downloaded until it expires. |
-| **Partial coverage** | An Indexer could not be read for part of the export. The file holds the rest, its name ends with `-incomplete`, and the export names what is missing. |
+| **Partial coverage** | Some records could not be read, because their Indexer did not answer and no other one keeps a copy of them. The file holds the rest, its name ends with `-incomplete`, and the export names what is missing. |
 | **Limited** | The file ends at the row limit you chose. |
 | **Incomplete** | The space for your export files was used up. The file holds the newest records up to there, and its name ends with `-incomplete`. |
 | **Failed**, **Cancelled**, **Expired** | There is no file. Queue the export again. |
@@ -106,7 +106,7 @@ Point at an unavailable **Queue export** or **Download** to read why.
 | **Your export files use all their space. Wait until one of them expires.** | Older files fill the space. | Queue the export again when older files have expired. A file is kept for 24 hours. Or ask an administrator to raise the space in **Atlas Settings**, **Search exports**. See [Change Atlas Settings](../data-management/settings.md). |
 | **Incomplete** | The file needed more space than was left. | Choose fewer columns or a shorter time range, wait until older files have expired, or ask an administrator for more space. Then export again. |
 | **Waiting for capacity** | Another export of yours, or two in the tenant, are running, as many exports run as the Control Plane takes at once, or searches need the capacity. | Wait. The export starts on its own. |
-| **Waiting for an Indexer** | An Indexer that holds the records cannot be reached. | Wait. If it stays unreachable, the export goes on without it and shows **Partial coverage**. See [Manage Indexers](../data-management/indexers.md). |
+| **Waiting for an Indexer** | No Indexer that holds the records can be reached. | Wait. If it stays so, the export goes on without these records and shows **Partial coverage**. See [Manage Indexers](../data-management/indexers.md). |
 | **This export expired and its artifact was deleted. Queue it again.** | The file was kept for 24 hours. | Run the search and export again. |
 
 ## Next steps

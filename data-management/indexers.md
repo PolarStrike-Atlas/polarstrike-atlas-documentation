@@ -81,7 +81,7 @@ Select an Indexer on the **Indexers** tab.
 
 1. **Actions**: **Rename**, **Commands on the host**, **Take no new records**, **Open its log in Discover** and **Remove**.
 2. **Health**: **Healthy**, **Needs attention** or **Does not answer**. **Ingest**, **Searches**, **Storage** with the used part of its disk and the room left, **Indexes** and **Last heard** follow.
-3. **Indexes**: what each Index holds on this Indexer, with its **Records**, **Size**, **Oldest record** and **Newest record**. Every Atlas Indexer has all Atlas Indexes, so nobody places an Index.
+3. **Indexes**: what each Index holds on this Indexer, with its **Records**, **Size**, **Oldest record** and **Newest record**. The records are those that this Indexer took. The size is what the Index takes on its disk, copies for other Indexers included. Every Atlas Indexer has all Atlas Indexes, so nobody places an Index.
 4. **Policy**: the Indexer Policy it runs, and whether it has applied it.
 
 | Section | What it shows |
@@ -129,7 +129,7 @@ Every Indexer joins the default group when it is added, whatever its technology.
 Use this before you change the computer of an Indexer, or before you remove the Indexer. Searches still read what it holds.
 
 1. Open the Indexer and select **Take no new records** under **Actions**, then confirm it.
-2. New records go to the other Atlas Indexers. While there is no other one, they wait where they are sent from.
+2. New records go to the other Atlas Indexers that take records. While there is none, one that keeps copies takes them. Without such an Indexer they wait where they are sent from.
 3. **Take new records again** brings it back.
 
 Two things are done on the host, with the service stopped: copying the stored data to a safe place, and bringing it back. See [Copy and restore the data](/docs/platform/reference/commands.md#copy-and-restore-the-data).
@@ -137,11 +137,11 @@ Two things are done on the host, with the service stopped: copying the stored da
 ## Remove an Indexer
 
 {% hint style="warning" %}
-Nobody can search the records of a removed Indexer, and they are not on another one. To keep them searchable, let the Indexer take no new records and remove it when its records are old enough to go.
+Records that no other Indexer keeps a copy of can be searched by nobody after the removal. To keep them searchable, let the Indexer take no new records and remove it when its records are old enough to go.
 {% endhint %}
 
 1. Select **Remove** under **Actions**, and type the Indexer name.
-2. When it still holds records, or does not answer, nothing is removed yet. The dialog says what it holds. Tick **The records may stay behind on the disk, where nobody can search them.** and select **Remove** again, or cancel.
+2. When it still holds records, or does not answer, nothing is removed yet. The dialog says what it holds, and whether another Indexer has a copy of it. Tick **The records may stay behind on the disk, where nobody can search them.** and select **Remove** again, or cancel.
 3. Remove the software on its computer, and erase the data when nobody needs it any more. See [Remove software from a host](/docs/platform/infrastructure/remove-software.md).
 
 The name of the Indexer is free again at once. It can join again with a token that you make after the removal, and is then the same Indexer with the same records.

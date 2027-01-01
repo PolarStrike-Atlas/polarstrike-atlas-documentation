@@ -2,7 +2,7 @@
 description: "Find the permission every Atlas page and action needs, which built-in roles hold it, and the API-key preset Polaris uses to reach Atlas."
 tags: [Atlas, Reference, Permissions, Access]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Permissions
@@ -57,7 +57,7 @@ The triage queue is the **Triage queue** view of **Alerts**, and Vela proposals 
 
 | Action | Permission |
 | --- | --- |
-| Search in Discover, inspect and explain a search, **Ask AI**, export results, read query history | `discover:read` |
+| Search in Discover, inspect a search, **Ask AI**, export results, read query history | `discover:read` |
 | Stream in Real Time, open the **Lineage** view of a record | `events:read` |
 | A search that ends in `collect` or `outputlookup` | `indexes:manage` |
 | Read saved searches | `logs:read` |

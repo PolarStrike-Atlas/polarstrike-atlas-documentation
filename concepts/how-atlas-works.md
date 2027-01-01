@@ -2,7 +2,7 @@
 description: "How Telemetry travels from a source to an Index, how a search and a Detection Rule read it, how alerts become cases, and the words the rest of this space uses."
 tags: [Atlas, Concepts]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # How Atlas works
@@ -25,8 +25,8 @@ Atlas collects Telemetry into Indexes, lets people search it and Detection Rules
 | Node Policy | The settings a group of Nodes runs: their roles and their inputs. Atlas adds its inputs to the `collector` role of a Node Policy. |
 | Indexer | The server that stores Indexes and answers searches over them. |
 | Index | A named store of records, for example `windows`. Each Index keeps records for its retention period on one or more Indexers. |
-| Backing Index | The part of an Index that one Indexer holds. You see it when you look at where an Index is stored. |
-| Data View | A named set of Indexes with a time field, for example **Windows** over `windows`. Discover, dashboards and Detection Rules read through Data Views. |
+| Backing Index | The part of an Index that one Indexer holds. Another Indexer can keep a copy of it. You see it when you look at where an Index is stored. |
+| Data View | A named set of Indexes, for example **Windows** over `windows`. Discover, dashboards and Detection Rules read through Data Views. |
 | Pipeline | The steps that turn a raw record into fields before it is stored. |
 | Pack | A versioned bundle for one data source: inputs, pipeline, Index, Data View, Detection Rules, dashboards, saved searches and reports. |
 | Detection Rule | A StrikeQL search that runs on a schedule and opens an alert for what it matches. |
@@ -48,7 +48,7 @@ See [Configure sources](../data-ingest/sources.md), [Find and fix partly parsed 
 
 ## Search and detect
 
-A search names a source (a Data View or an Index), a time range and a StrikeQL query. The Control Plane checks the query and your permissions, asks every Indexer that holds the data, and puts the answers together. A query that is only a filter returns records. A query with stages after `|` returns a table.
+A search names a source (a Data View or an Index), a time range and a StrikeQL query. The Control Plane checks the query and your permissions and hands it to one of the Indexers. That Indexer reads what it holds, asks the others for the rest, and puts the answers together. Each search begins at another one, so none of them does the work of all. A query that is only a filter returns records. A query with stages after `|` returns a table.
 
 {% code title="Windows Data View | failed sign-ins per account" %}
 ```strikeql
@@ -58,7 +58,9 @@ metadata.log_source = "Security" AND metadata.event_code IN ("4625", "4771")
 ```
 {% endcode %}
 
-An Indexer that does not answer is reported on the result, never counted as zero matches. Every search runs with the permissions of the person who runs it, so two people can see different results for the same query.
+A record counts once, however many Indexers keep it. While an Indexer does not answer, those with copies of its records answer for it, and the result is whole. When nobody has them, the result says that it is not whole. Missing data is never counted as zero matches.
+
+Every search runs with the permissions of the person who runs it, so two people can see different results for the same query.
 
 A Detection Rule runs the same kind of search on a schedule, over a window that looks back from each run. It belongs to no person: the platform runs it. Deploying or enabling a rule approves its data access with yours, so nobody can make a rule read data they cannot read themselves. A rule changes through versions: a draft is reviewed, approved and deployed, and the deployed version keeps running until another one replaces it.
 

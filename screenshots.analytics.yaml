@@ -199,7 +199,7 @@
   replace:
     - ["wissm", "amorgan"]
     - ["WISSM", "AMORGAN"]
-  alt: "The Discover source picker open on the Data views tab, with the Indexes tab, the search box and the list of Data Views with their Indexes and time field"
+  alt: "The Discover source picker open on the Data views tab, with the Indexes tab, the search box and the list of Data Views with their Indexes"
   caption: "Choose what to search"
 - file: atlas-analytics-discover-time.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
@@ -230,12 +230,11 @@
     - {target: "role=button[name='Create Detection Rule']", side: left}
     - {target: "role=button[name='Add to case']", side: left}
     - {target: "role=button[name='Run as background job']", side: left}
-    - {target: "role=button[name='Explain query']", side: left}
     - {target: "role=button[name='Inspect search']", side: left}
   replace:
     - ["wissm", "amorgan"]
     - ["WISSM", "AMORGAN"]
-  alt: "The Discover search actions menu open with Add to hunt, Save as new saved search, Add to dashboard, Create Detection Rule, Add to case, Run as background job, Explain query and Inspect search"
+  alt: "The Discover search actions menu open with Add to hunt, Save as new saved search, Add to dashboard, Create Detection Rule, Add to case, Run as background job and Inspect search"
   caption: "Search actions"
 
 # Open a record and trace its lineage (analytics/event-details.md)
@@ -387,7 +386,7 @@
   steps:
     - click: "role=button[name='Search actions']"
     - click: "role=button[name='Inspect search']"
-    - wait_for: "role=dialog >> role=heading[name='Timing']"
+    - wait_for: "role=dialog >> role=heading[name='Result']"
   callouts:
     - {target: "role=dialog >> role=heading[name='What ran']", side: right}
     - {target: "role=dialog >> button:has-text('Copy request')", side: left}

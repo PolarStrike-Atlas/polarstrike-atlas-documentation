@@ -2,7 +2,7 @@
 description: "Search stored Telemetry and Security Events with StrikeQL in Discover: choose what to search and when, read the records and the histogram, build the query from values, and follow new records in Real Time."
 tags: [Discover, Search, StrikeQL]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Search events in Discover
@@ -56,14 +56,14 @@ The icons in the query box format the query one stage per line (**Format StrikeQ
 
 ## Choose what to search
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-discover-source-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-discover-source.webp" alt="The Discover source picker open on the Data views tab, with the Indexes tab, the search box and the list of Data Views with their Indexes and time field"></picture><figcaption><p>Choose what to search</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-discover-source-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-discover-source.webp" alt="The Discover source picker open on the Data views tab, with the Indexes tab, the search box and the list of Data Views with their Indexes"></picture><figcaption><p>Choose what to search</p></figcaption></figure>
 
 Open the source control at the left of the bar.
 
 1. **Data views** lists the Data Views you can read. A Data View searches several Indexes together, such as **Windows** over the `windows` Index.
 2. **Indexes** lists the Indexes, to search one of them alone.
 3. **Search data views** filters the list by name or Index pattern.
-4. Each Data View shows its Index patterns, how many Indexes it covers and its time field. **Everything** covers every Index you can read.
+4. Each Data View shows its Index patterns and how many Indexes it covers. **Everything** covers every Index you can read.
 
 Choosing a source runs the search again. See [Manage Data Views](../data-management/data-views.md).
 
@@ -103,7 +103,7 @@ The count on **Documents** has three forms:
 
 The pager under the table moves between pages. **Rows per page** sets the page size. When the total is still being counted, **Last page** waits and says so.
 
-When the answer is not whole, for example because an Indexer did not answer, a warning sign appears beside the tabs. Select it to read what is missing. An Indexer that does not answer is never counted as zero records.
+When the answer is not whole, for example because an Indexer did not answer and no other one keeps a copy of its records, a warning sign appears beside the tabs. Select it to read what is missing. Missing records are never counted as zero. When another Indexer answered in its place, the answer is whole, and an information sign tells you about it.
 
 ## Build the query from values
 
@@ -139,7 +139,7 @@ metadata.log_source = "System"
 1. **Visualization** draws the result as a chart, when it can be charted.
 2. **Statistics** shows the result as a table.
 3. **CSV** downloads the output rows.
-4. **The outcome.** How many rows came out, and whether every Indexer that holds the data answered: **Complete input coverage** or **Partial input coverage**.
+4. **The outcome.** How many rows came out, and whether all data of the range was read. When some of it was not, a warning says what is missing.
 5. **The result**, one bar or row for each group.
 
 The table holds at most 1,000 rows. Add `sort` and `head` to choose which rows you see.

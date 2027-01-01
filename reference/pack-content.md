@@ -2,7 +2,7 @@
 description: "Pack content, file by file: Data Views, dashboards and panels, Detection Rules of every type, saved searches, reports, lookup tables, macros, models and the setup guide, and the use cases a final pack covers."
 tags: [Packs, Pack format, Dashboards, Detection Rules, Reference, Atlas]
 publishedAt: "2026-12-16"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Pack content
@@ -48,8 +48,7 @@ A key the reference does not give refuses the file when the pack is imported, wi
   "key": "fortigate",
   "name": "Firewall | FortiGate",
   "description": "FortiGate traffic, event and security logs.",
-  "indexes": ["${index}"],
-  "time_field": "time"
+  "indexes": ["${index}"]
 }
 ```
 
@@ -59,7 +58,7 @@ A key the reference does not give refuses the file when the pack is imported, wi
 | `name` | Yes | The name people see. |
 | `description` | No | What the Data View shows. |
 | `indexes` | Yes | The Indexes it reads. |
-| `time_field` | Yes | `time`. |
+| `time_field` | No | Nothing reads it, because every record has one time. A pack that still has it installs as before. |
 
 ## Dashboards
 

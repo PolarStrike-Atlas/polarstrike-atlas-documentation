@@ -2,7 +2,7 @@
 description: "Open one stored record, read its fields, trace the source, Node, pipeline and Indexers behind it, see the alerts that cite it, read the records around it and add it to a case."
 tags: [Discover, Lineage, Evidence]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2027-01-01"
 ---
 
 # Open a record and trace its lineage
@@ -57,7 +57,7 @@ Select **Lineage**. It shows only what the record and its receipt prove.
 2. **Details.** What the record says about how it was collected and stored, such as when it was stored and when the Indexer received it.
 3. **What this record does not prove.** Each fact the record cannot show, such as a source that no longer exists or a name you may not read.
 
-Further down, **Indexers holding this Index** lists each Indexer that holds the Index now, its status, the records it holds and its last record. **Retention** shows **Index retention**, **Legal holds** and **Read-only Index**: the rules that apply to the record now.
+Further down, **Indexers holding this Index** lists each Indexer that holds the Index now, its status, the records it took and its last record. A record counts only at the Indexer that took it, not at one that keeps a copy. **Retention** shows **Index retention**, **Legal holds** and **Read-only Index**: the rules that apply to the record now.
 
 | Name shown | Means |
 | --- | --- |

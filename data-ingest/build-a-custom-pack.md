@@ -2,7 +2,7 @@
 description: "Author a custom pack in the Atlas pack builder: its log types and event maps, its inputs, a preview on real events, test cases, Indexes, Data Views, dashboards, Detection Rules and install settings. Keep it as a draft, record its versions, then review and install it."
 tags: [Packs, Pack builder, Parsing, Data Ingest, Atlas]
 publishedAt: "2026-11-28"
-updatedAt: "2026-12-27"
+updatedAt: "2027-01-01"
 ---
 
 # Build a custom pack
@@ -181,7 +181,7 @@ The cases go with the pack. Installing the pack does not run them, so preview th
 | Section | What you set |
 | --- | --- |
 | **Indexes** | Each Index the pack creates, with its description and how long events are kept. Without one, the events go to an Index the installer already has. |
-| **Data Views** | What people choose in Discover: its name, what it reads and its time field. |
+| **Data Views** | What people choose in Discover: its name and what it reads. |
 | **Dashboards** | Dashboards built the way you build any dashboard. See [Build a dashboard](../analytics/build-a-dashboard.md). Titles read **Pack name \| Dashboard name**. |
 | **Detection Rules** | Select **Add rule** for each rule, at most 256. |
 | **More content** | Saved searches, reports, lookup tables, search macros and models, at most 512. Who receives a report is chosen on the installed report. |

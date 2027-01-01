@@ -7,7 +7,7 @@ updatedAt: "2027-01-01"
 
 # Manage Indexes
 
-An Index is where Atlas stores Telemetry. Every record lands in one Index, and every search, Data View and Detection Rule reads from Indexes. Each Index keeps its data for a set number of days. Its older data can move to a second place on the Indexers that hold it. Every Atlas Indexer of the tenant has every Atlas Index.
+An Index is where Atlas stores Telemetry. Every record lands in one Index, and every search, Data View and Detection Rule reads from Indexes. Each Index keeps its data for a set number of days. Its older data can move to a second place on the Indexers that hold it. Every Atlas Indexer of the tenant has every Atlas Index, and each record is taken by one of them. Others can keep copies of it. See [What several Indexers mean](#what-several-indexers-mean).
 
 | You want to | Read |
 | --- | --- |
@@ -59,6 +59,18 @@ System Indexes belong to the platform, so every tenant has them whatever technol
 
 A search in Discover that reads a System Index on Forecast Indexers together with an Index on Atlas Indexers is refused. Search the System Indexes alone.
 
+## What several Indexers mean
+
+The Atlas Indexers of a tenant work together as one. Some take new records, and others keep copies of what those took. While none that takes new records can be reached, one with copies takes them in their place.
+
+| What you do | What happens with several Indexers |
+| --- | --- |
+| Search | One of them answers for all. Each record is found once, however many Indexers keep it. While one is away, those with copies of its records answer for it. |
+| Delete records | The search is counted on every Indexer, and one order goes to all of them. Copies are deleted with the record. |
+| Place a legal hold | Every Indexer gets the hold, those with copies too. |
+| Erase the data of the tenant | Every Indexer deletes everything, its copies too. |
+| Add an Indexer | It gets all holds and deletions before it stores its first record, so no deleted record comes back with it. |
+
 ## Indexes without Atlas
 
 Indexes belong to the platform, not to Atlas. When your deployment has no license for Atlas, no Control Plane runs it, or it is switched off for the tenant, open **Infrastructure**, **Indexes**. You create, change, hold and delete Indexes there as on this page. What needs the search of Atlas is missing: **Fields**, **Latest events**, **Deleted records** and **Open in Discover**.
@@ -74,7 +86,7 @@ Select an Index to open its sheet.
 1. **Kept for**: how many days the Index keeps data. Beside it, **Type**, **Stored** and **Events** show what kind of Index it is and what the Indexers store.
 2. **Overview**, **Fields**, **Latest events**, **Deleted records**, **Legal holds** and **History**: the sections of the Index. Select one to open it.
 3. **Storage lifecycle**: the stages data passes through as it ages, **Hot** and **Cold**, and the day it is **Deleted**.
-4. **Stored data**: **Event copies**, **Size**, **Indexers** and **Latest event**, as the Indexers hold them at this moment. Copies are counted, so this is not a count of unique events. When an Indexer does not answer, the sheet says how many did, because then there is more.
+4. **Stored data**: **Records**, **Size**, **Indexers** and **Latest event**, as the Indexers hold them at this moment. Each record counts once. What copies take on the disks is not in this size. When an Indexer does not answer, the sheet says how many did, because then there is more.
 5. **More actions**: **Delete**, **Duplicate**, **Change retention** and **Open in Discover**.
 
 **Edit** changes the description. The name never changes, and its days change through **Change retention**.
@@ -148,7 +160,7 @@ Select **Make writable** to reverse it. What waited on the Nodes is stored then.
 
 ## Place a legal hold
 
-A legal hold keeps records past their retention, and nobody can delete them until it is released under the same reference. Every Indexer that keeps the Index gets the hold, also one that was away or that joins later.
+A legal hold keeps records past their retention, and nobody can delete them until it is released under the same reference. Every Indexer that keeps the Index gets the hold, also one that keeps copies, was away or joins later.
 
 1. Open the Index, select **Legal holds**, then **Place hold**.
 2. Fill in the sheet as below.
@@ -175,7 +187,7 @@ Delete single records when they must not stay, for example personal data that so
 3. Select **Count records**. Nothing is deleted yet.
 4. Read the number, enter the **Reason**, and select the button that names the number, for example **Delete 12 records**.
 
-When the number is another one by then, because new records arrived, nothing is deleted and you count again. Changing the search or the time needs a new count too.
+When the number is another one by then, because new records arrived, nothing is deleted and you count again. Changing the search or the time needs a new count too. Each record counts once, also when several Indexers keep it.
 
 Nobody finds the records any more as soon as each Indexer has the order. They leave the disks an hour or more later, and until then **Stop** brings back what is still there.
 
@@ -185,11 +197,12 @@ Nobody finds the records any more as soon as each Indexer has the order. They le
 | **Not found any more** | No search finds the records. They are still on the disks. |
 | **Off the disks** | The records are gone for good. |
 | **Kept by a legal hold** | A hold keeps the records. They are deleted when it is released. |
-| **Needs a person** | An Indexer did not carry it out and says why. |
+| **Needs a person** | An Indexer did not carry it out, or there was nothing for it to delete. It says why. |
 | **Stopped** | Somebody stopped the deletion. |
 | **Not known** | The Indexer does not answer now. |
 
-- Every Indexer of the technology has to answer. Otherwise nothing is deleted.
+- Every Indexer of the technology has to answer, those with copies too. Otherwise nothing is deleted.
+- Records that arrive after the count are never deleted by it, even when the search would find them.
 - One deletion takes at most 10 million records.
 - Records of the `audit` Index cannot be deleted this way.
 - `*`, every record, needs both ends of a time. To delete everything, delete the Index.

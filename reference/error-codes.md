@@ -2,7 +2,7 @@
 description: "Look up an Atlas error code you copied with Copy error details: what it means in plain words and the page that explains the fix."
 tags: [Atlas, Reference, Errors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Error codes
@@ -35,7 +35,7 @@ Most refusals use a few shared codes. The sentence the Console shows tells you t
 
 Several codes on this page arrive inside one of these shared codes: the reference starts with `CONFLICT` or `VALIDATION_001`, and the specific code starts the message, for example **COST_BUDGET_CHANGED: the budget was changed by someone else; reload it and apply your change again**.
 
-Sign-in codes and the remaining shared codes are in [Error messages and codes](/docs/platform/reference/error-codes.md). StrikeQL codes such as `SQL1023` are in [StrikeQL error codes](/docs/strikeql/reference/error-codes.md).
+Sign-in codes and the remaining shared codes are in [Error messages and codes](/docs/platform/reference/error-codes.md). What StrikeQL says about a query has no codes. Its sentences are in [Messages](/docs/strikeql/reference/error-codes.md).
 
 ## Analytics
 
@@ -52,9 +52,10 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `DISCOVER_READ_NOT_GRANTED` | Your roles do not grant `discover:read`. | [Search events in Discover](../analytics/discover.md) |
 | `DISCOVER_READ_DENIED` | One of your roles explicitly denies `discover:read`. | [Search events in Discover](../analytics/discover.md) |
 | `DISCOVER_ACCOUNT_INACTIVE` | Your account is disabled or must change its password first. | [Search events in Discover](../analytics/discover.md) |
-| `SQL1023` | The query is longer than 4,096 bytes. | [Search events in Discover](../analytics/discover.md) |
-| `SQL2006`, `SQL4006` | The search names an Index that does not exist or that you may not read. | [Search events in Discover](../analytics/discover.md) |
-| `SQL5002` | The search needs more memory than the Indexer can give one search, or more columns than a search may hold. A busy Indexer queues a search instead of refusing it. | [Search events in Discover](../analytics/discover.md) |
+| `QUERY_001` | The query cannot run. The message says what is wrong in it and what to write. | [Search events in Discover](../analytics/discover.md) |
+| `INDEXER_UNAVAILABLE` | No Indexer that holds the data can be reached now. The connection comes back by itself. Search again in a moment. | [Search events in Discover](../analytics/discover.md) |
+| `INDEXER_NO_ROOM` | The Indexers are busy with other searches, and no place came free while yours waited. Search again in a moment. | [Search events in Discover](../analytics/discover.md) |
+| `INDEXER_QUERY_TIMEOUT` | No answer came within the time that the search was given. Choose a shorter time range, or run it as a background job. | [Search events in Discover](../analytics/discover.md) |
 | `INDEXER_QUERY_001` | An Indexer refused the search. The message names the reason. | [Search events in Discover](../analytics/discover.md) |
 | `QUERY_HISTORY_LIMIT_INVALID` | The history page size is outside 1 to 500. | [Review your query history](../analytics/query-history.md) |
 | `QUERY_HISTORY_SEARCH_INVALID` | The history search text is longer than 200 characters or contains control characters. | [Review your query history](../analytics/query-history.md) |
@@ -77,7 +78,6 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `REPORT_RETIRED` | The report is retired. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
 | `REPORT_NOTHING_TO_RETRY` | Every recipient received the report, or the run had no recipients. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
 | `REPORT_PREVIEW_NOT_DELIVERED` | A preview is never delivered. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
-| `REPORT_RUN_PREDATES_RECEIPTS` | The run is older than delivery receipts, so there is nothing to show or resend. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
 | `REPORT_ARTIFACT_WITHDRAWN` | The rendered report was withdrawn and its file removed. | [Generate and schedule reports](../analytics/scheduled-reports.md) |
 
 ## Security Operations
@@ -191,7 +191,6 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `PACK_REVISION_CURRENT` | The chosen revision is already the current one. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
 | `PACK_REVISION_NOT_RETAINED` | The revision's archive is no longer kept. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
 | `PACK_RULE_EXECUTION_ACCOUNT_REQUIRED` | Turning on the pack's Detection Rules needs an account to run them as. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
-| `INDEXER_INPUT_BIND_FAILED` | An Indexer cannot listen on a pack input's port. The pack's **Health** tab shows the input as failing. | [Upgrade, roll back or remove a pack](../data-ingest/pack-lifecycle.md) |
 
 ## Data Management
 

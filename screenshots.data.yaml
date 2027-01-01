@@ -713,7 +713,7 @@
       side: left
     - target: "role=dialog >> role=link[name='Open in Discover']"
       side: top
-  alt: "The sheet of the Everything Data View: the section list, its Index patterns, the Indexes it matches, its time field, the pack that manages it, More actions and the Open in Discover button"
+  alt: "The sheet of the Everything Data View: the section list, its Index patterns, the Indexes it matches, the pack that manages it, More actions and the Open in Discover button"
   caption: "Open a Data View to see which Indexes it searches and who manages it."
 
 - file: atlas-data-data-view-create.webp
@@ -737,12 +737,10 @@
       side: left
     - target: "#dv-patterns"
       side: left
-    - target: "#dv-time"
-      side: top
     - target: "role=dialog >> role=button[name='Create data view']"
       side: top
-  alt: "The Create data view sheet with the name Windows hosts, a description, one pattern chosen in Indexes and patterns and the windows Index it matches, the Default time field and the Create data view button"
-  caption: "A Data View names the Indexes to search together and the time field to read them by."
+  alt: "The Create data view sheet with the name Windows hosts, a description, one pattern chosen in Indexes and patterns and the windows Index it matches, and the Create data view button"
+  caption: "A Data View names the Indexes to search together."
 
 # Manage Indexers (data-management/indexers.md)
 - file: atlas-data-indexers.webp

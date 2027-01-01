@@ -2,7 +2,7 @@
 description: "Read stored data, daily growth, the month-end projection and how long each Indexer's disk lasts, then add a storage price for cost and set monthly budgets."
 tags: [Cost, Capacity, Budgets, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-24"
+updatedAt: "2027-01-01"
 ---
 
 # Track cost and capacity
@@ -38,7 +38,7 @@ The first row of figures is about storage and the second about cost. The cost fi
 
 | Figure | What it shows |
 | --- | --- |
-| **Stored now** | The stored size of every Atlas Index, all copies included. Below it, the number of Indexes, or how many Indexers do not answer now. An Index of an Indexer that does not answer counts with its last measurement. |
+| **Stored now** | The stored size of every Atlas Index, all copies included, because each copy takes disk. Below it, the number of Indexes, or how many Indexers do not answer now. An Index of an Indexer that does not answer counts with its last measurement. |
 | **Growth per day** | The slope of a straight line fitted to the daily measurements. **Not forecast yet** until there are enough measured days. |
 | **Projected at month end** | The size the forecast expects on the last day of the month, with the days left. |
 | **Until the first disk is full** | The shortest days until full of any Indexer, and which Indexer fills first. |
