@@ -14,6 +14,7 @@ A source is one stream of Telemetry that Atlas collects: a log file, a syslog li
 | See every source and how far it is from collecting | [Find a source](#find-a-source) |
 | Start a new source | [Create a source draft](#create-a-source-draft) |
 | Follow a source from draft to its first event | [Follow a source on its page](#follow-a-source-on-its-page) |
+| See what arrived and whether the parser reads it | [See what arrived](#see-what-arrived) |
 | Choose where a source writes and which parser reads it | [Configure a source](#configure-a-source) |
 | Prove the connection and the parsing | [Test the connection and a sample](#test-the-connection-and-a-sample) |
 | Start collecting | [Activate a source](#activate-a-source) |
@@ -54,10 +55,9 @@ The **Readiness** column shows each state with every word capitalized; the **Rea
 | **Testing** | The connection, sample, parser and destination are still being proven. |
 | **Ready For Activation** | Every check passed. The source waits for someone to activate it. |
 | **Activating**, **Activation Failed** | The collector is applying the source, or it refused the configuration. |
-| **Awaiting First Event** | The source runs, but no Indexer has confirmed a stored event yet. |
-| **Awaiting Pipeline Observation** | Events are stored, but fresh proof that they match the event schema is not in yet. The filter calls this state **Awaiting schema evidence**. |
-| **Ready** | An Indexer confirmed that it stored events from this source. |
-| **Degraded** | The collector is offline, its credential is revoked, or schema drift needs action. |
+| **Awaiting First Event** | The source runs, but no Indexer has stored an event of it yet. |
+| **Ready** | An Indexer stored events of this source, and the parser reads them. |
+| **Degraded** | The collector is offline, its credential is revoked, or the parser cannot read many of its lines. |
 | **Reassigning**, **Reassignment Failed** | A move to another collector is in progress, or a collector refused it. |
 | **Pausing**, **Paused**, **Pause Failed** | A pause is being applied, is in force, or the collector refused it. |
 | **Quarantining**, **Quarantined**, **Quarantine Failed** | A quarantine is being applied, is in force, or the collector refused it. |
@@ -85,13 +85,13 @@ A draft creates no collection, exposes no secret and sends nothing to an Indexer
 
 ## Follow a source on its page
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-page.webp" alt="A source page: Configure, Activate and More source actions in the header, the Lifecycle, Readiness, Runs on and First events facts, the section menu, the Next step guide and the Readiness checks"></picture><figcaption><p>The source page guides a source from draft to its first stored event.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-data-source-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-source-page.webp" alt="A source page: Configure, Activate and More source actions in the header, the Lifecycle, Readiness, Runs on and Records arrive from facts, the section menu, the Next step guide and the Readiness checks"></picture><figcaption><p>The source page guides a source from draft to its first stored event.</p></figcaption></figure>
 
 1. **Configure**: chooses the destination Index, the parser and the collector. See [Configure a source](#configure-a-source).
 2. **Activate**: starts collection once every check passed. A paused source shows **Reactivate** instead.
 3. **More source actions**: pause, move, quarantine, recover or retire the source. See [Pause, move, quarantine or retire a source](#pause-move-quarantine-or-retire-a-source).
-4. **Lifecycle**, **Readiness**, **Runs on** and **First events**: where the source stands, which collector runs it, and how many of its collectors have a confirmed stored event.
-5. **Source sections**: jumps to a part of the page. The page holds **Overview**, **Configuration**, **Dependencies** and **History**; **Health issues**, **Where it runs**, **Connection tests**, **Activations**, **Moves** and **Pauses and retirement**; and **Sample evaluations**, **First events** and **Replay**.
+4. **Lifecycle**, **Readiness**, **Runs on** and **Records arrive from**: where the source stands, which collector runs it, and from how many of its collectors an Indexer has stored records.
+5. **Source sections**: jumps to a part of the page. The page holds **Overview**, **Configuration**, **Dependencies** and **History**; **Health issues**, **Where it runs**, **Connection tests**, **Activations**, **Moves** and **Pauses and retirement**; and **Sample evaluations**, **Received** and **Replay**.
 6. **Next step**: the five steps **Configure source**, **Test connection**, **Evaluate sample**, **Activate** and **Review first event**. Finished steps carry a check mark; the next one is a button.
 7. **Readiness**: every check the source must pass, each with a sentence that says what is proven or what is missing. **Checked** says when Atlas last evaluated them.
 
@@ -103,12 +103,27 @@ A draft creates no collection, exposes no secret and sends nothing to an Indexer
 | **Schema version** | The parser carries an event schema. A pack parser carries its pack's schema. |
 | **Deployment target** | An enrolled collector Node runs the source, or the Control Plane receives it (HTTP push). |
 | **Connection evidence** | A connection test on the collector passed. For HTTP push this check is **Receiver contract**: the first stored event proves the sender can reach Atlas. |
-| **Representative sample** | Sample records passed through the parser and schema. |
+| **Representative sample** | The parser read the sample records. |
 | **Runtime activation** | The collector applied the activated configuration. |
-| **Pipeline health** | No schema drift. |
-| **First accepted event** | An Indexer confirmed that it stored an event from this source. |
+| **Lines the parser reads** | The parser reads the lines that arrive. See [See what arrived](#see-what-arrived). |
+| **First accepted event** | An Indexer stored an event of this source. |
 
 **Health issues** lists problems Atlas detected, such as a silent or delayed collector. Select **Raise issue** to record one it did not catch. Open an issue to acknowledge it, waive it for a set time, or verify that it recovered. **Replay** collects a bounded window of history the collector still holds again: select **Inspect retained scope**, review what was found, enter an **Operational reason** and select **Start replay**.
+
+## See what arrived
+
+**Received** on the source's page shows what the Indexers stored, for each collector that runs the source. The counts are at most a minute old, and they start again when you configure the source anew.
+
+| Column | What it shows |
+| --- | --- |
+| **Lines** | How many lines arrived. |
+| **Partly parsed** | Lines of which a step of the parser could not read its part. They are stored with everything else that was read. |
+| **Not parsed** | Lines that are stored as they came, because the parser could read nothing of them. |
+| **Dropped** | Lines that a rule of the parser left out. |
+| **Failed last in** | The step that failed last, and when. |
+| **Last stored** | When an Indexer last stored a line of this source. |
+
+Atlas judges the parser each time at least 20 lines arrived within at least five minutes, or once a day for a source that sends less. When one line in ten or more was not read, or only partly, the source becomes **Degraded** and a health issue of the kind **Parsing** says how many lines it was and which step failed. Select **Show lines that were not read** to open them in Discover: each of them says why, under `parse.error`. The issue can be closed once new lines are read again. See [Find and fix partly parsed records](fix-partly-parsed-records.md).
 
 ## Configure a source
 
@@ -132,7 +147,7 @@ Further down the sheet:
 From **Next step**, or from **Connection tests** and **Sample evaluations** on the page:
 
 - **Test connection** runs a short test on the assigned collector. Choose the **Network policy** (public addresses only, or also the tenant's own networks) and the **Probe timeout**, give a **Reason** and select **Run connection test**. The result appears under **Connection tests**.
-- **Evaluate sample** runs 1 to 100 sample records, pasted as JSON objects, through the chosen parser and schema. Enter a **Reason** and select **Evaluate sample**. The result shows how many records Atlas **Would store**, **Would drop** or **Would quarantine**, and lets you open each record to see what the parser made of it. Nothing is stored, and the sample values are not kept.
+- **Evaluate sample** runs 1 to 100 sample records, pasted as JSON objects, through the chosen parser. Enter a **Reason** and select **Evaluate sample**. The result shows how many records Atlas **Would store**, **Would drop** or **Would store partly parsed**, and lets you open each record to see what the parser made of it. A sample passes when every record is read whole. Nothing is stored, and the sample values are not kept.
 
 An HTTP push source needs no connection test: its first stored event proves the connection.
 
@@ -149,7 +164,7 @@ On the source's page, select **Activate**.
 
 Further down the sheet, **Runtime contribution** lists the inputs the collector will run, with their type and destination Index. The footer reads **Ready to activate** when every gate passed, or **Activation is blocked**. Enter the **Activation reason** further down the sheet, then select **Activate source**.
 
-The source then shows **Activating** until the collector applies it, and **Awaiting first event** until an Indexer confirms a stored event. Only then does it become **Ready**.
+The source then shows **Activating** until the collector applies it, and **Awaiting first event** until an Indexer has stored an event. Only then does it become **Ready**.
 
 For an HTTP push source, the sheet shows **Store this sender credential now** with the **Endpoint** and the **Bearer token**. Copy both before you close the sheet: the token is shown once and cannot be shown again.
 
@@ -188,7 +203,7 @@ Open the **HTTP collectors** tab of **Collection**.
 
 Select a row to open its actions. **Switch off** stops accepting events without removing the collector; a switched-off collector offers **Switch on** instead. **Replace token** gives the collector a new token and shows it once; the present one stops working at once, so give the new one to every sender. **Delete** removes it: its token stops working at once, and a pack that created it does not bring it back on later upgrades. Tick several rows and select **Delete selected** to remove them together.
 
-The sender posts each batch to the **URL** with the token as a bearer token in the request's authorization header, and may compress the batch with gzip. A batch is a JSON array (one record per element), one JSON object, or text with one record per line. One batch holds at most 10,000 records and 25 MiB. Atlas accepts a batch once it is stored durably, which can be before it is searchable.
+The sender posts each batch to the **URL** with the token as a bearer token in the request's authorization header, and may compress the batch with gzip. A batch is a JSON array (one record per element), one JSON object, or text with one record per line. One batch holds at most 25 MiB. Atlas accepts a batch once it is stored durably, which can be before it is searchable: while no Indexer answers, it waits on the disk of the Control Plane that took it. A sender that gets no answer sends the same batch again; it is stored once.
 
 {% hint style="danger" %}
 The token lets anyone write to the collector's Index. Keep it secret. If it leaks or gets lost, use **Replace token** (for a governed HTTP push source, **Rotate sender credential**).
@@ -215,8 +230,8 @@ Without the permission, an action stays visible with a tooltip that names it, fo
 | A Readiness check stays red | That step is not proven yet. Its sentence says what is missing. | Follow **Next step**, or do what the check's sentence says. |
 | **Resolve every activation blocker before continuing.** | A gate failed when the activation preview was built. | Read the blockers under **Activation gates**, fix them, then use **Preview again**. |
 | The source stays **Awaiting first event** | The collector applied the source, but nothing reached an Indexer yet. | Check that the data source is producing events and that the collector Node is online on the **Collectors** tab. |
-| Readiness shows **Degraded** after it was **Ready** | The collector is offline, or schema drift needs action. | Read **Pipeline health** and **Health issues**. |
-| A sender's batches are refused | The token is wrong or the collector was deleted or switched off, or the batch is too large. | Check the collector's **Status**, use the token from the install result, and split batches above 10,000 records or 25 MiB. |
+| Readiness shows **Degraded** after it was **Ready** | The collector is offline, or the parser cannot read many of the lines. | Read **Lines the parser reads** and **Health issues**. |
+| A sender's batches are refused | The token is wrong or the collector was deleted or switched off, or the batch is too large. | Check the collector's **Status**, use the token from the install result, and split batches above 25 MiB. |
 
 To look up a code from **Copy error details**, see [Error codes](../reference/error-codes.md).
 

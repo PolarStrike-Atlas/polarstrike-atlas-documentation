@@ -185,11 +185,11 @@ An event never gets a time later than the moment it was collected. When a source
 
 Select **Test parsing** on the **Inputs** tab, or under **More actions** on an input.
 
-1. **Index**: the Index whose parsing you want to test. Its active pipeline reads the sample.
+1. **Index**: the Index whose parsing you want to test. Its parser reads the sample.
 2. **Sample events (one per line)**: paste one event per line, as the source writes it, or select **Choose a file** below the field to read the events from a text file on your computer. Nothing is stored.
 3. **Run test**: shows, for each line, whether it would be **Stored**, **Partly parsed** or **Dropped**, the Index it would go to (and any Index it is copied to), the step that could not read it and why, and the fields the parser produced. A partly parsed line is still stored. See [Find and fix partly parsed records](fix-partly-parsed-records.md).
 
-If the Index has no pipeline, the result says so: the records would be stored unparsed. Install the source's pack, or point the input at the pack's Index.
+If the Index has no parser, the result says so: the records would be stored as they come. Install the source's pack, or point the input at the pack's Index.
 
 **Test parsing** appears when you can read Indexes. Running it also needs `pipelines:simulate`; without it the button explains **Parser simulation is unavailable in this scope.**
 

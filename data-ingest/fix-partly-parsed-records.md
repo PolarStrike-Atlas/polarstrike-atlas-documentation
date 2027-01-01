@@ -23,7 +23,7 @@ Nothing is set aside. A partly parsed record is searched, charted and read by De
 
 | Field | Holds |
 | --- | --- |
-| `parse.failed_step` | The step that could not do its part: a format layer, a processor or the schema check. `mapping` means a value did not have the type the Index declares for its field: the value is kept under `unmapped`, at the same name. |
+| `parse.failed_step` | The step that could not do its part: a format layer, a processor or the schema check. `mapping` means a value did not have the type the Index declares for its field: the value is kept under `unmapped`, at the same name. `routing` means the parser named an Index that does not exist: the record went into the Index it came for. |
 | `parse.error` | Why the step failed, for example the value it could not convert. |
 | `raw_data` | The event as its source sent it. A record a format layer, a processor or the schema check stopped on always keeps it, even when its input keeps no original events. A `mapping` record keeps it only when its input keeps original events, since the value is kept under `unmapped`. |
 | The other fields | What the steps before the failed one parsed. |
@@ -36,11 +36,11 @@ In Discover, choose the Index and search for:
 
 {% code title="Any parser Index | records with a step that failed" %}
 ```strikeql
-_exists_:parse.error
+parse.error:*
 ```
 {% endcode %}
 
-To see which steps fail most, add `| stats count by parse.failed_step`. To read one step's failures, search for `_exists_:parse.error AND parse.failed_step = "kv"`, with the name of the step in place of `kv`. See [Search events in Discover](../analytics/discover.md).
+To see which steps fail most, add `| stats count by parse.failed_step`. To read one step's failures, search for `parse.error:* AND parse.failed_step = "kv"`, with the name of the step in place of `kv`. See [Search events in Discover](../analytics/discover.md).
 
 From an installed pack, open the pack and its **Health** tab. Under **Event maps**, **Partly parsed** has a **Find in Discover** link for each parser Index. It opens Discover on that Index with the search above, over the last 30 days.
 

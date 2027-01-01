@@ -132,7 +132,7 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `COLLECTOR_GZIP_INVALID` | A compressed batch is not valid gzip. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_ENCODING_UNSUPPORTED` | The batch uses a compression other than gzip, or names more than one. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_RECORD_INVALID` | A record has a shape where one value would overwrite another. | [Configure sources](../data-ingest/sources.md) |
-| `COLLECTOR_BODY_TOO_LARGE` | The batch has more than 10,000 records or is larger than 25 MiB, before or after decompression. Nothing was accepted. | [Configure sources](../data-ingest/sources.md) |
+| `COLLECTOR_BODY_TOO_LARGE` | The batch is larger than 25 MiB, before or after decompression. Nothing was accepted. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_BODY_STALLED` | The batch stopped arriving, or arrived slower than 1 KB a second. Nothing was accepted. The sender should send the batch again. | [Configure sources](../data-ingest/sources.md) |
 | `COLLECTOR_INTAKE_BUSY` | The Control Plane is receiving more data than it can hold. The sender should keep the batch and send it again in a moment. | [Configure sources](../data-ingest/sources.md) |
 | `ATLAS_SOURCE_HTTP_PUSH_RECEIVER_UNAVAILABLE` | The source's HTTP push destination is no longer assigned. | [Configure sources](../data-ingest/sources.md) |
