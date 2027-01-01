@@ -58,7 +58,7 @@ Select a Data View to open its sheet.
 | --- | --- |
 | **Overview** | **What it searches** (patterns, matched Indexes, time field) and **About** (**Managed by**, **Created**, **Changed**). |
 | **Fields** | Every field read from the matched Indexes, with its **Type**, and whether it is **Searchable** and **Aggregatable**. Select **Read fields from the Index** under **More actions** after new fields arrive. |
-| **Matched Indexes** | Each matched Index with its **Status**, **Reported event copies**, **Reported size** and **Last reported event**. Replica copies are counted. |
+| **Matched Indexes** | Each matched Index with its **Status**, **Reported event copies**, **Reported size** and **Last reported event**. Copies are counted. |
 
 When some Indexers do not answer, **Fields** says that the catalog is incomplete, for example **1,204 visible \| some Indexers did not answer, so the catalog is incomplete**.
 

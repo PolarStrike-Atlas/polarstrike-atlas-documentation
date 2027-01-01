@@ -212,10 +212,6 @@ Sign-in codes and the remaining shared codes are in [Error messages and codes](/
 | `INDEXER_STORAGE_KEY_CUSTODY_UNAVAILABLE` | The service that keeps storage keys did not answer. | [Manage Indexers](../data-management/indexers.md) |
 | `INDEX_LEGAL_HOLD_ACTIVE` | The Index has an active legal hold. | [Manage Indexes](../data-management/indexes.md) |
 | `INDEX_READ_ONLY` | Something tried to write to a read-only Index. | [Manage Indexes](../data-management/indexes.md) |
-| `INDEX_READ_ONLY_REFUSED` | A system Index cannot be made read-only. | [Manage Indexes](../data-management/indexes.md) |
-| `INDEX_RETENTION_PREVIEW_REQUIRED`, `INDEX_RETENTION_PREVIEW_STALE` | Retention was changed without a current preview. Preview the change again. | [Manage Indexes](../data-management/indexes.md) |
-| `INDEX_MUTATION_PENDING` | A redaction, deletion or hold change on the Index is still running. | [Manage Indexes](../data-management/indexes.md) |
-| `INDEX_MUTATION_SCOPE_CHANGED` | The Indexers that hold the Index changed during the action. | [Manage Indexes](../data-management/indexes.md) |
 | `WRONG_SHAPE` | A setting value does not match what the policy accepts. | [Change Atlas Settings](../data-management/settings.md) |
 | `INTERVAL_BOUNDS` | In **Sources and collectors**, the shortest pull interval is longer than the longest. | [Change Atlas Settings](../data-management/settings.md) |
 | `DEFAULT_OUTSIDE_BOUNDS` | In **Sources and collectors**, the default pull interval is outside the shortest and the longest. | [Change Atlas Settings](../data-management/settings.md) |

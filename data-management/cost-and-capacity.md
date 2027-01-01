@@ -38,7 +38,7 @@ The first row of figures is about storage and the second about cost. The cost fi
 
 | Figure | What it shows |
 | --- | --- |
-| **Stored now** | The stored size of every Atlas Index, replica copies included. Below it, the number of Indexes, or how many Indexers have not reported recently. |
+| **Stored now** | The stored size of every Atlas Index, all copies included. Below it, the number of Indexes, or how many Indexers do not answer now. An Index of an Indexer that does not answer counts with its last measurement. |
 | **Growth per day** | The slope of a straight line fitted to the daily measurements. **Not forecast yet** until there are enough measured days. |
 | **Projected at month end** | The size the forecast expects on the last day of the month, with the days left. |
 | **Until the first disk is full** | The shortest days until full of any Indexer, and which Indexer fills first. |
@@ -63,7 +63,6 @@ Select the **Indexer disks** tab. It lists each Indexer's own **On disk**, **Usa
 | --- | --- | --- |
 | **By Index** | Each Index with its **Stored** size, **Share**, **Growth per day**, **Indexers** and **Retention** | **Period to date**, **Projected**, **Monthly run rate** |
 | **By source** | Each source with its **Index**, **Estimated from**, **Share of Index** and **Allocated** size | **Monthly run rate** |
-| **By tenant** | Each tenant with its **Stored** size, **Indexers** and when it was **Reported** | **Monthly run rate** |
 
 **By source** is an estimate: Atlas does not measure each source's bytes. An Index's measured size is split by the records per second its active sources declare (**Declared volume**), or evenly when any of them declared none (**Even split**). Data no active source routes to an Index is **Unattributed**.
 
@@ -76,7 +75,7 @@ Select the **Indexer disks** tab. It lists each Indexer's own **On disk**, **Usa
 
 <figure><picture><source srcset="../.gitbook/assets/atlas-data-cost-price-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-data-cost-price.webp" alt="The Storage price sheet: the price per GiB-month, the currency, what everything stored and one TiB cost for a month, the cost of each Index and the Save price button"></picture><figcaption><p>The storage price turns stored data into cost. Measurements never change with it.</p></figcaption></figure>
 
-1. **Price per GiB-month**: what one GiB costs to store for one month, replica copies included, for example `0.023`. Up to six decimal places.
+1. **Price per GiB-month**: what one GiB costs to store for one month, all copies included, for example `0.023`. Up to six decimal places.
 2. **Currency**: a three-letter code such as **USD**.
 3. **What it comes to**: what everything stored, one TiB and each Index cost for a month at this price.
 

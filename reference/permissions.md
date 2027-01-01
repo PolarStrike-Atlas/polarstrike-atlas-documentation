@@ -147,9 +147,9 @@ See [Sources](../data-ingest/sources.md#who-can-do-what), [Find and fix partly p
 | --- | --- |
 | Read Indexes | `indexes:read` |
 | Create and change Indexes and their retention | `indexes:manage` |
-| Legal hold, redaction, placement | `indexes:hold`, `indexes:redact`, `indexes:placement` |
-| Request and approve deletion | `indexes:delete`, `indexes:delete:approve` |
-| Request and approve crypto-erase | `indexes:crypto_erase`, `indexes:crypto_erase:approve` |
+| Place a legal hold, delete records | `indexes:hold`, `indexes:redact` |
+| Delete and restore an Index, approve a deletion | `indexes:delete`, `indexes:delete:approve` |
+| Request and approve the erasure of all data of the tenant | `indexes:crypto_erase`, `indexes:crypto_erase:approve` |
 | Read and manage Data Views | `data_views:read`, `data_views:manage` |
 | Read Indexers | `indexers:read` |
 | Add, configure, drain and verify Indexers | `indexers:enroll`, `indexers:configure`, `indexers:drain`, `indexers:verify` |
