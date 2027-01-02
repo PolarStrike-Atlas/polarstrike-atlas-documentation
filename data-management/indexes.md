@@ -2,7 +2,7 @@
 description: "Create an Index, set how long it keeps data and where the data moves, place legal holds, delete records, and delete or restore an Index."
 tags: [Indexes, Retention, Data Management, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2027-01-01"
+updatedAt: "2027-01-02"
 ---
 
 # Manage Indexes
@@ -130,12 +130,20 @@ Packs create the Index they need. Installing the Windows pack creates `windows` 
 1. **Deleted**: the new number of days after which data is removed for good. Under each value you changed, the sheet shows the value now, for example **Now 30 days**.
 2. **Keep for**: a quick choice of 7, 30, 90, 180 or 365 days.
 3. **After the change**: the lifecycle after the change, drawn on one scale with the lifecycle **Now**.
-4. **What changes**: what the new values do: **Kept for**, **Removed at once**, **Newly past retention**, **Stored now**, **Oldest kept**, **In the cutoff day** and **In held days**. Further down, **Records by day** colours every stored day by what the new values do to it, followed by **Object storage**, when its day changes, and **What depends on it**.
-5. **Apply change**: apply exactly the values you reviewed. When records would be removed, first tick **I reviewed what is moved and removed** under **Confirm**. Removed records cannot be restored.
+4. **What changes**: what the new values do: **Kept for**, **Removed from tomorrow on**, **Newly past retention**, **Stored now**, **Oldest kept**, **In the cutoff day** and **In held days**. Further down, **Records by day** colours every stored day by what the new values do to it, followed by **Object storage**, when its day changes, and **What depends on it**.
+5. **Apply change**: apply exactly the values you reviewed. When records would be removed, first tick **I reviewed what is moved and removed** under **Confirm**.
+
+### When the records go
+
+A shorter time removes nothing at once:
+
+- **A day passes first.** An Indexer removes nothing until it has run for 24 hours after the change. Until then you can make the time longer again, and nothing is lost.
+- **Every record stays at least 7 days after it arrived**, also when it was old already.
+- **Records go in whole files.** An Indexer deletes a file when its newest record is past the days of the Index, so older records in it stay as long.
+
+Until a record goes, every search finds it. A search that still reads a file finishes first. Removed records cannot be restored.
 
 Records under a legal hold are kept past retention.
-
-An Indexer keeps records in files and deletes a file as soon as its newest record is past its days. A search that still reads the file finishes first.
 
 The days of the `audit` Index also hold for what ended in Atlas: the query history, runs of reports and their deliveries, exports, replays, connection tests, samples, the history of sources and packs, the searches for new indicators that found nothing, and the failures and missed times of Detection Rules that were searched later. They leave the database after the same time. The newest one of each source, report and pack always stays, and so does the result of a scheduled search as long as its run is listed. A legal hold on the `audit` Index keeps all of them.
 
