@@ -51,7 +51,7 @@ Cases also start from other places:
 | --- | --- |
 | [Alerts](alerts.md) | Select alerts, or open one, and choose **Add to case**. |
 | [Hunts](hunts.md) | Hand a hunt's conclusion or its findings to a new case. |
-| [Discover](../analytics/discover.md) | **Add to case** on search results, or in a record's **Document details**, can open a new case. See [Collect and review case evidence](case-evidence.md). |
+| [Discover](../analytics/discover.md) | **Add to case** on search results, or in a record's **Record details**, can open a new case. See [Collect and review case evidence](case-evidence.md). |
 | [Risk](risk.md) | **Add to case** on a notable. |
 
 ## Work several cases at once

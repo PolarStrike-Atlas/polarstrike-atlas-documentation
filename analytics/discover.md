@@ -27,7 +27,7 @@ Discover is where you search the data Atlas stores. Choose a Data View or an Ind
 
 ## Run a search
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-discover-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-discover.webp" alt="Discover with the source control, the StrikeQL query box, the time range, Search, Real Time, the search actions, the field rail and the Documents tab under the histogram"></picture><figcaption><p>Discover</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-discover-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-discover.webp" alt="Discover with the source control, the StrikeQL query box, the time range, Search, Real Time, the search actions, the field rail and the Records tab under the histogram"></picture><figcaption><p>Discover</p></figcaption></figure>
 
 Open **Analytics**, then **Discover**.
 
@@ -38,7 +38,7 @@ Open **Analytics**, then **Discover**.
 5. **Real Time** follows new records as they arrive. See [Follow new records in Real Time](#follow-new-records-in-real-time).
 6. **Search actions** saves the search, adds it to a hunt, a case or a dashboard, and more. See [Act on search results](discover-actions.md).
 7. **Search field names** finds a field in the field rail. The rail lists every field the matching records hold over the whole time range, not only the page on screen, so it stays the same as you move between pages. Select a field to read its top values.
-8. **Documents** lists the matching records, newest first. Select a row to open the record. See [Open a record and trace its lineage](event-details.md).
+8. **Records** lists the matching records, newest first. Select a row to open the record. See [Open a record and trace its lineage](event-details.md).
 
 A query is a filter, such as this one:
 
@@ -82,18 +82,18 @@ You can also choose the range on the histogram. Drag across it to search exactly
 
 ## Read the results
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-discover-results-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-discover-results.webp" alt="The Discover results with the histogram, Hide histogram, the Documents and Field statistics tabs, the interval control, Export, CSV and Table options"></picture><figcaption><p>The results</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-discover-results-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-discover-results.webp" alt="The Discover results with the histogram, Hide histogram, the Records and Field statistics tabs, the interval control, Export, CSV and Table options"></picture><figcaption><p>The results</p></figcaption></figure>
 
 1. **The histogram** counts the matching records over time. Point at a bar to read its time and count.
 2. **Hide histogram** folds the chart away to make room for the records. **Show histogram** brings it back.
-3. **Documents** lists the records. The tab shows how many matched.
+3. **Records** lists the records. The tab shows how many matched.
 4. **Field statistics** shows the top values and coverage of each field.
 5. **Histogram interval** sets the width of each bar, or **Auto interval**. Beside it, **No breakdown** splits the bars by a field you choose.
 6. **Export** writes every matching record to a file you download later. See [Export search results](export-search-results.md).
 7. **CSV** downloads the records now, up to 10,000.
 8. **Table options** chooses the columns and saves the layout as a view.
 
-The count on **Documents** has three forms:
+The count on **Records** has three forms:
 
 | Count | Means |
 | --- | --- |

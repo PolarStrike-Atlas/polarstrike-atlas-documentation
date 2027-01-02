@@ -28,7 +28,7 @@ On a case, open the **Intelligence requests** section. On an alert, open its **I
 4. **Question.** Optional, up to 2,000 characters: what you want to know, for the analyst who reads the request in Forecast.
 5. **Ask Forecast** sends the request.
 
-In Discover, open a record's **Document details**, then its **Ask Forecast** view, and pick one of the **Values in this document** or type a value. Those requests stay with your searches under **Your requests**. See [Open a record and trace its lineage](../analytics/event-details.md).
+In Discover, open a record's **Record details**, then its **Ask Forecast** view, and pick one of the **Values in this record** or type a value. Those requests stay with your searches under **Your requests**. See [Open a record and trace its lineage](../analytics/event-details.md).
 
 Forecast answers within your own access. The request and its answer stay on the case or alert you asked from.
 

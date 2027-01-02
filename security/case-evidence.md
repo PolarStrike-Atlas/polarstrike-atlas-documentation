@@ -65,7 +65,7 @@ To remove an item, select **Remove evidence**, enter the **Reason** and confirm.
 
 Use this to add a single stored record, for example one opened from an alert or a shared Discover link, without capturing a search.
 
-1. Open the record's **Document details** in Discover. See [Open a record and trace its lineage](../analytics/event-details.md).
+1. Open the record's **Record details** in Discover. See [Open a record and trace its lineage](../analytics/event-details.md).
 2. Select **Add to case**.
 3. In **Add to**, choose **An open case** or **New case from this record**.
 4. For an open case, choose it in **Case**. For a new case, keep or change the **New case title** and choose the **Priority**.
@@ -150,7 +150,7 @@ An administrator grants these in roles. The names are the ones listed under **Id
 | Read evidence, attachments and responses | `cases:read` |
 | **Record review**, **Acknowledge unavailable evidence** | `cases:update` and `alerts:read` |
 | **Add to case** from search results, **Remove evidence**, attachments, stakeholders, tickets | `cases:update`, and `cases:create` for a new case |
-| **Add to case** from **Document details** | `cases:read`, `cases:update`, `discover:read` and access to the record's Index, and `cases:create` for a new case |
+| **Add to case** from **Record details** | `cases:read`, `cases:update`, `discover:read` and access to the record's Index, and `cases:create` for a new case |
 | Create or retry a synchronized ticket | `cases:read`, `cases:update` and `integrations:read` |
 | **Request response** | `cases:update`, `alerts:read`, `soar:read` and `soar:run` |
 | **Record reviewed outcome** | `cases:update` and `soar:read` |

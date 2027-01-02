@@ -7,7 +7,7 @@ updatedAt: "2027-01-01"
 
 # Open a record and trace its lineage
 
-**Document details** shows one stored record. It opens over Discover when you select a result row or follow a link to a record. Besides the fields, it shows where the record came from, which alerts cite it and the records stored around it.
+**Record details** shows one stored record. It opens over Discover when you select a result row or follow a link to a record. Besides the fields, it shows where the record came from, which alerts cite it and the records stored around it.
 
 | You want to | Read |
 | --- | --- |
@@ -20,13 +20,13 @@ updatedAt: "2027-01-01"
 
 ## Open a record
 
-<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-record-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-record.webp" alt="The Document details sheet of one record with its time, Index and field count, the view switcher and the Table view of its fields"></picture><figcaption><p>Document details</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/atlas-analytics-record-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/atlas-analytics-record.webp" alt="The Record details sheet of one record with its time, Index and field count, the view switcher and the Table view of its fields"></picture><figcaption><p>Record details</p></figcaption></figure>
 
 Run a search in Discover, then select a row.
 
 1. **Time**, **Index** and **Fields**: when the record happened, where it is stored and how many fields it has.
 2. **The views**: **Table**, **JSON**, **Lineage**, **Detections**, **Surrounding events** and, when Forecast is licensed, **Ask Forecast**.
-3. **A field and its value.** Point at an icon to read it: **Copy field name**, **Add to search: documents with this field**, **Exclude from search: documents with this field**, **Add as column**, then **Copy value**, **Add to search** and **Exclude from search** for the value. The bar shows how common the value is, and **Rare** marks an unusual one.
+3. **A field and its value.** Point at an icon to read it: **Copy field name**, **Add to search: records with this field**, **Exclude from search: records with this field**, **Add as column**, then **Copy value**, **Add to search** and **Exclude from search** for the value. The bar shows how common the value is, and **Rare** marks an unusual one.
 4. **More actions**: **Copy link to this record**, **Copy record ID** and **Copy JSON**.
 
 **JSON** shows the record exactly as you may read it. Each search button writes StrikeQL into the query and runs the search again.
@@ -57,7 +57,7 @@ Select **Lineage**. It shows what the record itself says, and nothing is guessed
 2. **Details.** What the record says about how it was collected and stored, such as its dataset and when it **Arrived** at an Indexer. When a step of the parser could not read its part, **Step that could not read it** and **Why** stand here too.
 3. **What cannot be shown.** Shows only when something is missing, such as a source that no longer exists or a name you may not read.
 
-Further down, **Indexers holding this Index** lists each Indexer that holds the Index now, its status, the records it took and its last record. A record counts only at the Indexer that took it, not at one that keeps a copy. **Retention** shows **Index retention**, **Legal holds** and **Read-only Index**: the rules that apply to the record now.
+Further down, **Indexers holding this Index** lists each Indexer that holds the Index now, its status, the records that lie there and its last record. Copies that it keeps for other Indexers count too. **Retention** shows **Index retention**, **Legal holds** and **Read-only Index**: the rules that apply to the record now.
 
 | Name shown | Means |
 | --- | --- |

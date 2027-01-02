@@ -170,7 +170,7 @@
 # Search events in Discover (analytics/discover.md)
 - file: atlas-analytics-discover.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   callouts:
     - {target: "role=button[name=/^Data view/]", side: bottom}
     - {target: "[aria-label='Search query'] >> nth=0", side: bottom}
@@ -179,15 +179,15 @@
     - {target: "role=button[name='Start real-time updates']", side: bottom}
     - {target: "role=button[name='Search actions']", side: left}
     - {target: "role=searchbox[name='Search field names']", side: right}
-    - {target: "role=tab[name=/^Documents/]", side: bottom}
+    - {target: "role=tab[name=/^Records/]", side: bottom}
   replace:
     - ["wissm", "amorgan"]
     - ["WISSM", "AMORGAN"]
-  alt: "Discover with the source control, the StrikeQL query box, the time range, Search, Real Time, the search actions, the field rail and the Documents tab under the histogram"
+  alt: "Discover with the source control, the StrikeQL query box, the time range, Search, Real Time, the search actions, the field rail and the Records tab under the histogram"
   caption: "Discover"
 - file: atlas-analytics-discover-source.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
     - click: "role=button[name=/^Data view/]"
     - wait_for: "role=tab[name='Indexes']"
@@ -203,7 +203,7 @@
   caption: "Choose what to search"
 - file: atlas-analytics-discover-time.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
     - click: "role=button[name=/^Time range/]"
     - wait_for: "text=Common ranges"
@@ -219,7 +219,7 @@
   caption: "Choose the time range"
 - file: atlas-analytics-actions-menu.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
     - wait_for: "role=button[name='Inspect search']"
@@ -240,27 +240,27 @@
 # Open a record and trace its lineage (analytics/event-details.md)
 - file: atlas-analytics-record.webp
   route: "/console/atlas/discover?index=windows&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
-    - click: "role=button[name=/^Open document from/] >> nth=0"
-    - wait_for: "role=dialog >> [aria-label='Document view']"
+    - click: "role=button[name=/^Open record from/] >> nth=0"
+    - wait_for: "role=dialog >> [aria-label='Record view']"
   callouts:
     - {target: "role=dialog >> [data-slot=sheet-facts]", side: right}
-    - {target: "role=dialog >> [aria-label='Document view']", side: left}
+    - {target: "role=dialog >> [aria-label='Record view']", side: left}
     - {target: "role=dialog >> table >> tbody tr >> nth=0", side: left}
     - {target: "role=dialog >> role=button[name='More actions']", side: right}
   replace:
     - ["wissm", "amorgan"]
     - ["WISSM", "AMORGAN"]
-  alt: "The Document details sheet of one record with its time, Index and field count, the view switcher and the Table view of its fields"
-  caption: "Document details"
+  alt: "The Record details sheet of one record with its time, Index and field count, the view switcher and the Table view of its fields"
+  caption: "Record details"
 - file: atlas-analytics-discover-results.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   callouts:
     - {target: "[data-chart-surface] >> nth=0", side: bottom}
     - {target: "role=button[name='Hide histogram']", side: bottom}
-    - {target: "role=tab[name=/^Documents/]", side: bottom}
+    - {target: "role=tab[name=/^Records/]", side: bottom}
     - {target: "role=tab[name='Field statistics']", side: bottom}
     - {target: "[aria-label='Histogram interval']", side: bottom}
     - {target: "role=button[name='Export matching records on the server, and see your exports']", side: bottom}
@@ -269,7 +269,7 @@
   replace:
     - ["wissm", "amorgan"]
     - ["WISSM", "AMORGAN"]
-  alt: "The Discover results with the histogram, Hide histogram, the Documents and Field statistics tabs, the interval control, Export, CSV and Table options"
+  alt: "The Discover results with the histogram, Hide histogram, the Records and Field statistics tabs, the interval control, Export, CSV and Table options"
   caption: "The results"
 - file: atlas-analytics-discover-values.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
@@ -309,7 +309,7 @@
 # Act on search results (analytics/discover-actions.md)
 - file: atlas-analytics-action-save.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
     - click: "role=button[name='Save as new saved search']"
@@ -325,7 +325,7 @@
   caption: "Save search"
 - file: atlas-analytics-action-dashboard.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
     - click: "role=button[name='Add to dashboard']"
@@ -343,7 +343,7 @@
   caption: "Add to dashboard"
 - file: atlas-analytics-action-case.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
     - click: "role=button[name='Add to case']"
@@ -360,7 +360,7 @@
   caption: "Add to case"
 - file: atlas-analytics-action-hunt.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
     - click: "role=button[name='Add to hunt']"
@@ -382,7 +382,7 @@
   caption: "Add to hunt"
 - file: atlas-analytics-action-inspect.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
     - click: "role=button[name='Search actions']"
     - click: "role=button[name='Inspect search']"
@@ -399,7 +399,7 @@
 # Export search results (analytics/export-search-results.md)
 - file: atlas-analytics-export.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now&cols=metadata.event_code%2Cdevice.hostname%2Cactor.user.name"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   mocks:
     - match: "**/api/v1/query/exports?*"
       file: .capture/atlas-analytics-exports.json
@@ -421,7 +421,7 @@
   caption: "Export search results"
 - file: atlas-analytics-export-list.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now&cols=metadata.event_code%2Cdevice.hostname%2Cactor.user.name"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   mocks:
     - match: "**/api/v1/query/exports?*"
       file: .capture/atlas-analytics-exports.json
@@ -441,7 +441,7 @@
   caption: "Your exports"
 - file: atlas-analytics-export-file.webp
   route: "/console/atlas/discover?view=f0bdff96-0421-465e-b0ac-fe1aa242bddb&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now&cols=metadata.event_code%2Cdevice.hostname%2Cactor.user.name"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   mocks:
     - match: "**/api/v1/query/exports?*"
       file: .capture/atlas-analytics-exports.json
@@ -463,11 +463,11 @@
 # Open a record and trace its lineage (analytics/event-details.md)
 - file: atlas-analytics-record-lineage.webp
   route: "/console/atlas/discover?index=windows&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
-    - click: "role=button[name=/^Open document from/] >> nth=0"
-    - wait_for: "role=dialog >> [aria-label='Document view']"
-    - click: "role=dialog >> [aria-label='Document view'] >> role=button[name='Lineage']"
+    - click: "role=button[name=/^Open record from/] >> nth=0"
+    - wait_for: "role=dialog >> [aria-label='Record view']"
+    - click: "role=dialog >> [aria-label='Record view'] >> role=button[name='Lineage']"
     - wait_for: "role=dialog >> role=heading[name='Details']"
   callouts:
     - {target: "role=dialog >> div:has(p:text-is('Source')):has(p:text-is('Indexers')) >> nth=-1", side: bottom}
@@ -493,11 +493,11 @@
   caption: "Detections"
 - file: atlas-analytics-record-surrounding.webp
   route: "/console/atlas/discover?index=windows&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
-    - click: "role=button[name=/^Open document from/] >> nth=3"
-    - wait_for: "role=dialog >> [aria-label='Document view']"
-    - click: "role=dialog >> [aria-label='Document view'] >> role=button[name='Surrounding events']"
+    - click: "role=button[name=/^Open record from/] >> nth=3"
+    - wait_for: "role=dialog >> [aria-label='Record view']"
+    - click: "role=dialog >> [aria-label='Record view'] >> role=button[name='Surrounding events']"
     - wait_for: "role=dialog >> :text-is('Selected event')"
   callouts:
     - {target: "role=dialog >> #surrounding-count", side: bottom}
@@ -510,11 +510,11 @@
   caption: "Surrounding events"
 - file: atlas-analytics-record-case.webp
   route: "/console/atlas/discover?index=windows&q=metadata.log_source%20%3D%20%22System%22&from=now-24h&to=now"
-  wait_for: "role=button[name=/^Open document from/] >> nth=0"
+  wait_for: "role=button[name=/^Open record from/] >> nth=0"
   steps:
-    - click: "role=button[name=/^Open document from/] >> nth=0"
-    - wait_for: "role=dialog >> [aria-label='Document view']"
-    - click: "role=dialog >> [aria-label='Document view'] >> role=button[name='Detections']"
+    - click: "role=button[name=/^Open record from/] >> nth=0"
+    - wait_for: "role=dialog >> [aria-label='Record view']"
+    - click: "role=dialog >> [aria-label='Record view'] >> role=button[name='Detections']"
     - wait_for: "role=dialog >> role=button[name='Add to case']"
     - click: "role=dialog >> role=button[name='Add to case']"
     - wait_for: "role=dialog[name='Add to case'] >> #record-case-rationale"

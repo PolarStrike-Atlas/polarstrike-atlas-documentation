@@ -145,7 +145,7 @@ Under **Investigation guidance**, add an **Investigation guide**, **Recommended 
 ## Start from Discover
 
 - In Discover, open **Search actions** and select **Create Detection Rule**. The **Create detection rule** sheet opens with the search's query, its Data View or Indexes as the scope, and the tag **discover**. See [Act on search results](../analytics/discover-actions.md).
-- In a record's **Document details**, select **Create Detection Rule** to record a draft from that record. The sheet shows the record's Index as **Source Index**, and the draft goes through review like any other version. See [Open a record and trace its lineage](../analytics/event-details.md).
+- In a record's **Record details**, select **Create Detection Rule** to record a draft from that record. The sheet shows the record's Index as **Source Index**, and the draft goes through review like any other version. See [Open a record and trace its lineage](../analytics/event-details.md).
 
 ## Enable the rule
 
