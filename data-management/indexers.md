@@ -93,7 +93,7 @@ Select an Indexer on the **Indexers** tab.
 
 1. **Actions**: **Rename**, **Commands on the host**, **Take no new records**, **Open its log in Discover** and **Remove**.
 2. **Health**: **Healthy**, **Needs attention** or **Does not answer**. **Records** says what it does with new records, and whether some of them are not at the other Indexers yet. **Ingest**, **Searches**, **Storage** with the used part of its disk and the room left, **Indexes** and **Last heard** follow.
-3. **Indexes**: what each Index holds on this Indexer, with its **Records**, **Size**, **Oldest record** and **Newest record**. The records are those that this Indexer took. The size is what the Index takes on its disk, copies for other Indexers included. Every Atlas Indexer has all Atlas Indexes, so nobody places an Index.
+3. **Indexes**: what each Index holds on this Indexer, with its **Records**, **Size**, **Oldest record** and **Newest record**. Copies that it keeps for other Indexers count in all of them. A new record counts as soon as it is stored. Every Atlas Indexer has all Atlas Indexes, so nobody places an Index.
 4. **Policy**: the Indexer Policy it runs, and whether it has applied it.
 
 | Section | What it shows |
