@@ -104,6 +104,7 @@ Select an Indexer on the **Indexers** tab.
 | **Software** | Its version, and where it stands in the update of the platform. |
 | **Security events** | What happened with its identity. |
 | **Identity** | Its ID, the SHA-256 of its key, its certificate and when it ends. The key stays the same for its whole life, and the Indexer renews its certificate by itself. |
+| **Notes** | What the Indexer says about how it works, and nobody has to do anything about. The section is there only when it says something. |
 
 An Atlas Indexer and a Forecast Indexer can run on one host. Each of them plans with the whole computer, so give each a part of it, for example 60 and 40 percent. See [How much of the computer it may use](/docs/platform/infrastructure/change-an-installation.md#change-a-name-or-a-port).
 
